@@ -98,6 +98,18 @@ table{width:100%;border-collapse:collapse;font-size:14.5px}th{text-align:left;fo
 .glr{display:grid;grid-template-columns:1fr 130px 44px;gap:10px;align-items:center;margin:7px 0;font-size:14px}.glbar{height:12px;background:#F1E8D4;border-radius:99px;overflow:hidden}.glbar i{display:block;height:100%;border-radius:99px}
 @media(max-width:760px){.glcols,.glstats{grid-template-columns:1fr}}
 </style>
+<style>
+  .kt-wrap{margin:8px 0}
+  table.kt{width:100%;border-collapse:collapse}
+  table.kt th{text-align:left;font-size:13px;padding:4px 6px;color:inherit;opacity:.8}
+  table.kt th small{font-weight:400}
+  table.kt td{padding:3px 4px}
+  table.kt input{width:100%;box-sizing:border-box;margin:0}
+  .kt-x{border:0;background:transparent;font-size:16px;cursor:pointer;opacity:.6;padding:4px 8px}
+  .kt-x:hover{opacity:1}
+  .kt-add{margin-top:6px;border:1.5px dashed currentColor;background:transparent;border-radius:999px;padding:7px 16px;font:inherit;font-weight:700;cursor:pointer;opacity:.85}
+  .kt-hint{font-size:12.5px;opacity:.7;margin:6px 0 0}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -197,6 +209,38 @@ table{width:100%;border-collapse:collapse;font-size:14.5px}th{text-align:left;fo
 <div id="cards"></div><div id="modal"></div>
 <footer class="tfoot noprint"><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Powered by ThinkNest</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* Add-children table (same layout as Nestopia): Student ID · First name · Last name.
+   Teachers can also paste three columns from Excel (ID, first name, last name) into any box. */
+(function(){
+  const ea = v => String(v ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const row = v => { v = v || ["", "", ""]; return `<tr><td><input class="kt-n" value="${ea(v[0])}" placeholder="e.g. 20145" aria-label="Student ID"></td><td><input class="kt-f" value="${ea(v[1])}" aria-label="First name"></td><td><input class="kt-l" value="${ea(v[2])}" aria-label="Last name"></td><td><button type="button" class="kt-x" aria-label="Remove this row" onclick="this.closest('tr').remove()">✕</button></td></tr>`; };
+  window.kidTable = (id, n) => `<div class="kt-wrap"><table class="kt" id="${id}"><thead><tr><th>Student ID <small>(optional)</small></th><th>First name</th><th>Last name</th><th></th></tr></thead><tbody>${Array.from({ length: n || 3 }, () => row()).join("")}</tbody></table>
+    <button type="button" class="kt-add" onclick="kidTableAdd('${id}')">+ Add student</button>
+    <p class="kt-hint">The student ID links a child to Nestopia, if your school uses it. Tip: you can paste a list from Excel (Student ID, First name, Last name) into the first box.</p></div>`;
+  window.kidTableAdd = id => { const tb = document.querySelector("#" + id + " tbody"); tb.insertAdjacentHTML("beforeend", row()); tb.lastElementChild.querySelector("input").focus(); };
+  window.kidTableRead = id => {
+    const rows = [...document.querySelectorAll("#" + id + " tbody tr")].map(tr => ({
+      ext_ref: tr.querySelector(".kt-n").value.trim() || null,
+      first_name: tr.querySelector(".kt-f").value.replace(/\s+/g, " ").trim().slice(0, 40),
+      last_name: tr.querySelector(".kt-l").value.replace(/\s+/g, " ").trim().slice(0, 60) || null })).filter(r => r.ext_ref || r.first_name || r.last_name);
+    const bad = rows.filter(r => !r.first_name || !r.last_name), nums = rows.map(r => (r.ext_ref || "").toLowerCase()).filter(Boolean);
+    return { rows, bad, dupe: nums.find((n, k) => nums.indexOf(n) !== k) || null };
+  };
+  document.addEventListener("paste", e => {
+    const inp = e.target; if (!inp || !inp.closest || !inp.closest("table.kt")) return;
+    const t = (e.clipboardData || window.clipboardData).getData("text"); if (!/[\t\n]/.test(t)) return;
+    e.preventDefault();
+    let tr = inp.closest("tr"); const tb = tr.parentNode;
+    t.replace(/\r/g, "").split("\n").filter(l => l.trim()).forEach((l, i) => {
+      if (i > 0) { tr = tr.nextElementSibling || (tb.insertAdjacentHTML("beforeend", row()), tb.lastElementChild); }
+      const c = l.split("\t").map(x => x.trim());
+      const v = c.length >= 3 ? [c[0], c[1], c[2]] : c.length === 2 ? ["", c[0], c[1]] : ["", c[0], ""];
+      tr.querySelector(".kt-n").value = v[0]; tr.querySelector(".kt-f").value = v[1]; tr.querySelector(".kt-l").value = v[2];
+    });
+  });
+})();
+</script>
 <script>
 const SUPABASE_URL='https://xpbkdnkfufkahaszfycd.supabase.co';
 const SUPABASE_KEY='sb_publishable_QIAV_9tLUBbDCu7FHqaTEw_zYQ0teEG';
@@ -415,7 +459,7 @@ function renderList(){const vis=visible();const week=KIDS.filter(c=>PROG[c.id]&&
   <button class="b1" id="add">+ Add children</button><button class="b2" id="copy">Copy from Spelling Bee</button><button class="b2" id="print">🖨 Print code cards</button></div>
   <div class="row" style="margin:12px 0"><select id="fg" style="width:auto"><option value="all">All grades</option>${[0,1,2,3,4,5].map(g=>`<option value="${g}" ${F.grade==g?'selected':''}>${GL(g)}</option>`).join('')}</select><input id="fq" placeholder="Search name, class or code" value="${esc(F.q)}" style="max-width:280px"><span style="color:var(--muted)">${vis.length} shown</span></div>
   <div style="overflow:auto"><table><thead><tr><th>Name</th><th>Grade · class</th><th>Code</th><th>⭐ Stars</th><th>Quests done</th><th class="hide-sm">Correct</th><th class="hide-sm">Last played</th><th></th></tr></thead><tbody>
-  ${vis.map(c=>{const p=PROG[c.id]||{};const dn=Object.keys(p.done||{}).length;return `<tr><td><a href="#" data-kid="${c.id}" style="font-weight:800;color:var(--sea)">${esc(c.first_name)}</a>${trophy(c)}${supBadge(c)}</td><td>${GL(c.grade)}${c.class_name?' · '+esc(c.class_name):''}</td><td><span class="code">${fmtCode(c.code)}</span></td><td>${p.stars||0}</td><td>${dn}</td><td class="hide-sm">${p.answered?Math.round(100*p.correct/p.answered)+'%':'—'}</td><td class="hide-sm">${ago(p.last_seen)}</td><td style="white-space:nowrap"><button class="b2 sm" data-new="${c.id}">New code</button> <button class="b2 sm" data-del="${c.id}">✕</button></td></tr>`}).join('')||'<tr><td colspan="8" style="color:var(--muted);padding:20px">No explorers yet. Click <b>+ Add children</b> or <b>Copy from Spelling Bee</b>.</td></tr>'}
+  ${vis.map(c=>{const p=PROG[c.id]||{};const dn=Object.keys(p.done||{}).length;return `<tr><td><a href="#" data-kid="${c.id}" style="font-weight:800;color:var(--sea)">${esc(c.first_name)}${c.last_name?' '+esc(c.last_name):''}</a>${trophy(c)}${supBadge(c)}</td><td>${GL(c.grade)}${c.class_name?' · '+esc(c.class_name):''}</td><td><span class="code">${fmtCode(c.code)}</span></td><td>${p.stars||0}</td><td>${dn}</td><td class="hide-sm">${p.answered?Math.round(100*p.correct/p.answered)+'%':'—'}</td><td class="hide-sm">${ago(p.last_seen)}</td><td style="white-space:nowrap"><button class="b2 sm" data-new="${c.id}">New code</button> <button class="b2 sm" data-del="${c.id}">✕</button></td></tr>`}).join('')||'<tr><td colspan="8" style="color:var(--muted);padding:20px">No explorers yet. Click <b>+ Add children</b> or <b>Copy from Spelling Bee</b>.</td></tr>'}
   </tbody></table></div><p style="font-size:13px;color:var(--muted)">Maths Quest codes are different from Spelling Bee codes. Children sign in at <b>${esc(location.origin)}/play.html</b>.</p></div>${videosCard()}`;
  $('#fg').onchange=e=>{F.grade=e.target.value;render()};$('#fq').oninput=e=>{F.q=e.target.value.toLowerCase();const p=e.target.selectionStart;render();const i=$('#fq');i.focus();i.setSelectionRange(p,p)};
  bindTabsT();document.querySelectorAll('[data-kid]').forEach(a=>a.onclick=e=>{e.preventDefault();RKID=a.dataset.kid;TV='child';render()});$('#add').onclick=addModal;$('#copy').onclick=copyModal;$('#print').onclick=printCards;bindVideos();
@@ -425,11 +469,20 @@ async function insertKids(rows,msgEl){rows.forEach(r=>r.code=newCode());let {dat
  if(error&&/duplicate|unique/i.test(error.message)){rows.forEach(r=>r.code=newCode());({data,error}=await sb.from('mq_students').insert(rows).select())}
  if(error){msgEl.innerHTML=/PLAN_LIMIT/.test(error.message)?`Your plan allows up to <b>${SCHOOL.max_children}</b> children. Email hello@school-mathquest.com to upgrade.`:'Could not add the children. Please try again.';msgEl.classList.add('show');return false}
  KIDS=KIDS.concat(data);return data.length}
-function addModal(){$('#modal').innerHTML=`<div class="modal"><div class="card"><h2 style="color:var(--sea)">Add children</h2><p style="color:var(--muted);font-size:14px">One child per line: first name and class (or grade), e.g. <code>Mariam 3A</code> · <code>Saeed KG2B</code> · <code>Lina, 5, 5C</code></p><textarea id="kids" rows="9"></textarea><div class="msg bad" id="am"></div><div class="row" style="margin-top:12px"><div class="spacer"></div><button class="b2" id="ac">Cancel</button><button class="b1" id="ao">Add and make codes</button></div></div></div>`;
- $('#ac').onclick=()=>$('#modal').innerHTML='';$('#ao').onclick=async()=>{const rows=[],bad=[];$('#kids').value.split('\n').map(l=>l.trim()).filter(Boolean).forEach((l,i)=>{const r=parseLine(l);r?rows.push(r):bad.push(i+1)});
-  if(bad.length){$('#am').textContent='Please check line '+bad.join(', ')+' — each line needs a first name and a class or grade.';$('#am').classList.add('show');return}if(!rows.length)return;
-  if(SCHOOL.max_children&&KIDS.length+rows.length>SCHOOL.max_children){$('#am').innerHTML=`Your plan allows up to <b>${SCHOOL.max_children}</b> children (you have ${KIDS.length}).`;$('#am').classList.add('show');return}
-  const n=await insertKids(rows,$('#am'));if(n){$('#modal').innerHTML='';render();toast(n+' children added')}}}
+function kidCheck(r,m){const say=t=>{m.textContent=t;m.classList.add('show');return false};
+ if(r.bad.length)return say('Every child needs a first name and a last name.');if(r.dupe)return say('Two children have the same student ID ('+r.dupe+'). Each ID must be different.');
+ if(!r.rows.length)return say('Type at least one child.');
+ if(SCHOOL.max_children&&KIDS.length+r.rows.length>SCHOOL.max_children){m.innerHTML=`Your plan allows up to <b>${SCHOOL.max_children}</b> children (you have ${KIDS.length}).`;m.classList.add('show');return false}return true}
+function addModal(){
+ $('#modal').innerHTML=`<div class="modal"><div class="card" style="max-width:760px"><h2 style="color:var(--sea)">Add children</h2>
+  ${CLASSES.length?`<label>Class</label><select id="acls">${CLASSES.map(c=>`<option value="${c.id}">${esc(c.name)} · ${GL(c.grade)}</option>`).join('')}</select>`
+   :`<div class="tgrid"><div><label>Grade</label><select id="agr">${[0,1,2,3,4,5].map(g=>`<option value="${g}">${GL(g)}</option>`).join('')}</select></div><div><label>Class (optional)</label><input id="acn" maxlength="40" placeholder="e.g. 3A"></div></div>`}
+  ${kidTable('akt',5)}<div class="msg bad" id="am"></div><div class="row" style="margin-top:12px"><div class="spacer"></div><button class="b2" id="ac">Cancel</button><button class="b1" id="ao">Add and make codes</button></div></div></div>`;
+ $('#ac').onclick=()=>$('#modal').innerHTML='';
+ $('#ao').onclick=async()=>{const m=$('#am'),r=kidTableRead('akt');if(!kidCheck(r,m))return;
+  let grade,cn;if(CLASSES.length){const c=CLASSES.find(x=>x.id===$('#acls').value);grade=c.grade;cn=c.name}else{grade=+$('#agr').value;cn=$('#acn').value.trim()}
+  const rows=r.rows.map(x=>({first_name:x.first_name,last_name:x.last_name,ext_ref:x.ext_ref,grade,class_name:cn}));
+  const n=await insertKids(rows,m);if(n){$('#modal').innerHTML='';render();toast(n+' children added')}}}
 async function copyModal(){const {data:sbk,error}=await sb.from('students').select('first_name,grade,class_name').order('grade').order('class_name').order('first_name');
  if(error){toast('Could not read the Spelling Bee list');return}
  const have=new Set(KIDS.map(k=>(k.first_name+'|'+k.grade+'|'+k.class_name).toLowerCase()));const list=(sbk||[]).filter(k=>!have.has((k.first_name+'|'+k.grade+'|'+k.class_name).toLowerCase()));
@@ -870,7 +923,7 @@ function renderOneClass(cls){const ks=kidsIn(cls),others=KIDS.filter(k=>k.grade=
  $('#app').innerHTML=tabsBar()+`<div class="card"><div class="row"><button class="b2 sm" id="clback">← All classes</button><h2 style="color:var(--sea);font-size:26px;margin-left:6px">${esc(cls.name)}</h2><span class="muted">${GL(cls.grade)}${cls.teacher?' · '+esc(cls.teacher):''}</span><div class="spacer"></div>
   <button class="b1" id="cladd">+ Add children</button>${others.length?'<button class="b2" id="clmove">Move children here</button>':''}<button class="b2" id="clprint">🖨 Code cards</button><button class="b2" id="clprog">📊 Progress</button><button class="b2" id="cltask">📝 Set a task</button></div>
   ${finCard(ks)}<div style="overflow:auto;margin-top:12px"><table><thead><tr><th>Name</th><th>Code</th><th>⭐</th><th>Quests</th><th>Correct</th><th>Last played</th><th></th></tr></thead><tbody>
-  ${ks.map(c=>{const p=PROG[c.id]||{};return `<tr><td><a href="#" data-kid="${c.id}" style="font-weight:800;color:var(--sea)">${esc(c.first_name)}</a>${trophy(c)}${supBadge(c)}</td><td><span class="code">${fmtCode(c.code)}</span></td><td>${p.stars||0}</td><td>${Object.keys(p.done||{}).length}</td><td>${p.answered?Math.round(100*p.correct/p.answered)+'%':'—'}</td><td>${ago(p.last_seen)}</td><td style="white-space:nowrap"><button class="sm b2" data-new="${c.id}">New code</button> <button class="sm b2" data-out="${c.id}">Remove from class</button></td></tr>`}).join('')||'<tr><td colspan="7" class="muted">No children yet — click + Add children.</td></tr>'}</tbody></table></div>
+  ${ks.map(c=>{const p=PROG[c.id]||{};return `<tr><td><a href="#" data-kid="${c.id}" style="font-weight:800;color:var(--sea)">${esc(c.first_name)}${c.last_name?' '+esc(c.last_name):''}</a>${trophy(c)}${supBadge(c)}</td><td><span class="code">${fmtCode(c.code)}</span></td><td>${p.stars||0}</td><td>${Object.keys(p.done||{}).length}</td><td>${p.answered?Math.round(100*p.correct/p.answered)+'%':'—'}</td><td>${ago(p.last_seen)}</td><td style="white-space:nowrap"><button class="sm b2" data-new="${c.id}">New code</button> <button class="sm b2" data-out="${c.id}">Remove from class</button></td></tr>`}).join('')||'<tr><td colspan="7" class="muted">No children yet — click + Add children.</td></tr>'}</tbody></table></div>
   <div class="row" style="margin-top:12px"><div class="spacer"></div><button class="sm b2" id="cldel">🗑 Delete class</button></div></div>
   <div class="card"><h3 style="color:var(--sea)">📝 Tasks for ${esc(cls.name)}</h3>${taskList(tasks)}</div>`;
  bindTabsT();bindTaskList();$('#clback').onclick=()=>{SELCLASS=null;render()};
@@ -878,10 +931,9 @@ function renderOneClass(cls){const ks=kidsIn(cls),others=KIDS.filter(k=>k.grade=
  document.querySelectorAll('[data-new]').forEach(b=>b.onclick=async()=>{for(let i=0;i<5;i++){const code=newCode();const {error}=await sb.from('mq_students').update({code}).eq('id',b.dataset.new);if(!error){KIDS.find(k=>k.id===b.dataset.new).code=code;render();toast('New code: '+fmtCode(code));return}}toast('Could not make a new code')});
  document.querySelectorAll('[data-out]').forEach(b=>b.onclick=async()=>{const {error}=await sb.from('mq_students').update({class_name:''}).eq('id',b.dataset.out);if(error){toast('Could not update');return}KIDS.find(k=>k.id===b.dataset.out).class_name='';render()});
  $('#clprint').onclick=()=>printCardsFor(ks);$('#clprog').onclick=()=>{CG=cls.grade;CCLS=cls.name;TV='class';render()};$('#cltask').onclick=()=>taskModal({grade:cls.grade,class_name:cls.name});
- $('#cladd').onclick=()=>{$('#modal').innerHTML=`<div class="modal"><div class="card"><h2 style="color:var(--sea)">Add children to ${esc(cls.name)}</h2><p class="muted small">One first name per line. Each child gets their own secret code.</p><textarea id="kids" rows="10"></textarea><div class="msg bad" id="am"></div><div class="row" style="margin-top:12px"><div class="spacer"></div><button class="b2" id="ac">Cancel</button><button class="b1" id="ao">Add and make codes</button></div></div></div>`;
-  $('#ac').onclick=()=>$('#modal').innerHTML='';$('#ao').onclick=async()=>{const names=$('#kids').value.split('\n').map(l=>l.trim()).filter(Boolean);if(!names.length)return;
-   if(SCHOOL.max_children&&KIDS.length+names.length>SCHOOL.max_children){$('#am').innerHTML=`Your plan allows up to <b>${SCHOOL.max_children}</b> children (you have ${KIDS.length}).`;$('#am').classList.add('show');return}
-   const rows=names.map(n=>({first_name:n.charAt(0).toLocaleUpperCase()+n.slice(1),grade:cls.grade,class_name:cls.name}));const n=await insertKids(rows,$('#am'));if(n){$('#modal').innerHTML='';render();toast(n+' children added to '+cls.name)}}};
+ $('#cladd').onclick=()=>{$('#modal').innerHTML=`<div class="modal"><div class="card" style="max-width:760px"><h2 style="color:var(--sea)">Add children to ${esc(cls.name)}</h2><p class="muted small">Each child gets their own secret code.</p>${kidTable('ckt',5)}<div class="msg bad" id="am"></div><div class="row" style="margin-top:12px"><div class="spacer"></div><button class="b2" id="ac">Cancel</button><button class="b1" id="ao">Add and make codes</button></div></div></div>`;
+  $('#ac').onclick=()=>$('#modal').innerHTML='';$('#ao').onclick=async()=>{const m=$('#am'),r=kidTableRead('ckt');if(!kidCheck(r,m))return;
+   const rows=r.rows.map(x=>({first_name:x.first_name,last_name:x.last_name,ext_ref:x.ext_ref,grade:cls.grade,class_name:cls.name}));const n=await insertKids(rows,m);if(n){$('#modal').innerHTML='';render();toast(n+' children added to '+cls.name)}}};
  const mv=$('#clmove');if(mv)mv.onclick=()=>{$('#modal').innerHTML=`<div class="modal"><div class="card"><h2 style="color:var(--sea)">Move children into ${esc(cls.name)}</h2><p class="muted small">${GL(cls.grade)} children who are not in ${esc(cls.name)}.</p><div class="picklist">${others.map(k=>`<label><input type="checkbox" value="${k.id}"> ${esc(k.first_name)} <span class="muted small">${k.class_name?esc(k.class_name):'no class'}</span></label>`).join('')}</div><div class="row" style="margin-top:12px"><div class="spacer"></div><button class="b2" id="ac">Cancel</button><button class="b1" id="ao">Move</button></div></div></div>`;
   $('#ac').onclick=()=>$('#modal').innerHTML='';$('#ao').onclick=async()=>{const ids=[...document.querySelectorAll('.picklist input:checked')].map(i=>i.value);if(!ids.length)return;for(const id of ids){const {error}=await sb.from('mq_students').update({class_name:cls.name}).eq('id',id);if(!error)KIDS.find(k=>k.id===id).class_name=cls.name}$('#modal').innerHTML='';render();toast(ids.length+' moved')}};
  $('#cldel').onclick=async()=>{if(!confirm(`Delete class ${cls.name}? The children keep their codes and progress but will not be in a class.`))return;
