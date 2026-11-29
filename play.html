@@ -151,6 +151,28 @@ input.ans:focus,textarea:focus{outline:none;border-color:var(--sea2)}
  .avstage .row{margin:0!important;gap:6px;justify-content:flex-start}.avstage .row button{padding:6px 10px;font-size:13px}.avstage>p{display:none}
  .avgrid{grid-template-columns:repeat(3,1fr)}}
 .stop.here{border-color:#FFD23F;box-shadow:0 0 0 3px #FFD23F}@media(max-width:480px){.logo{font-size:0!important;gap:0}.logo svg{width:40px;height:40px}}
+.qmap{max-width:860px;margin:6px auto 0;background:linear-gradient(#DDF1FF,#E6F6D8);border-radius:24px;padding:12px 12px 16px;box-shadow:inset 0 0 0 3px #fff}
+.qtop{display:flex;align-items:center;gap:12px;background:#fff;border-radius:18px;padding:8px 12px;box-shadow:0 3px 0 rgba(29,78,137,.12)}
+.qtok{background:none;border:0;padding:0;box-shadow:none;width:62px;flex:none;cursor:pointer}
+.qtok .tokav svg{border-width:3px;box-shadow:0 0 0 3px #FFD23F}
+.qtt{flex:1;min-width:0;font-family:Fredoka,Arial}.qhi{font-size:13px;color:#5B6B7F}.qnext{font-size:19px;color:#1D4E89;line-height:1.2}
+.qpass{font-size:13px;color:#5B6B7F;margin-top:2px}.qst{color:#CBD5E1;font-size:15px}.qst.on{color:#E8502F}.qcount{font-weight:700;color:#1D4E89}
+.qgo{flex:none;background:#F2483A;color:#fff;border:0;border-radius:999px;padding:10px 18px;font-family:Fredoka,Arial;font-weight:700;font-size:18px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.18);cursor:pointer}
+.qboard{position:relative;margin-top:10px}.qroad{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.qrow{position:relative;display:grid;gap:6px;margin-bottom:6px}
+.qland{position:relative;background:none;border:0;box-shadow:none;padding:4px 2px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;font-family:Fredoka,Arial}
+.qmed{position:relative;width:min(104px,26vw);aspect-ratio:1;border-radius:50%;border:5px solid var(--lc);background:#fff;box-shadow:0 5px 0 rgba(0,0,0,.12);transition:transform .15s}
+.qland:hover .qmed,.qland:focus-visible .qmed{transform:scale(1.06)}
+.qpic{position:absolute;inset:0;border-radius:50%;background:url(img/map.webp) var(--x) var(--y)/var(--s) auto no-repeat}
+.qic{position:absolute;inset:0;border-radius:50%;display:flex;align-items:center;justify-content:center}.qic svg{width:60%}
+.qland.cur .qmed::after{content:'';position:absolute;inset:-11px;border-radius:50%;border:4px dashed #FFD23F;animation:glow 1.6s ease-in-out infinite}
+.qme{position:absolute;left:-14px;top:-12px;width:42%;line-height:0;z-index:2}.qme svg{width:100%;height:auto;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 3px #FFD23F}
+.qme.qhop{animation:hop .45s ease-in-out 4}
+.qstamp{position:absolute;right:-12px;bottom:-6px;transform:rotate(-14deg);border:3px double #D93A2B;color:#D93A2B;background:rgba(255,255,255,.88);border-radius:12px;padding:2px 6px;font-size:11px;font-weight:700;line-height:1.05;text-align:center;text-transform:uppercase;letter-spacing:.03em;z-index:2}
+.qland.got .qmed{border-color:#2DBE6C}
+.qname{background:#8A5A2B;color:#fff;border-radius:8px;padding:2px 10px;font-size:14px;font-weight:700;box-shadow:0 3px 0 #5E3C1B;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qsteps{display:flex;gap:3px;background:rgba(255,255,255,.85);border-radius:6px;padding:3px}.qsteps i{width:11px;height:11px;border-radius:3px;border:2px solid #B9C6D3;background:#fff}.qsteps i.on{background:#FFC845;border-color:#E0A21B}
+@media(max-width:430px){.qnext{font-size:16px}.qgo{padding:8px 13px;font-size:16px}.qtok{width:50px}}
 .logo{white-space:nowrap}.scene{position:relative;margin:8px calc(50% - 50vw) 0;padding:28px 16px 36px;overflow:hidden;isolation:isolate}
 .scene::before{content:'';position:absolute;inset:-60px;background:var(--bg) center/cover no-repeat;filter:blur(30px) saturate(1.25) brightness(1.05);z-index:-1}
 .scene .extras{position:relative}
@@ -1571,7 +1593,7 @@ function spinGo(){const I=spinInfo(SPN.kind);
  if(I.go==='speed'){SP=null;V={s:'speed'};render();return}
  if(I.go==='tt'){TT=null;V={s:'tt'};render();return}
  if(I.go==='daily'){const d=$('#fdaily');if(d){d.click();return}}
- const t=document.querySelector('.scene');if(t)t.scrollIntoView({behavior:'smooth',block:'start'});cheer('Pick a quest on your map! 🧭')}
+ const t=document.querySelector('.qmap');if(t)t.scrollIntoView({behavior:'smooth',block:'start'});cheer('Pick a quest on your map! 🧭')}
 async function spinClaim(){const c=$('#spinclaim');if(c)c.disabled=true;const {data}=await rpc0('mq_spin_done',{p_code:ME.code});
  if(data&&!data.error){SPN=Object.assign({day:dubaiDay()},data);if(typeof data.stars==='number'){ME.stars=data.stars;header()}if(data.earned){cheer(`+${data.earned} ⭐ Wheel challenge done!`);celebrate(false)}}
  const b=$('#spinBox');if(b){b.innerHTML=spinCard();bindSpin()}}
@@ -2450,33 +2472,44 @@ const HERO={NI:{img:'ni',prog:[848,645,34,'#fff'],cta:[130,1740,800,1910],pick:[
  SF:{img:'sf',prog:[480,765,34,'#fff'],cta:[165,1770,780,1935]},
  DD:{img:'dd',prog:[840,92,36,'#fff'],cta:[250,1295,680,1405]}};
 function hot(x0,y0,x1,y1,attrs,inner){return `<div ${attrs} style="position:absolute;left:${px(x0)};top:${py(y0)};width:${px(x1-x0)};height:${py(y1-y0)}">${inner||''}</div>`}
+/* compact quest map: winding road + passport stamps + board-game steps */
+const LCOL={NI:'#2B7BB9',TT:'#6B4AA8',FF:'#2B7BB9',MM:'#1F8A8A',SF:'#2B7BB9',DD:'#F08A24',PP:'#8E7CC3'};
+function medal(l){const r=MAPROW[l.code];if(!r)return `<span class="qic" style="background:${LCOL[l.code]||'#8E7CC3'}22">${LANDICON[l.code]||'🧭'}</span>`;
+ const [cx,cy]=r,R=96,Y=cy-4;return `<span class="qpic" style="--x:${((cx-R)/(IW-2*R)*100).toFixed(2)}%;--y:${((Y-R)/(IH-2*R)*100).toFixed(2)}%;--s:${(IW/(2*R)*100).toFixed(1)}%"></span>`}
+function qCols(w){return w<430?2:w<760?3:4}
+function qBoard(L,cur,allDone,cols){let h='';
+ for(let r=0;r*cols<L.length;r++){const row=L.slice(r*cols,r*cols+cols);while(row.length<cols)row.push(null);if(r%2)row.reverse();
+  h+=`<div class="qrow" style="grid-template-columns:repeat(${cols},1fr)">`+row.map(l=>{if(!l)return '<div></div>';
+   const i=L.indexOf(l),[a,b]=landProgress(l),full=a===b&&b>0,isCur=!allDone&&i===cur;
+   const steps=Array.from({length:b},(_,k)=>`<i class="${k<a?'on':''}"></i>`).join('');
+   return `<button class="qland${isCur?' cur':''}${full?' got':''}" data-land="${l.code}" data-qi="${i}" aria-label="${esc(l.name)}, ${a} of ${b} stops done" style="--lc:${LCOL[l.code]||'#2B7BB9'}">
+    <span class="qmed">${medal(l)}${full?'<span class="qstamp">✓<br>Explored</span>':''}${isCur?`<span class="qme">${avatarSVG(myAv(),60)}</span>`:''}</span>
+    <span class="qname">${esc(l.name)}</span><span class="qsteps" title="${a} of ${b} stops">${steps}</span></button>`}).join('')+'</div>'}
+ return h}
+function qRoad(){const bd=$('#qboard');if(!bd)return;const o=bd.getBoundingClientRect();
+ const pts=[...bd.querySelectorAll('.qland')].sort((x,y)=>x.dataset.qi-y.dataset.qi).map(e=>{const r=e.querySelector('.qmed').getBoundingClientRect();return [r.left-o.left+r.width/2,r.top-o.top+r.height/2]});
+ if(pts.length<2){$('#qroad').innerHTML='';return}
+ let d=`M${pts[0][0]} ${pts[0][1]}`;for(let i=1;i<pts.length;i++){const [x0,y0]=pts[i-1],[x1,y1]=pts[i];
+  if(Math.abs(y1-y0)<5)d+=` L${x1} ${y1}`;else{const bend=(x0>o.width/2?1:-1)*Math.min(90,o.width*.14);d+=` C${x0+bend} ${y0} ${x1+bend} ${y1} ${x1} ${y1}`}}
+ $('#qroad').setAttribute('viewBox',`0 0 ${o.width} ${o.height}`);
+ $('#qroad').innerHTML=`<path d="${d}" fill="none" stroke="#E9C98F" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="10 12" stroke-linecap="round" opacity=".9"/>`}
 function mapView(){const L=C.lands;
  let cur=L.findIndex(l=>{const [a,b]=landProgress(l);return a<b});const allDone=cur<0;
- const ov=L.filter(l=>MAPROW[l.code]).map(l=>{const [a,b]=landProgress(l),[cx,cy]=MAPROW[l.code],[qx,qy]=MAPPILL[l.code],full=a===b&&b>0,isCur=!allDone&&L[cur]===l;
-  return `${isCur?`<div class="ring" style="left:${px(cx-128)};top:${py(cy-128)};width:${px(256)};height:${py(256)}"></div>`:''}
-  <div class="mpill${full?' ok':''}" style="left:${px(qx-62)};top:${py(qy-23)};width:${px(124)};height:${py(46)};font-size:${fz(30)}">${full?'✓ ':''}${a}/${b}</div>
-  ${hot(430,cy-135,930,cy+140,`class="mhot" tabindex="0" role="button" aria-label="${esc(l.name)}, ${a} of ${b} stops done" data-land="${l.code}"`)}`}).join('');
- const extra=L.filter(l=>!MAPROW[l.code]).map(l=>{const [a,b]=landProgress(l),full=a===b&&b>0;
-  return `<button class="extraland" data-land="${l.code}"><span class="xi">${LANDICON[l.code]}</span><span class="xs">${esc(l.name)}</span><span class="mpill2${full?' ok':''}">${full?'✓ ':''}${a}/${b}</span></button>`}).join('');
- const onMap=L.filter(l=>MAPROW[l.code]);let ti=allDone?onMap.length-1:onMap.indexOf(L[cur]);if(ti<0)ti=onMap.length-1;
- const tokAt=i=>{const [cx,cy]=MAPROW[onMap[i].code];return [cx-178,cy+8]};const [tx,ty]=tokAt(ti);
- const tok=`<button class="tok" id="tok" aria-label="My explorer — tap to dress up" style="left:${px(tx)};top:${py(ty)};width:${px(150)};font-size:${fz(22)}"><span class="tokbub">${allDone?'All done! 🎉':'Next stop! ➜'}</span><span class="tokav bob">${avatarSVG(myAv(),120)}</span><span class="tokname">${esc(ME.first_name)}</span></button>`;
- $('#app').innerHTML=`<div id="checkBox">${checkPanel()}</div><div id="tasksBox">${tasksPanel()}</div>`+todayPanel()+`<h2 class="sech">🗺️ My quest map</h2><div class="scene" style="--bg:url(img/map.webp)"><div class="hero" style="aspect-ratio:${IW}/${IH}"><img src="img/map.webp" alt="Maths adventure road map" width="${IW}" height="${IH}">${ov}${tok}</div>
- ${extra?`<div class="extras"><div class="f" style="font-size:20px;color:#1D4E89;margin-bottom:8px;background:#fff;display:inline-block;padding:4px 14px;border-radius:99px">⛰️ Keep going, explorer!</div>${extra}</div>`:''}
- ${allDone?`<div class="card center" style="max-width:520px;margin:14px auto"><b class="f" style="font-size:24px">🎉 You finished every land!</b></div>`:''}</div>`+funRow();
- document.querySelectorAll('[data-land]').forEach(g=>{const go=()=>{V={s:'land',land:g.dataset.land};render();scrollTo(0,0)};g.onclick=go;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
+ const nDone=L.filter(l=>{const [a,b]=landProgress(l);return a===b&&b>0}).length;
+ const nl=allDone?null:L[cur];
+ const top=`<div class="qtop"><button class="qtok" id="tok" aria-label="My explorer — tap to dress up"><span class="tokav">${avatarSVG(myAv(),80)}</span></button>
+  <div class="qtt"><div class="qhi">${esc(ME.first_name)}’s adventure</div><div class="qnext">${allDone?'🎉 You explored every land!':`Next stop: <b>${esc(nl.name)}</b>`}</div>
+  <div class="qpass">🛂 Passport: ${'<span class="qst on">★</span>'.repeat(nDone)}${'<span class="qst">★</span>'.repeat(L.length-nDone)} <span class="qcount">${nDone}/${L.length}</span></div></div>
+  ${allDone?'':`<button class="qgo" id="qgo" data-land="${nl.code}">Go ➜</button>`}</div>`;
+ $('#app').innerHTML=`<div id="checkBox">${checkPanel()}</div><div id="tasksBox">${tasksPanel()}</div>`+todayPanel()+`<h2 class="sech">🗺️ My quest map</h2><div class="qmap">${top}<div class="qboard" id="qboard"><svg id="qroad" class="qroad" aria-hidden="true"></svg><div id="qrows"></div></div></div>`+funRow();
+ let cols=0;const lay=()=>{const bd=$('#qboard');if(!bd)return;const c=qCols(bd.clientWidth);if(c!==cols){cols=c;$('#qrows').innerHTML=qBoard(L,cur,allDone,c);bindLands()}qRoad()};
+ const bindLands=()=>document.querySelectorAll('#app [data-land]').forEach(g=>{g.onclick=()=>{V={s:'land',land:g.dataset.land};render();scrollTo(0,0)}});
+ lay();bindLands();if(mapView.ro)mapView.ro.disconnect();if(window.ResizeObserver){mapView.ro=new ResizeObserver(()=>lay());mapView.ro.observe($('#qboard'))}
  $('#tok').onclick=()=>{AVS.first=false;AVS.buy=null;V={s:'avatar'};render()};
  bindFun();bindSpin();spinLoad();bindCheckPanel();if(!MYCHECKS||Date.now()-(window.__ckt||0)>60000){window.__ckt=Date.now();loadChecks()}bindTasks();if(!MYTASKS||!mapView.t||Date.now()-mapView.t>60000){mapView.t=Date.now();loadTasks()}
- /* walk the explorer along the road from the last land they were at */
- const SK='mq-at-'+ME.code+'-g'+ME.grade;let prev=null;try{prev=localStorage.getItem(SK)}catch(e){}
- try{localStorage.setItem(SK,String(ti))}catch(e){}
- prev=prev===null?null:+prev;
- if(prev!==null&&prev<ti&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const el=$('#tok');const pts=[];
-  for(let i=prev;i<=ti;i++){const p=tokAt(i);if(i>prev){const q=tokAt(i-1);pts.push([110,(q[1]+p[1])/2])}pts.push(p)}
-  const kf=pts.map(([x,y])=>({left:px(x),top:py(y)}));el.classList.add('walking');
-  const an=el.animate(kf,{duration:1300*(ti-prev)+400,easing:'ease-in-out'});
-  setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'center'}),150);
-  an.onfinish=()=>{el.classList.remove('walking');cheer(allDone?'You finished every land! 🏆':'On to '+onMap[ti].name+'! 🧭');praise(true)}}}
+ /* cheer when the explorer has moved on to a new land */
+ const ti=allDone?L.length:cur,SK='mq-at-'+ME.code+'-g'+ME.grade;let prev=null;try{prev=localStorage.getItem(SK);localStorage.setItem(SK,String(ti))}catch(e){}
+ if(prev!==null&&+prev<ti){const c=$('.qland.cur .qme');if(c)c.classList.add('qhop');cheer(allDone?'You explored every land! 🏆':'New passport stamp! On to '+nl.name+'! 🧭');praise(true)}}
 function nextQuest(l){for(const st of l.stops)for(const q of QUESTS){if(q[0]==='listen'&&!st.listen.length)continue;if(!isDone(st,q[0]))return [st.n,q[0]]}return null}
 function heroHTML(l){const H=HERO[l.code];if(!H)return '';const [a,b]=landProgress(l);const [x,y,s,c]=H.prog;
  const prog=l.code==='MM'?`<span style="color:#F2502E">${a}</span>/${b}`:`${a}/${b}`;
