@@ -320,6 +320,24 @@ input.ans:focus,textarea:focus{outline:none;border-color:var(--sea2)}
 .ttbars div{display:flex;align-items:center;gap:8px;margin:4px 0}.ttbars b{min-width:60px}.ttbar{flex:1;height:14px;background:#fff;border-radius:99px;overflow:hidden}.ttbar i{display:block;height:100%;background:#3FA06B}.ttbar.them i{background:#F2704E}
 .ttchips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.ttchips span{background:#FFF1E8;color:#8A3A14;border-radius:12px;padding:5px 10px;font-weight:700}
 .ttranks{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.ttranks span{display:inline-flex;flex-direction:column;align-items:center;background:#F1F6FC;border-radius:14px;padding:6px 10px;font-weight:700}.ttranks span small{font-weight:400;font-size:12px;color:#5B6B85}.ttranks span.on{background:#2F9BE0;color:#fff}.ttranks span.on small{color:#fff}
+.sech{max-width:1000px;margin:18px auto 8px;font-family:Fredoka;color:#1D4E89;font-size:24px;padding:0 4px}
+.todayg{display:grid;grid-template-columns:1.15fr 1.7fr .9fr .9fr;gap:12px;max-width:1000px;margin:0 auto 6px;align-items:stretch}
+.todayg .fun{justify-content:center}
+@media(max-width:900px){.todayg{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.todayg{grid-template-columns:1fr}}
+.spincard{border-color:#B9A6FF;font:inherit;text-align:left;width:100%}.spincard .fe{font-size:40px;line-height:1}.spincard .tt{flex:1;min-width:0}
+.spinready{cursor:pointer;background:linear-gradient(135deg,#F3EEFF,#FFF7E0);animation:spinpulse 2s ease-in-out infinite}
+@keyframes spinpulse{0%,100%{box-shadow:0 6px 16px rgba(91,60,196,.15)}50%{box-shadow:0 6px 26px rgba(91,60,196,.45)}}
+.spinicon{animation:spinround 6s linear infinite}@keyframes spinround{to{transform:rotate(360deg)}}
+.spinbar{height:10px;border-radius:99px;background:#EEE8FF;margin:6px 0 2px;overflow:hidden}.spinbar i{display:block;height:100%;background:#7C5CFF;border-radius:99px}
+.wheelwrap{position:relative;width:min(320px,80vw);margin:0 auto}.wheel{width:100%;height:auto;display:block;filter:drop-shadow(0 8px 16px rgba(0,0,0,.18))}
+.wpointer{position:absolute;top:-14px;left:50%;transform:translateX(-50%);font-size:34px;color:#5B3CC4;z-index:2;text-shadow:0 2px 0 #fff}
+.wresult{margin-top:12px;animation:pop .5s ease}
+.colg{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:12px;max-width:1000px;margin:0 auto 14px}
+@media(max-width:900px){.colg{grid-template-columns:1fr 1fr}.colg .tcard{grid-column:1/-1}}
+.playg{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:1000px;margin:0 auto 14px}.playg .advfun{grid-column:1/-1}.playg .glfun{grid-column:auto!important;flex-direction:column!important;text-align:center;justify-content:center;background:#fff}.playg .glfun .small{max-width:none}.spincard .tt .f{line-height:1.15}.spincard .b1{padding:10px 16px;font-size:18px;flex:none}
+@media(max-width:700px){.playg{grid-template-columns:1fr 1fr}}
+@media (prefers-reduced-motion: reduce){.spinready,.spinicon{animation:none}}
 </style>
 </head>
 <body>
@@ -499,6 +517,7 @@ let FLUSHING=false;async function flushBox(){if(FLUSHING||!OUTBOX.length)return;
  FLUSHING=false;savingChip()}
 async function rpc(fn,args){if(SAFE.includes(fn)&&OUTBOX.length){OUTBOX.push({fn,args,t:Date.now()});saveBox();flushBox();return {data:null,error:null,queued:true}}
  const r=await rpc0(fn,args);if(SAFE.includes(fn)&&r.error&&netErr(r.error)){OUTBOX.push({fn,args,t:Date.now()});saveBox();return {data:null,error:null,queued:true}}return r}
+{const __rpc=rpc;rpc=async function(fn,args){const r=await __rpc(fn,args);try{spinTrack(fn,args)}catch(e){}return r}}
 setInterval(flushBox,15000);window.addEventListener('online',flushBox);setTimeout(()=>{savingChip();flushBox()},1500);
 async function loadContent(){const r=await fetch(`content/grade${ME.grade}.json`,{cache:'no-cache'});C=await r.json()}
 async function signIn(code){const {data,error}=await rpc('mq_login',{p_code:code});
@@ -1470,10 +1489,10 @@ function landDone(l){const [a,b]=landProgress(l);return b>0&&a===b}
 function todayPanel(){const st=streakNow(),dc=Math.min(GOAL,todayCount()),lit=ME.streak_day===dubaiDay(),next=MILES.find(m=>m[0]>st),r=26,Cc=2*Math.PI*r;
  const badges=C.lands.map(l=>{const got=landDone(l);return `<div class="lb${got?' got':''}" title="${esc(l.name)}${got?' — badge earned!':' — finish every quest to earn this badge'}"><div class="lbi">${LANDICON[l.code]}</div>${got?'<span class="lbs">✓</span>':''}</div>`}).join('');
  const nb=C.lands.filter(landDone).length;
- return `<div class="today"><div class="tcard"><div class="flame ${st||lit?'':'off'}">${st?flameBadge(st):'🔥'}</div>
+ return `<h2 class="sech">☀️ Today</h2><div class="todayg"><div class="tcard"><div class="flame ${st||lit?'':'off'}">${st?flameBadge(st):'🔥'}</div>
   <div class="tt"><div class="f" style="font-size:22px;color:#1D4E89">${st?`${st}-day streak!`:'Light your flame!'}</div><div class="small">${lit?'✅ Today’s flame is lit! Come back tomorrow.':`Finish <b>${GOAL} quests</b> today to ${st?'keep your streak':'start a streak'}.`}${next?` <span class="muted">Next prize: ${flameBadge(next[0])} ${next[0]} days (+${next[1]} ⭐)</span>`:''}</div></div>
   <svg class="ring" viewBox="0 0 64 64" width="70" height="70" aria-label="${dc} of ${GOAL} quests today"><circle cx="32" cy="32" r="${r}" fill="none" stroke="#F8DDBF" stroke-width="7"/><circle cx="32" cy="32" r="${r}" fill="none" stroke="${lit?'#1E9E5A':'#F59E0B'}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(Cc*dc/GOAL).toFixed(1)} ${Cc.toFixed(1)}" transform="rotate(-90 32 32)"/><text x="32" y="38" text-anchor="middle" font-family="Fredoka,Arial" font-weight="700" font-size="17" fill="#1D4E89">${dc}/${GOAL}</text></svg></div>
-  <div class="tcard"><div class="tt"><div class="f" style="font-size:20px;color:#1D4E89">🏅 Land badges <span class="small muted">${nb} of ${C.lands.length}</span></div><div class="lbs-row">${badges}</div></div></div></div>`}
+  <div id="spinBox">${spinCard()}</div>${todayButtons()}</div>`}
 /* after a quest is finished: streak flame and land badges */
 function afterComplete(data,landBefore){if(!data)return;['day_day','day_count','streak','streak_day','best_streak'].forEach(k=>{if(data[k]!==undefined)ME[k]=data[k]});header();
  const l=C.lands.find(x=>x.code===V.land);const nowDone=l&&landDone(l);
@@ -1525,6 +1544,66 @@ function mmGen(g,R){const r=(a,b)=>a+Math.floor(R()*(b-a+1)),p=a=>a[Math.floor(R
  const x=r(2,9);return {q:`${x}³`,a:x*x*x}}
 function mmQ(g,R){let q;for(let i=0;i<20;i++){q=mmGen(g,R);if(q.a!==null&&q.a!==undefined&&isFinite(q.a))break;const m=q.q.match(/^(\d+) \+ 10$/);if(m){q={q:q.q,a:+m[1]+10};break}}return q}
 function mmSay(q){return String(q).replace('×','times').replace('÷','divided by').replace('−','minus').replace('+','plus').replace('²',' squared').replace('³',' cubed').replace('%',' per cent')}
+/* ================= 🎡 Spin the wheel (one spin a day → a challenge → bonus stars) ================= */
+let SPN=null,SPNT=0;
+const SPIN_ORDER=g=>['right10','quest1','speed','trial','camp',g>=2?'check':'quest2','daily','right25'];
+const SPIN_COL=['#FF6B6B','#FFB020','#4ECDC4','#2F9BE0','#7C5CFF','#3FA06B','#FF8FB1','#FFD23F'];
+function spinInfo(k){const g=ME.grade,sp=g<=1?8:12,tr=g<=1?10:15;
+ return {right10:{i:'✅',t:'Answer 10 questions right',n:10,go:'map'},quest1:{i:'🧭',t:'Finish 1 quest',n:1,go:'map'},quest2:{i:'🧭',t:'Finish 2 quests',n:2,go:'map'},
+  speed:{i:'⚡',t:`Score ${sp} in Beat the clock`,n:sp,go:'speed'},trial:{i:'⚔️',t:`Get ${tr} right in a Speed Trial`,n:tr,go:'tt'},camp:{i:'🏕️',t:'Finish a Training Camp',n:1,go:'tt'},
+  check:{i:'📋',t:'Score 20 / 25 in Check Practice',n:20,go:'tt'},daily:{i:'🔁',t:'Do the Daily challenge',n:1,go:'daily'},right25:{i:'🌟',t:'Answer 25 questions right',n:25,go:'map'}}[k]||{i:'🎯',t:'Mystery challenge',n:1,go:'map'}}
+const spinKey=()=>`mq-spin-${ME.code}-${dubaiDay()}`;
+function spinCount(){try{return JSON.parse(localStorage.getItem(spinKey())||'{}')}catch(e){return {}}}
+function spinSave(c){try{localStorage.setItem(spinKey(),JSON.stringify(c))}catch(e){}}
+function spinProgress(){if(!SPN||!SPN.spun)return 0;const c=spinCount();
+ return {right10:c.right,right25:c.right,quest1:c.quest,quest2:c.quest,speed:c.speed,trial:c.trial,camp:c.camp,check:c.check,daily:(c.daily||dailyDone())?1:0}[SPN.kind]||0}
+async function spinLoad(force){if(!ME)return;if(!force&&SPN&&SPN.day===dubaiDay()&&Date.now()-SPNT<120000)return;const {data}=await rpc0('mq_spin_today',{p_code:ME.code});
+ if(data&&!data.error){SPN=Object.assign({day:dubaiDay()},data);SPNT=Date.now();const b=$('#spinBox');if(b){b.innerHTML=spinCard();bindSpin()}}}
+function spinCard(){
+ if(!SPN)return `<div class="tcard spincard"><div class="fe">🎡</div><div class="tt"><div class="f" style="font-size:20px;color:#5B3CC4">Spin the wheel</div><div class="small muted">Loading…</div></div></div>`;
+ if(!SPN.spun)return `<button class="tcard spincard spinready" id="fspin"><div class="fe spinicon">🎡</div><div class="tt" style="text-align:left"><div class="f" style="font-size:21px;color:#5B3CC4">Spin the wheel!</div><div class="small">One spin a day: win a challenge and bonus ⭐</div></div></button>`;
+ const I=spinInfo(SPN.kind),p=Math.min(I.n,spinProgress());
+ if(SPN.done)return `<div class="tcard spincard"><div class="fe">✅</div><div class="tt"><div class="f" style="font-size:19px;color:#5B3CC4">Wheel challenge done!</div><div class="small">${I.i} ${esc(I.t)} · +${SPN.reward} ⭐ · New spin tomorrow 🌙</div></div></div>`;
+ return `<div class="tcard spincard"><div class="fe">${I.i}</div><div class="tt"><div class="f" style="font-size:19px;color:#5B3CC4">Today’s wheel challenge</div><div class="small"><b>${esc(I.t)}</b> · +${SPN.reward} ⭐</div>
+  <div class="spinbar"><i style="width:${Math.round(100*p/I.n)}%"></i></div><div class="small muted">${p} / ${I.n}</div></div>${p>=I.n?`<button class="b1" id="spinclaim">Claim ⭐</button>`:`<button class="b1" id="spingo">Go!</button>`}</div>`}
+function bindSpin(){const f=$('#fspin');if(f)f.onclick=openWheel;const g=$('#spingo');if(g)g.onclick=spinGo;const c=$('#spinclaim');if(c)c.onclick=spinClaim}
+function spinGo(){const I=spinInfo(SPN.kind);
+ if(I.go==='speed'){SP=null;V={s:'speed'};render();return}
+ if(I.go==='tt'){TT=null;V={s:'tt'};render();return}
+ if(I.go==='daily'){const d=$('#fdaily');if(d){d.click();return}}
+ const t=document.querySelector('.scene');if(t)t.scrollIntoView({behavior:'smooth',block:'start'});cheer('Pick a quest on your map! 🧭')}
+async function spinClaim(){const c=$('#spinclaim');if(c)c.disabled=true;const {data}=await rpc0('mq_spin_done',{p_code:ME.code});
+ if(data&&!data.error){SPN=Object.assign({day:dubaiDay()},data);if(typeof data.stars==='number'){ME.stars=data.stars;header()}if(data.earned){cheer(`+${data.earned} ⭐ Wheel challenge done!`);celebrate(false)}}
+ const b=$('#spinBox');if(b){b.innerHTML=spinCard();bindSpin()}}
+/* every answer, quest and game counts towards today's challenge */
+function spinTrack(fn,args){if(!ME||!args)return;const c=spinCount();let ch=false;
+ if(fn==='mq_answer'&&args.p_correct){c.right=(c.right||0)+1;ch=true}
+ if(fn==='mq_complete'){if(['learn','practise','listen','play','think','use'].includes(args.p_kind)){c.quest=(c.quest||0)+1;ch=true}if(args.p_kind==='daily'){c.daily=1;ch=true}}
+ if(fn==='mq_speed_save'){c.speed=Math.max(c.speed||0,+args.p_score||0);ch=true}
+ if(fn==='mq_tt_save'){const n=(args.p_answers||[]).filter(x=>x.g===x.a*x.b).length;
+  if(args.p_mode==='camp')c.camp=(c.camp||0)+1;if(args.p_mode==='trial')c.trial=Math.max(c.trial||0,n);if(args.p_mode==='check')c.check=Math.max(c.check||0,n);ch=true}
+ if(!ch)return;spinSave(c);
+ if(SPN&&SPN.spun&&!SPN.done&&spinProgress()>=spinInfo(SPN.kind).n){SPN.ready=true;setTimeout(()=>spinClaim(),400)}}
+function wheelSVG(){const ks=SPIN_ORDER(ME.grade),R=150,cx=160,cy=160;
+ return `<svg viewBox="0 0 320 320" class="wheel" id="wheel">${ks.map((k,i)=>{const a0=(i*45-90-22.5)*Math.PI/180,a1=((i+1)*45-90-22.5)*Math.PI/180,am=(i*45-90)*Math.PI/180;
+  return `<path d="M${cx},${cy} L${cx+R*Math.cos(a0)},${cy+R*Math.sin(a0)} A${R},${R} 0 0 1 ${cx+R*Math.cos(a1)},${cy+R*Math.sin(a1)} Z" fill="${SPIN_COL[i]}" stroke="#fff" stroke-width="4"/>
+   <text x="${cx+R*.66*Math.cos(am)}" y="${cy+R*.66*Math.sin(am)}" font-size="34" text-anchor="middle" dominant-baseline="central">${spinInfo(k).i}</text>`}).join('')}
+  <circle cx="${cx}" cy="${cy}" r="30" fill="#fff" stroke="#5B3CC4" stroke-width="6"/><text x="${cx}" y="${cy+2}" font-size="26" text-anchor="middle" dominant-baseline="central">🧭</text></svg>`}
+async function openWheel(){const ov=document.createElement('div');ov.className='howov';
+ ov.innerHTML=`<div class="howcard center" style="border-color:#7C5CFF"><div class="f" style="font-size:28px;color:#5B3CC4">🎡 Spin the wheel!</div><p class="muted" style="margin:4px 0 8px">Where will it stop? One spin a day.</p>
+  <div class="wheelwrap"><div class="wpointer">▼</div>${wheelSVG()}</div><div id="wres"></div><button class="b1" id="wspin" style="font-size:24px;padding:12px 36px;margin-top:10px">Spin! 🎡</button></div>`;
+ document.body.appendChild(ov);
+ $('#wspin').onclick=async()=>{const b=$('#wspin');b.disabled=true;b.textContent='Spinning…';
+  const {data}=await rpc0('mq_spin',{p_code:ME.code});if(!data||data.error||!data.slot){b.textContent='Try again';b.disabled=false;return}
+  SPN=Object.assign({day:dubaiDay()},data);spinSave({});
+  const w=$('#wheel'),turn=360*6+(360-(data.slot-1)*45);w.style.transition='transform 4.2s cubic-bezier(.17,.67,.21,1)';requestAnimationFrame(()=>{w.style.transform=`rotate(${turn}deg)`});
+  try{bell(880,0,.2,.05)}catch(e){}
+  setTimeout(()=>{const I=spinInfo(data.kind);try{happySound(true)}catch(e){}
+   $('#wres').innerHTML=`<div class="wresult"><div style="font-size:54px;line-height:1">${I.i}</div><div class="f" style="font-size:24px;color:#1D4E89">${esc(I.t)}</div><div class="stars" style="display:inline-block;margin-top:6px">Win +${data.reward} ⭐</div></div>`;
+   b.outerHTML=`<div class="row" style="justify-content:center;gap:10px;margin-top:10px"><button class="b1" id="wgo">Let’s go! 🧭</button><button class="b2" id="wlater">Later</button></div>`;
+   const close=()=>{ov.remove();const bx=$('#spinBox');if(bx){bx.innerHTML=spinCard();bindSpin()}};
+   $('#wgo').onclick=()=>{close();spinGo()};$('#wlater').onclick=close},4400)}}
+
 /* ================= ⚔️ Times Table Trials =================
    Training Camp (the tables the teacher set, plus the facts this child finds hard), Speed Trial (60 seconds,
    sets the explorer rank from the average answer time of the last 10 trials), Check Practice (25 questions,
@@ -1736,11 +1815,12 @@ function dailyDone(){return !!(ME.done&&ME.done[`G${ME.grade}-daily-${dubaiDay()
 function startedStops(){let n=0;C.lands.forEach(L=>L.stops.forEach(st=>{if(QUESTS.some(q=>ME.done&&ME.done[`G${ME.grade}-${L.code}-${st.n}-${q[0]}`]))n++}));return n}
 /* ---------- 🏆 the Grand Treasure ---------- */
 function funRow(){const fin=allLandsDone(),sst=startedStops(),dd=dailyDone();
- const [cg,ct]=cardCount(),co=chestOpened();
- return `<div class="funrow"><button class="fun advfun" id="fadv"><span class="fe">🗺️</span><span><b>Adventures</b><br><span class="small">Explore Number Forest and Treasure Island, open treasure chests with maths and build your own Math City!</span></span><span class="advgo">Play 🧭</span></button><button class="fun${co?'':' chestready'}" id="fchest"><span class="fe">${co?'✅':'🎁'}</span><b>Treasure chest</b><span class="small">${co?'Opened! Back tomorrow 🌙':'A surprise every day! Tap to open'}</span></button><button class="fun" id="fcards"><span class="fe">📒</span><b>My cards</b><span class="small">${cg} of ${ct} collected</span></button><button class="fun" id="fcup"><span class="fe">🏆</span><b>Class Cup</b><span class="small" id="cupsm">${CUP&&CUP.table?cupLine():'Help your class win this week!'}</span></button><button class="fun" id="fspeed"><span class="fe">⚡</span><b>Beat the clock</b><span class="small">60 seconds of mental maths · race your friends</span></button><button class="fun" id="ftt"><span class="fe">⚔️</span><b>Times Table Trials</b><span class="small">Train, earn your explorer rank and win battles for your class</span></button>
-  <button class="fun${sst?'':' locked'}" id="fdaily"><span class="fe">${dd?'✅':'🔁'}</span><b>Daily challenge</b><span class="small">${dd?'Done today! Back tomorrow.':sst?(()=>{const f=stopStats().filter(x=>x.weak&&(x.started||x.task)).sort((a,b)=>b.need-a.need)[0];return f?'🎯 Focus: '+esc(f.st.topic)+' · +5 ⭐':'10 mixed questions · +5 ⭐'})():'Finish a quest to unlock'}</span></button>
-  <button class="fun${fin?' gold':' locked'}" id="ffin"><span class="fe">🏆</span><b>Grand Treasure</b><span class="small">${fin?'You finished every land!':'Finish every land to unlock'}</span></button>
-  <button class="fun glfun" id="fgl"><span class="fe">📝</span><b>GL Practice</b><span class="small">Practise for your GL maths test · Test A and Test B</span></button></div>`}
+ const [cg,ct]=cardCount(),co=chestOpened(),nb=C.lands.filter(landDone).length;
+ const badges=C.lands.map(l=>{const got=landDone(l);return `<div class="lb${got?' got':''}" title="${esc(l.name)}${got?' — badge earned!':' — finish every quest to earn this badge'}"><div class="lbi">${LANDICON[l.code]}</div>${got?'<span class="lbs">✓</span>':''}</div>`}).join('');
+ return `<h2 class="sech">🎮 Play</h2><div class="playg"><button class="fun advfun" id="fadv"><span class="fe">🗺️</span><span><b>Adventures</b><br><span class="small">Explore Number Forest and Treasure Island, open treasure chests with maths and build your own Math City!</span></span><span class="advgo">Play 🧭</span></button><button class="fun" id="ftt"><span class="fe">⚔️</span><b>Times Table Trials</b><span class="small">Train, earn your explorer rank and win battles for your class</span></button><button class="fun" id="fspeed"><span class="fe">⚡</span><b>Beat the clock</b><span class="small">60 seconds of mental maths · race your friends</span></button><button class="fun glfun" id="fgl"><span class="fe">📝</span><b>GL Practice</b><span class="small">Practise for your GL maths test · Test A and Test B</span></button></div>
+ <h2 class="sech">🎒 My collection</h2><div class="colg"><div class="tcard"><div class="tt"><div class="f" style="font-size:20px;color:#1D4E89">🏅 Land badges <span class="small muted">${nb} of ${C.lands.length}</span></div><div class="lbs-row">${badges}</div></div></div><button class="fun" id="fcards"><span class="fe">📒</span><b>My cards</b><span class="small">${cg} of ${ct} collected</span></button><button class="fun" id="fcup"><span class="fe">🏆</span><b>Class Cup</b><span class="small" id="cupsm">${CUP&&CUP.table?cupLine():'Help your class win this week!'}</span></button><button class="fun${fin?' gold':' locked'}" id="ffin"><span class="fe">🏆</span><b>Grand Treasure</b><span class="small">${fin?'You finished every land!':'Finish every land to unlock'}</span></button></div>`}
+/* today: streak, Spin the wheel, Daily challenge and the Treasure chest */
+function todayButtons(){const sst=startedStops(),dd=dailyDone(),co=chestOpened();return `<button class="fun${sst?'':' locked'}" id="fdaily"><span class="fe">${dd?'✅':'🔁'}</span><b>Daily challenge</b><span class="small">${dd?'Done today! Back tomorrow.':sst?(()=>{const f=stopStats().filter(x=>x.weak&&(x.started||x.task)).sort((a,b)=>b.need-a.need)[0];return f?'🎯 Focus: '+esc(f.st.topic)+' · +5 ⭐':'10 mixed questions · +5 ⭐'})():'Finish a quest to unlock'}</span></button><button class="fun${co?'':' chestready'}" id="fchest"><span class="fe">${co?'✅':'🎁'}</span><b>Treasure chest</b><span class="small">${co?'Opened! Back tomorrow 🌙':'A surprise every day! Tap to open'}</span></button>`}
 function bindFun(){{const fa=$('#fadv');if(fa)fa.onclick=()=>{V={s:'adv'};render()}}$('#fgl').onclick=()=>{GLS=null;GLON=null;V={s:'gl'};render()};$('#fchest').onclick=openChest;$('#fcards').onclick=()=>{V={s:'cards'};render()};checkNewCards();$('#fcup').onclick=()=>{V={s:'cup'};render()};if(!CUP||Date.now()-CUPT>60000)loadCup().then(()=>{const e=$('#cupsm');if(e)e.textContent=cupLine()});$('#fspeed').onclick=()=>{SP=null;V={s:'speed'};render()};$('#ftt').onclick=()=>{TT=null;V={s:'tt'};render()};$('#fdaily').onclick=()=>{if(!startedStops()){cheer('Finish a quest first! 🧭');return}if(dailyDone()){cheer('Done today! Come back tomorrow 🌙');return}Q=null;V={s:'daily'};render()};
  $('#ffin').onclick=()=>{if(!allLandsDone()){cheer(`${C.lands.filter(landDone).length} of ${C.lands.length} lands done — keep going! 🧭`);return}V={s:'finale'};render()};
  if(allLandsDone()){const k='mq-fin-'+ME.code+'-g'+ME.grade;let seen=null;try{seen=localStorage.getItem(k)}catch(e){}if(!seen){try{localStorage.setItem(k,'1')}catch(e){}setTimeout(()=>{V={s:'finale'};render()},2200)}}}
@@ -2381,12 +2461,12 @@ function mapView(){const L=C.lands;
  const onMap=L.filter(l=>MAPROW[l.code]);let ti=allDone?onMap.length-1:onMap.indexOf(L[cur]);if(ti<0)ti=onMap.length-1;
  const tokAt=i=>{const [cx,cy]=MAPROW[onMap[i].code];return [cx-178,cy+8]};const [tx,ty]=tokAt(ti);
  const tok=`<button class="tok" id="tok" aria-label="My explorer — tap to dress up" style="left:${px(tx)};top:${py(ty)};width:${px(150)};font-size:${fz(22)}"><span class="tokbub">${allDone?'All done! 🎉':'Next stop! ➜'}</span><span class="tokav bob">${avatarSVG(myAv(),120)}</span><span class="tokname">${esc(ME.first_name)}</span></button>`;
- $('#app').innerHTML=`<div id="checkBox">${checkPanel()}</div><div id="tasksBox">${tasksPanel()}</div>`+todayPanel()+funRow()+`<div class="scene" style="--bg:url(img/map.webp)"><div class="hero" style="aspect-ratio:${IW}/${IH}"><img src="img/map.webp" alt="Maths adventure road map" width="${IW}" height="${IH}">${ov}${tok}</div>
+ $('#app').innerHTML=`<div id="checkBox">${checkPanel()}</div><div id="tasksBox">${tasksPanel()}</div>`+todayPanel()+`<h2 class="sech">🗺️ My quest map</h2><div class="scene" style="--bg:url(img/map.webp)"><div class="hero" style="aspect-ratio:${IW}/${IH}"><img src="img/map.webp" alt="Maths adventure road map" width="${IW}" height="${IH}">${ov}${tok}</div>
  ${extra?`<div class="extras"><div class="f" style="font-size:20px;color:#1D4E89;margin-bottom:8px;background:#fff;display:inline-block;padding:4px 14px;border-radius:99px">⛰️ Keep going, explorer!</div>${extra}</div>`:''}
- ${allDone?`<div class="card center" style="max-width:520px;margin:14px auto"><b class="f" style="font-size:24px">🎉 You finished every land!</b></div>`:''}</div>`;
+ ${allDone?`<div class="card center" style="max-width:520px;margin:14px auto"><b class="f" style="font-size:24px">🎉 You finished every land!</b></div>`:''}</div>`+funRow();
  document.querySelectorAll('[data-land]').forEach(g=>{const go=()=>{V={s:'land',land:g.dataset.land};render();scrollTo(0,0)};g.onclick=go;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
  $('#tok').onclick=()=>{AVS.first=false;AVS.buy=null;V={s:'avatar'};render()};
- bindFun();bindCheckPanel();if(!MYCHECKS||Date.now()-(window.__ckt||0)>60000){window.__ckt=Date.now();loadChecks()}bindTasks();if(!MYTASKS||!mapView.t||Date.now()-mapView.t>60000){mapView.t=Date.now();loadTasks()}
+ bindFun();bindSpin();spinLoad();bindCheckPanel();if(!MYCHECKS||Date.now()-(window.__ckt||0)>60000){window.__ckt=Date.now();loadChecks()}bindTasks();if(!MYTASKS||!mapView.t||Date.now()-mapView.t>60000){mapView.t=Date.now();loadTasks()}
  /* walk the explorer along the road from the last land they were at */
  const SK='mq-at-'+ME.code+'-g'+ME.grade;let prev=null;try{prev=localStorage.getItem(SK)}catch(e){}
  try{localStorage.setItem(SK,String(ti))}catch(e){}
