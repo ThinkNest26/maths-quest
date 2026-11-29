@@ -97,6 +97,9 @@ table{width:100%;border-collapse:collapse;font-size:14.5px}th{text-align:left;fo
 .glcols{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}.glh3{font-family:Fredoka;color:#1D4E89;font-size:20px;margin:0 0 10px}
 .glr{display:grid;grid-template-columns:1fr 130px 44px;gap:10px;align-items:center;margin:7px 0;font-size:14px}.glbar{height:12px;background:#F1E8D4;border-radius:99px;overflow:hidden}.glbar i{display:block;height:100%;border-radius:99px}
 @media(max-width:760px){.glcols,.glstats{grid-template-columns:1fr}}
+table.heat{border-collapse:separate;border-spacing:3px;width:auto}table.heat th{font-size:13px;color:var(--muted);padding:2px 6px;text-align:center}table.heat td{width:42px;height:34px;text-align:center;border-radius:8px;font-size:12px;font-weight:800;padding:0}
+.hm0{background:#EEF1F5;color:#9AA5B5}.hmG{background:#2E9E5B;color:#fff}.hmg{background:#9ED6AE;color:#18502C}.hma{background:#FFD166;color:#6B4A00}.hmr{background:#F0857A;color:#fff}
+.hmk{display:inline-block;border-radius:8px;padding:1px 8px;font-weight:700;margin-right:4px}
 </style>
 <style>
   .kt-wrap{margin:8px 0}
@@ -450,7 +453,7 @@ async function renderGL(){if(GLON===null||Date.now()-GLONT>60000)await glOnT();
   <div class="card"><h3 class="glh3">Children</h3><div style="overflow:auto"><table><thead><tr><th>Name</th><th>Class</th><th>Test A</th><th>Test B</th>${GLG>=2?'<th>Mental maths</th>':''}<th>Area to support</th></tr></thead><tbody>${rows||`<tr><td colspan="6" class="muted">No children in ${GL(GLG)} yet.</td></tr>`}</tbody></table></div></div>
   <div class="card"><h3 class="glh3">Questions the group found hardest</h3><div style="overflow:auto">${hard}</div></div>`;
  bindTabsT();$('#glg').onchange=e=>{GLG=+e.target.value;GLCLS='all';renderGL()};$('#glcls').onchange=e=>{GLCLS=e.target.value;renderGL()}}
-function render(){if(TV==='gl'){renderGL();return}if(TV==='teachers'){renderTeachers();return}if(TV==='school'){renderSchool();return}if(TV==='checks'){renderChecks();return}if(TV==='classes'){renderClasses();return}if(TV==='tasks'){renderTasks();return}if(TV==='child'){renderChild();return}if(TV==='class'){renderClass();return}renderList()}
+function render(){if(TV==='tt'){renderTT();return}if(TV==='gl'){renderGL();return}if(TV==='teachers'){renderTeachers();return}if(TV==='school'){renderSchool();return}if(TV==='checks'){renderChecks();return}if(TV==='classes'){renderClasses();return}if(TV==='tasks'){renderTasks();return}if(TV==='child'){renderChild();return}if(TV==='class'){renderClass();return}renderList()}
 function renderList(){const vis=visible();const week=KIDS.filter(c=>PROG[c.id]&&PROG[c.id].last_seen&&Date.now()-Date.parse(PROG[c.id].last_seen)<7*864e5).length;
  const totalStars=Object.values(PROG).reduce((n,p)=>n+p.stars,0);const ans=Object.values(PROG).reduce((n,p)=>n+p.answered,0),cor=Object.values(PROG).reduce((n,p)=>n+p.correct,0);
  $('#app').innerHTML=tabsBar()+`${SCHOOL.plan==='trial'?`<div class="card" style="background:#E8F0FF;border-color:#B9CDF5"><b>🎉 Free trial:</b> ${SCHOOL.days_left} day${SCHOOL.days_left===1?'':'s'} left. <button class="b2 sm" data-plan="1" style="margin-left:6px">Choose a plan</button></div>`:''}
@@ -725,8 +728,63 @@ function analyse(kid,cont){const p=PROG[kid.id]||{},done=p.done||{},R=p.facts||{
   return {n:st.n,topic:st.topic,qd,qt:kinds.length,acc,ans:n,s}})}))}
 const SCOL={new:['#F1ECDD','#8A7F66','Not started','⬜'],learning:['#FFF1C9','#8A6100','Learning','🟡'],secure:['#DDF5E7','#1E7B4E','Secure','🟢'],tricky:['#FDE3DD','#B23A1E','Tricky','🔴']};
 function chip(s){const c=SCOL[s];return `<span class="chip" style="background:${c[0]};color:${c[1]}">${c[3]} ${c[2]}</span>`}
-function tabsBar(){return `<div class="tabs"><button class="${TV==='school'?'on':''}" data-tv="school">🏛️ School</button><button class="${TV==='classes'?'on':''}" data-tv="classes">🏫 Classes</button><button class="${TV==='list'?'on':''}" data-tv="list">👧 Explorers</button><button class="${TV==='tasks'?'on':''}" data-tv="tasks">📝 Tasks</button><button class="${TV==='class'?'on':''}" data-tv="class">📊 Class progress</button><button class="${TV==='checks'?'on':''}" data-tv="checks">📋 Checks</button><button class="${TV==='gl'?'on':''}" data-tv="gl">📝 GL Practice</button><button class="${TV==='teachers'?'on':''}" data-tv="teachers">👩‍🏫 Teachers</button>${SCHOOL&&SCHOOL.is_admin?'<a class="tabadm" href="admin.html">⚙️ Admin</a>':''}${TV==='child'&&RKID?`<button class="on">📄 ${esc((KIDS.find(k=>k.id===RKID)||{}).first_name||'')}</button>`:''}</div>`}
+function tabsBar(){return `<div class="tabs"><button class="${TV==='school'?'on':''}" data-tv="school">🏛️ School</button><button class="${TV==='classes'?'on':''}" data-tv="classes">🏫 Classes</button><button class="${TV==='list'?'on':''}" data-tv="list">👧 Explorers</button><button class="${TV==='tasks'?'on':''}" data-tv="tasks">📝 Tasks</button><button class="${TV==='class'?'on':''}" data-tv="class">📊 Class progress</button><button class="${TV==='checks'?'on':''}" data-tv="checks">📋 Checks</button><button class="${TV==='tt'?'on':''}" data-tv="tt">⚔️ Times tables</button><button class="${TV==='gl'?'on':''}" data-tv="gl">📝 GL Practice</button><button class="${TV==='teachers'?'on':''}" data-tv="teachers">👩‍🏫 Teachers</button>${SCHOOL&&SCHOOL.is_admin?'<a class="tabadm" href="admin.html">⚙️ Admin</a>':''}${TV==='child'&&RKID?`<button class="on">📄 ${esc((KIDS.find(k=>k.id===RKID)||{}).first_name||'')}</button>`:''}</div>`}
 function bindTabsT(){document.querySelectorAll('[data-tv]').forEach(b=>b.onclick=()=>{TV=b.dataset.tv;render()})}
+/* ================= ⚔️ Times Table Trials (teacher) ================= */
+const TTRANKS=[{n:'Wanderer',i:'🥾',max:Infinity},{n:'Scout',i:'🔭',max:10000},{n:'Pathfinder',i:'🗺️',max:7000},{n:'Trailblazer',i:'🔥',max:5000},{n:'Ranger',i:'🏹',max:4000},{n:'Captain',i:'⚓',max:3000},{n:'Legend',i:'🏆',max:2000},{n:'Mythic',i:'🐉',max:1500}];
+const ttRankOf=ms=>{if(ms==null)return null;let r=0;TTRANKS.forEach((x,i)=>{if(ms<=x.max)r=i});return TTRANKS[r]};
+const ttDefault=g=>g<=1?[2,5,10]:g===2?[2,3,4,5,8,10]:[2,3,4,5,6,7,8,9,10,11,12];
+let TTC={cls:null,kid:'all',data:null,set:null,battles:null};
+async function renderTT(){
+ $('#app').innerHTML=tabsBar()+'<div class="card">Loading…</div>';bindTabsT();
+ if(!CLASSES.length){$('#app').innerHTML=tabsBar()+'<div class="card"><h2 style="color:var(--sea)">⚔️ Times Table Trials</h2><p class="muted">Make a class first (🏫 Classes), then you can set its times tables here.</p></div>';bindTabsT();return}
+ if(!TTC.cls||!CLASSES.some(c=>c.name===TTC.cls))TTC.cls=CLASSES[0].name;
+ const cls=CLASSES.find(c=>c.name===TTC.cls);
+ const [d,st,bt]=await Promise.all([sb.rpc('mq_tt_class',{p_class:cls.name}),sb.from('mq_tt_settings').select('tables').eq('class_name',cls.name),sb.rpc('mq_tt_battle_list')]);
+ if(TV!=='tt')return;
+ if(d.error){$('#app').innerHTML=tabsBar()+'<div class="card"><p>Times Table Trials needs a quick database update first (tt-trials.sql).</p></div>';bindTabsT();return}
+ TTC.data=d.data||[];TTC.set=(st.data&&st.data[0])?st.data[0].tables:null;TTC.battles=bt.data||[];
+ const tabs=TTC.set||ttDefault(cls.grade),kids=TTC.data,kid=TTC.kid==='all'?null:kids.find(k=>k.id===TTC.kid);
+ // heatmap: one child, or the whole class added together
+ const F={};(kid?[kid]:kids).forEach(k=>Object.entries(k.facts||{}).forEach(([f,v])=>{const x=F[f]=F[f]||{n:0,r:0,ms:0};x.n+=v[0];x.r+=v[1];if(v[2]!=null){x.ms+=v[2]*v[1]}}));
+ const cell=(a,b)=>{const f=Math.min(a,b)+'x'+Math.max(a,b),x=F[f];if(!x||!x.n)return `<td class="hm0" title="${a} × ${b}: not practised yet"></td>`;
+  const acc=x.r/x.n,ms=x.r?x.ms/x.r:null,c=acc<.7?'hmr':ms>4000?'hma':ms>2500?'hmg':'hmG';
+  return `<td class="${c}" title="${a} × ${b} = ${a*b} · ${Math.round(acc*100)}% right (${x.r}/${x.n})${ms?` · ${(ms/1000).toFixed(1)} s`:''}">${ms?(ms/1000).toFixed(1):'✗'}</td>`};
+ const nums=[1,2,3,4,5,6,7,8,9,10,11,12];
+ const mine=TTC.battles.filter(b=>[b.class_a,b.class_b].some(n=>n.toLowerCase()===cls.name.toLowerCase())),others=TTC.battles.filter(b=>!mine.includes(b));
+ const bRow=b=>{const ended=Date.parse(b.ends_at)<Date.now(),win=b.a.avg>b.b.avg?b.class_a:b.a.avg<b.b.avg?b.class_b:null;
+  return `<tr><td><b>${esc(b.class_a)}</b> vs <b>${esc(b.class_b)}</b></td><td>${new Date(b.starts_at).toLocaleDateString('en-GB',{day:'numeric',month:'short'})} – ${new Date(b.ends_at).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</td>
+   <td>${b.a.avg} <span class="muted small">(${b.a.total} right, ${b.a.players}/${b.a.kids} played)</span></td><td>${b.b.avg} <span class="muted small">(${b.b.total} right, ${b.b.players}/${b.b.kids} played)</span></td>
+   <td>${ended?(win?'🏆 '+esc(win):'Draw'):'⏳ '+(win?esc(win)+' leads':'Level')}</td><td><button class="b2 sm" data-ttdel="${b.id}">✕</button></td></tr>`};
+ $('#app').innerHTML=tabsBar()+`<div class="card"><div class="row"><h2 style="color:var(--sea);font-size:22px">⚔️ Times Table Trials</h2><div class="spacer"></div>
+   <label class="small muted">Class</label><select id="ttcls" style="width:auto">${CLASSES.map(c=>`<option ${c.name===cls.name?'selected':''}>${esc(c.name)}</option>`).join('')}</select></div>
+  <p class="muted small" style="margin:6px 0 0">Children find it on their map: <b>Training Camp</b> uses the tables you set below, <b>Speed Trial</b> gives their explorer rank from their average answer time, and <b>Check Practice</b> is 25 questions with 6 seconds each.</p></div>
+ <div class="card"><h3 style="margin:0 0 6px">Tables for ${esc(cls.name)} ${TTC.set?'':'<span class="muted small">(not set yet: '+GL(cls.grade)+' practises '+tabs.join(', ')+')</span>'}</h3>
+  <div class="row" style="gap:6px;flex-wrap:wrap">${nums.map(n=>`<label class="qchk"><input type="checkbox" class="ttt" value="${n}" ${tabs.includes(n)?'checked':''}> ${n}×</label>`).join('')}</div>
+  <div class="row" style="margin-top:10px"><button class="b1" id="ttsave">Save tables</button><span class="muted small" id="ttmsg"></span></div></div>
+ <div class="card"><h3 style="margin:0 0 6px">Explorers in ${esc(cls.name)}</h3>${kids.length?`<div class="scroll"><table><thead><tr><th>Child</th><th>Rank</th><th>Seconds per answer</th><th>Games</th><th>Best check</th><th>Last played</th></tr></thead><tbody>
+  ${kids.slice().sort((a,b)=>(a.trial_avg??1e9)-(b.trial_avg??1e9)).map(k=>{const r=ttRankOf(k.trial_avg);return `<tr><td><a href="#" data-ttkid="${k.id}" style="font-weight:800;color:var(--sea)">${esc(k.name)}</a></td><td>${r?r.i+' '+r.n:'<span class="muted">No trial yet</span>'}</td><td>${k.trial_avg!=null?(k.trial_avg/1000).toFixed(1):'—'}</td><td>${k.games}</td><td>${k.best_check!=null?k.best_check+' / 25':'—'}</td><td>${k.last?new Date(k.last).toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'—'}</td></tr>`}).join('')}</tbody></table></div>`:'<p class="muted">No children in this class yet.</p>'}</div>
+ <div class="card"><div class="row"><h3 style="margin:0">Heatmap</h3><div class="spacer"></div><select id="ttkid" style="width:auto"><option value="all">Whole class</option>${kids.map(k=>`<option value="${k.id}" ${k.id===TTC.kid?'selected':''}>${esc(k.name)}</option>`).join('')}</select></div>
+  <p class="muted small" style="margin:4px 0 8px">Each square is one fact, with average seconds for right answers. <span class="hmk hmG">fast</span> <span class="hmk hmg">good</span> <span class="hmk hma">slow (over 4 s)</span> <span class="hmk hmr">often wrong</span> <span class="hmk hm0">not practised</span></p>
+  <div class="scroll"><table class="heat"><thead><tr><th>×</th>${nums.map(n=>`<th>${n}</th>`).join('')}</tr></thead><tbody>${nums.map(a=>`<tr><th>${a}</th>${nums.map(b=>cell(a,b)).join('')}</tr>`).join('')}</tbody></table></div></div>
+ <div class="card"><h3 style="margin:0 0 6px">⚔️ Class battles</h3><p class="muted small" style="margin:0 0 8px">Every right answer in Training Camp or Speed Trial scores for the child’s class. Classes are compared by right answers per child, so class size doesn’t matter.</p>
+  <div class="tgrid"><div><label>Class</label><select id="tba">${CLASSES.map(c=>`<option ${c.name===cls.name?'selected':''}>${esc(c.name)}</option>`).join('')}</select></div><div><label>Against</label><select id="tbb">${CLASSES.filter(c=>c.name!==cls.name).map(c=>`<option>${esc(c.name)}</option>`).join('')}</select></div>
+   <div><label>Starts</label><input type="date" id="tbs" value="${new Date().toISOString().slice(0,10)}"></div><div><label>Ends</label><input type="date" id="tbe" value="${new Date(Date.now()+6*864e5).toISOString().slice(0,10)}"></div></div>
+  <div class="row" style="margin-top:8px"><button class="b1" id="tbgo">Start the battle</button><span class="muted small" id="tbmsg"></span></div>
+  ${TTC.battles.length?`<div class="scroll" style="margin-top:12px"><table><thead><tr><th>Battle</th><th>Dates</th><th>Score A (per child)</th><th>Score B (per child)</th><th>Result</th><th></th></tr></thead><tbody>${mine.concat(others).map(bRow).join('')}</tbody></table></div>`:''}</div>`;
+ bindTabsT();
+ $('#ttcls').onchange=e=>{TTC.cls=e.target.value;TTC.kid='all';renderTT()};
+ $('#ttkid').onchange=e=>{TTC.kid=e.target.value;renderTT()};
+ document.querySelectorAll('[data-ttkid]').forEach(a=>a.onclick=e=>{e.preventDefault();TTC.kid=a.dataset.ttkid;renderTT()});
+ $('#ttsave').onclick=async()=>{const t=[...document.querySelectorAll('.ttt:checked')].map(x=>+x.value);if(!t.length){$('#ttmsg').textContent='Choose at least one table.';return}
+  const {error}=await sb.from('mq_tt_settings').upsert({class_name:cls.name,tables:t,updated_at:new Date().toISOString()});
+  if(error){$('#ttmsg').textContent='Could not save.';return}toast('Tables saved for '+cls.name+' ✓');TTC.set=t;renderTT()};
+ $('#tbgo').onclick=async()=>{const a=$('#tba').value,b=$('#tbb').value,s=$('#tbs').value,e=$('#tbe').value,m=$('#tbmsg');
+  if(!a||!b||a===b){m.textContent='Choose two different classes.';return}if(!s||!e||e<s){m.textContent='Check the dates.';return}
+  const {error}=await sb.from('mq_tt_battles').insert({class_a:a,class_b:b,starts_at:new Date(s+'T00:00:00').toISOString(),ends_at:new Date(e+'T23:59:59').toISOString(),created_by:USER?USER.email:''});
+  if(error){m.textContent='Could not start the battle.';return}toast('Battle started ⚔️');renderTT()};
+ document.querySelectorAll('[data-ttdel]').forEach(b=>b.onclick=async()=>{if(!confirm('Delete this battle?'))return;const {error}=await sb.from('mq_tt_battles').delete().eq('id',b.dataset.ttdel);if(error){toast('Could not delete');return}renderTT()});
+}
 /* ----- one child ----- */
 async function renderChild(){const kid=KIDS.find(k=>k.id===RKID);if(!kid){TV='list';render();return}
  $('#app').innerHTML=tabsBar()+'<div class="card">Loading…</div>';bindTabsT();const cont=await content(PG(kid));if(TV!=='child')return;

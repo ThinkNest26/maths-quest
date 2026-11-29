@@ -313,6 +313,13 @@ input.ans:focus,textarea:focus{outline:none;border-color:var(--sea2)}
 .glrev ol{margin:10px 0 0;padding-left:22px}.glrev li{margin:8px 0;line-height:1.45}.glrev li.no{color:var(--ink)}.glqi{font-size:14px}
 .fun.glfun{grid-column:1/-1;flex-direction:row;justify-content:center;gap:14px;border-color:#7B61C9;color:#4B3796;background:linear-gradient(90deg,#F3EEFF,#fff)}.fun.glfun .small{max-width:none}
 @media(max-width:700px){.glforms,.glgrid{grid-template-columns:1fr}.glintro{flex-direction:column;text-align:center}.glrow{grid-template-columns:1fr 80px 40px}.fun.glfun{flex-direction:column}}
+.ttrank .ttbadge{font-size:72px;line-height:1}.ttprog{height:14px;border-radius:99px;background:#E6EEF8;max-width:420px;margin:10px auto 4px;overflow:hidden}.ttprog i{display:block;height:100%;background:linear-gradient(90deg,#2F9BE0,#3FA06B);border-radius:99px}
+.ttmodes{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;max-width:900px;margin:12px auto}
+.ttmode{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;background:#fff;border:3px solid #CFE3F7;border-radius:22px;padding:16px 14px;font:inherit;cursor:pointer}.ttmode:hover{border-color:#2F9BE0;transform:translateY(-2px)}.ttmode .fe{font-size:44px}.ttmode b{font-size:20px;color:#1D4E89}
+.ttbattle{max-width:900px;margin:12px auto;background:#FFF7DE;border:3px solid #FFD23F;border-radius:20px;padding:12px 16px}.ttbattle.ended{background:#F3F3F3;border-color:#ddd}
+.ttbars div{display:flex;align-items:center;gap:8px;margin:4px 0}.ttbars b{min-width:60px}.ttbar{flex:1;height:14px;background:#fff;border-radius:99px;overflow:hidden}.ttbar i{display:block;height:100%;background:#3FA06B}.ttbar.them i{background:#F2704E}
+.ttchips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.ttchips span{background:#FFF1E8;color:#8A3A14;border-radius:12px;padding:5px 10px;font-weight:700}
+.ttranks{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.ttranks span{display:inline-flex;flex-direction:column;align-items:center;background:#F1F6FC;border-radius:14px;padding:6px 10px;font-weight:700}.ttranks span small{font-weight:400;font-size:12px;color:#5B6B85}.ttranks span.on{background:#2F9BE0;color:#fff}.ttranks span.on small{color:#fff}
 </style>
 </head>
 <body>
@@ -480,7 +487,7 @@ function firstNum(s){const m=norm(s).replace(/,(?=\d{3})/g,'').match(/-?\d+(?:\.
 /* ---------- data ---------- */
 async function rpc0(fn,args){if(!sb)return {data:null,error:{message:'offline'}};try{return await sb.rpc(fn,args)}catch(e){return {data:null,error:e}}}
 /* answers, quests and scores are kept and sent again if the internet drops */
-const SAFE=['mq_gl_save','mq_answer','mq_complete','mq_check_save','mq_check_done','mq_speed_save','mq_avatar_save','mq_report'];
+const SAFE=['mq_tt_save','mq_gl_save','mq_answer','mq_complete','mq_check_save','mq_check_done','mq_speed_save','mq_avatar_save','mq_report'];
 const netErr=e=>!!e&&/fetch|network|offline|timeout|load failed|connection|abort/i.test(String(e.message||e));
 let OUTBOX=[];try{OUTBOX=JSON.parse(localStorage.getItem('mq-outbox')||'[]')}catch(e){}
 function saveBox(){try{localStorage.setItem('mq-outbox',JSON.stringify(OUTBOX.slice(-300)))}catch(e){}savingChip()}
@@ -1518,6 +1525,83 @@ function mmGen(g,R){const r=(a,b)=>a+Math.floor(R()*(b-a+1)),p=a=>a[Math.floor(R
  const x=r(2,9);return {q:`${x}³`,a:x*x*x}}
 function mmQ(g,R){let q;for(let i=0;i<20;i++){q=mmGen(g,R);if(q.a!==null&&q.a!==undefined&&isFinite(q.a))break;const m=q.q.match(/^(\d+) \+ 10$/);if(m){q={q:q.q,a:+m[1]+10};break}}return q}
 function mmSay(q){return String(q).replace('×','times').replace('÷','divided by').replace('−','minus').replace('+','plus').replace('²',' squared').replace('³',' cubed').replace('%',' per cent')}
+/* ================= ⚔️ Times Table Trials =================
+   Training Camp (the tables the teacher set, plus the facts this child finds hard), Speed Trial (60 seconds,
+   sets the explorer rank from the average answer time of the last 10 trials), Check Practice (25 questions,
+   6 seconds each) and Class Battles (every right answer in Camp or Trial scores for the class). */
+let TT=null;
+const TTRANKS=[{n:'Wanderer',i:'🥾',max:Infinity},{n:'Scout',i:'🔭',max:10000},{n:'Pathfinder',i:'🗺️',max:7000},{n:'Trailblazer',i:'🔥',max:5000},{n:'Ranger',i:'🏹',max:4000},{n:'Captain',i:'⚓',max:3000},{n:'Legend',i:'🏆',max:2000},{n:'Mythic',i:'🐉',max:1500}];
+function ttRank(ms){if(ms==null)return -1;let r=0;TTRANKS.forEach((x,i)=>{if(ms<=x.max)r=i});return r}
+const ttSec=ms=>ms==null?'—':(ms/1000).toFixed(1);
+function ttHead(t){return `<div class="qhead"><button class="back" id="bk">← ${TT&&TT.stage!=='hub'?'Trials':'Map'}</button><span class="f">${t}</span></div>`}
+function ttBack(){const b=$('#bk');if(b)b.onclick=()=>{clearInterval(TIMER);if(TT&&TT.stage!=='hub'){TT.stage='hub';render()}else{TT=null;V={s:'map'};render()}}}
+async function ttLoad(){const {data}=await rpc0('mq_tt_me',{p_code:ME.code});if(data&&!data.error){TT.me=data;return true}return false}
+function ttWeak(me,allowed){const F=(me&&me.facts)||{},ok=new Set();(allowed||[]).forEach(t=>{for(let m=1;m<=12;m++)ok.add(Math.min(t,m)+'x'+Math.max(t,m))});
+ return Object.entries(F).filter(([f,v])=>ok.has(f)&&v[0]>=1&&((v[3]||'').slice(-3).includes('0')||(v[2]!=null&&v[2]>4000))).sort((a,b)=>((a[1][1]/a[1][0])-(b[1][1]/b[1][0]))||((b[1][2]||0)-(a[1][2]||0))).map(([f])=>f).slice(0,12)}
+function ttBattleLine(b){const mine=b.mine==='a'?b.class_a:b.class_b,other=b.mine==='a'?b.class_b:b.class_a,me=b[b.mine],them=b[b.mine==='a'?'b':'a'],ended=Date.parse(b.ends_at)<Date.now();
+ const lead=me.avg>them.avg?`${esc(mine)} is winning!`:me.avg<them.avg?`${esc(other)} is ahead. Catch them!`:'It’s a draw so far!';
+ return `<div class="ttbattle${ended?' ended':''}"><div class="f" style="font-size:20px">⚔️ ${esc(mine)} vs ${esc(other)}</div>
+  <div class="ttbars"><div><b>${esc(mine)}</b><span class="ttbar"><i style="width:${Math.min(100,me.avg/Math.max(me.avg,them.avg,1)*100)}%"></i></span><b>${me.avg}</b></div>
+  <div><b>${esc(other)}</b><span class="ttbar them"><i style="width:${Math.min(100,them.avg/Math.max(me.avg,them.avg,1)*100)}%"></i></span><b>${them.avg}</b></div></div>
+  <div class="small">${ended?(me.avg>them.avg?'🎉 Your class won!':me.avg<them.avg?'Good try! Next time!':'It was a draw!'):lead+' Right answers per child · ends '+new Date(b.ends_at).toLocaleDateString('en-GB',{weekday:'long'})}. Every right answer in Training Camp or Speed Trial counts.</div></div>`}
+function ttView(){if(!TT)TT={stage:'hub',me:null};
+ if(TT.stage==='run')return ttRun();if(TT.stage==='end')return ttEnd();
+ if(!TT.me){$('#app').innerHTML=ttHead('⚔️ Times Table Trials')+'<p class="center muted">Opening the trials…</p>';ttBack();ttLoad().then(ok=>{if(V.s!=='tt')return;if(ok)render();else $('#app').innerHTML=ttHead('⚔️ Times Table Trials')+'<div class="card center"><p>The trials can’t open just now. Check the internet and try again.</p></div>',ttBack()});return}
+ const me=TT.me,r=ttRank(me.trial_avg),R=r<0?{n:'New explorer',i:'🧭'}:TTRANKS[r],nx=TTRANKS[r+1],weak=ttWeak(me,me.tables);
+ const pct=r<0?0:nx?Math.max(4,Math.min(100,Math.round((TTRANKS[r].max===Infinity?15000:TTRANKS[r].max-me.trial_avg)/((TTRANKS[r].max===Infinity?15000:TTRANKS[r].max)-nx.max)*100))):100;
+ $('#app').innerHTML=ttHead('⚔️ Times Table Trials')+`<div class="card center ttrank"><div class="ttbadge">${R.i}</div><div class="f" style="font-size:30px;color:var(--sea)">${R.n}</div>
+  <div class="muted">${r<0?'Do a Speed Trial to get your explorer rank!':`${ttSec(me.trial_avg)} seconds per answer · from your last ${Math.min(10,me.trials)} Speed Trial${me.trials===1?'':'s'}`}</div>
+  ${r>=0&&nx?`<div class="ttprog"><i style="width:${pct}%"></i></div><div class="small">Answer in ${ttSec(nx.max)} seconds to become a <b>${nx.i} ${nx.n}</b></div>`:r>=0?'<div class="small">You are the fastest explorer rank! 🐉</div>':''}</div>
+  ${(me.battles||[]).map(ttBattleLine).join('')}
+  <div class="ttmodes">
+   <button class="ttmode" data-ttm="camp"><span class="fe">🏕️</span><b>Training Camp</b><span class="small">${me.set_by_teacher?'Your teacher’s tables: ':'Your tables: '}${me.tables.map(t=>t+'×').join(' ')}${weak.length?' · plus facts you find tricky':''}</span><span class="small">60 seconds</span></button>
+   <button class="ttmode" data-ttm="trial"><span class="fe">⚡</span><b>Speed Trial</b><span class="small">Mixed tables. This sets your explorer rank!</span><span class="small">60 seconds${me.best_trial?' · best '+me.best_trial:''}</span></button>
+   <button class="ttmode" data-ttm="check"><span class="fe">📋</span><b>Check Practice</b><span class="small">25 questions, 6 seconds each, like the Year 4 times tables check</span><span class="small">${me.best_check!=null?'Best '+me.best_check+' / 25':'Have a go!'}</span></button></div>
+  ${weak.length?`<div class="card"><div class="f" style="font-size:18px;color:#1D4E89">🎯 Facts to practise</div><div class="ttchips">${weak.map(f=>{const [a,b]=f.split('x');return `<span>${a} × ${b} = ${a*b}</span>`}).join('')}</div><div class="small muted">Training Camp gives you these more often until they are quick.</div></div>`:''}
+  <div class="card ttranks"><div class="f" style="font-size:18px;color:#1D4E89">🧭 Explorer ranks</div>${TTRANKS.map((x,i)=>`<span class="${i===r?'on':''}">${x.i} ${x.n}<small>${x.max===Infinity?'over 10 s':'≤ '+ttSec(x.max)+' s'}</small></span>`).join('')}</div>`;
+ ttBack();document.querySelectorAll('[data-ttm]').forEach(b=>b.onclick=()=>ttStart(b.dataset.ttm))}
+function ttPick(){const me=TT.me,m=TT.mode;let a,b;
+ if(m==='check'){a=2+Math.floor(Math.random()*11);b=2+Math.floor(Math.random()*11)}
+ else{const tabs=m==='trial'?me.trial_tables:me.tables,weak=m==='camp'?TT.weak:[];
+  if(weak.length&&Math.random()<.4){[a,b]=weak[Math.floor(Math.random()*weak.length)].split('x').map(Number);if(Math.random()<.5)[a,b]=[b,a]}
+  else{a=tabs[Math.floor(Math.random()*tabs.length)];b=1+Math.floor(Math.random()*12);if(Math.random()<.5)[a,b]=[b,a]}}
+ if(TT.q&&TT.q.a===a&&TT.q.b===b)return ttPick();return {a,b}}
+function ttStart(mode){TT.mode=mode;TT.stage='run';TT.ans=[];TT.right=0;TT.weak=ttWeak(TT.me,TT.me.tables);TT.oldRank=ttRank(TT.me.trial_avg);TT.res=null;
+ TT.n=0;TT.q=ttPick();TT.t0=Date.now();TT.end=mode==='check'?null:Date.now()+60000;TT.qEnd=mode==='check'?Date.now()+6000:null;render()}
+function ttRun(){const check=TT.mode==='check',title={camp:'🏕️ Training Camp',trial:'⚡ Speed Trial',check:'📋 Check Practice'}[TT.mode];
+ $('#app').innerHTML=ttHead(title)+`<div class="card center sprun"><div class="row" style="justify-content:space-between"><span class="stars">${check?`Question <b id="ttn">${TT.n+1}</b> / 25`:`✔ <b id="tts">${TT.right}</b>`}</span><span class="sptime" id="ttl">${check?'6s':'60s'}</span></div>
+  <div class="timer"><i id="ttb" style="width:100%"></i></div><div class="spq" id="ttq">${TT.q.a} × ${TT.q.b} = ?</div><input class="ans spans" id="tta" inputmode="${matchMedia('(pointer:coarse)').matches?'none':'numeric'}" autocomplete="off" aria-label="Your answer">
+  <div class="kpad">${['7','8','9','4','5','6','1','2','3','','0','⌫'].map(k=>k?`<button class="b2" data-kp="${k}">${k}</button>`:'<span></span>').join('')}<button class="b1 kgo" data-kp="go">✓</button></div><div class="msg" id="ttf"></div></div>`;
+ ttBack();const inp=$('#tta');inp.focus();
+ const next=()=>{TT.n++;if(check&&TT.n>=25)return ttFinish();TT.q=ttPick();TT.t0=Date.now();if(check)TT.qEnd=Date.now()+6000;inp.value='';$('#ttq').textContent=`${TT.q.a} × ${TT.q.b} = ?`;const n=$('#ttn');if(n)n.textContent=TT.n+1;
+  $('#ttq').classList.remove('pop');void $('#ttq').offsetWidth;$('#ttq').classList.add('pop')};
+ const submit=timeout=>{const v=inp.value.trim();if(v===''&&!timeout)return;const g=v===''?null:parseInt(v,10),ok=g===TT.q.a*TT.q.b;
+  TT.ans.push({a:TT.q.a,b:TT.q.b,g,ms:Date.now()-TT.t0});
+  if(ok){TT.right++;if(!check)bell(1318.5,0,.35,.06);const s=$('#tts');if(s)s.textContent=TT.right;$('#ttf').innerHTML=check?'':'<span class="ok">✔</span>'}
+  else if(!check){gentleSound();$('#ttf').innerHTML=`<span class="bad">${TT.q.a} × ${TT.q.b} = <b>${TT.q.a*TT.q.b}</b></span>`}
+  next()};
+ inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();submit(false)}};
+ document.querySelectorAll('[data-kp]').forEach(b=>b.onclick=()=>{const k=b.dataset.kp;if(k==='go')submit(false);else if(k==='⌫')inp.value=inp.value.slice(0,-1);else if(inp.value.length<3)inp.value+=k;inp.focus()});
+ clearInterval(TIMER);TIMER=setInterval(()=>{if(TT.stage!=='run'){clearInterval(TIMER);return}const t=$('#ttl'),b=$('#ttb');
+  if(check){const l=Math.max(0,(TT.qEnd-Date.now())/1000);if(t)t.textContent=Math.ceil(l)+'s';if(b)b.style.width=(100*l/6)+'%';if(l<=0)submit(true)}
+  else{const l=Math.max(0,(TT.end-Date.now())/1000);if(t)t.textContent=Math.ceil(l)+'s';if(b)b.style.width=(100*l/60)+'%';if(l<=0)ttFinish()}},200)}
+async function ttFinish(){clearInterval(TIMER);TT.stage='end';render();
+ const {data,queued}=await rpc('mq_tt_save',{p_code:ME.code,p_mode:TT.mode,p_answers:TT.ans});
+ if(data&&!data.error){const old=TT.oldRank;TT.me=data;TT.res=data;if(typeof data.stars==='number'){ME.stars=data.stars;header()}
+  if(TT.mode==='trial'&&ttRank(data.trial_avg)>old&&old>=-1){TT.rankUp=true;celebrate(false)}else TT.rankUp=false}
+ else TT.res={offline:!!queued};if(V.s==='tt'&&TT.stage==='end')render()}
+function ttEnd(){const right=TT.ans.filter(x=>x.g===x.a*x.b),wrong=TT.ans.filter(x=>x.g!==x.a*x.b),avg=right.length?right.reduce((n,x)=>n+x.ms,0)/right.length:null,check=TT.mode==='check',R=TT.res;
+ const r=R&&R.trial_avg!==undefined?ttRank(R.trial_avg):-1,rk=r<0?null:TTRANKS[r],seen=new Set();
+ $('#app').innerHTML=ttHead({camp:'🏕️ Training Camp',trial:'⚡ Speed Trial',check:'📋 Check Practice'}[TT.mode])+`<div class="card center">
+  <div style="font-size:70px;line-height:1">${TT.rankUp?'🎉':check&&right.length>=20?'🏅':right.length>=20?'🌟':'⚔️'}</div><div class="big">${right.length}${check?' / 25':''}</div>
+  <div class="muted">${check?'right out of 25':'right answers in 60 seconds'}${avg!=null?` · ${ttSec(avg)} seconds each`:''}</div>
+  ${TT.rankUp&&rk?`<h2 style="color:var(--sea)">New rank: ${rk.i} ${rk.n}!</h2>`:''}
+  ${!R?'<p class="muted">Saving…</p>':R.offline?'<p class="muted">No internet. Your answers will be saved when it’s back.</p>':R.earned?`<p class="stars" style="display:inline-block">+${R.earned} ⭐</p>`:''}
+  ${R&&R.battles&&R.battles.length&&!check?`<p class="small">⚔️ Your ${right.length} right answer${right.length===1?'':'s'} scored for ${esc(R.battles[0].mine==='a'?R.battles[0].class_a:R.battles[0].class_b)}!</p>`:''}
+  ${wrong.length?`<div style="text-align:left;margin-top:12px"><div class="f" style="font-size:18px;color:#1D4E89">🎯 Practise these</div><div class="ttchips">${wrong.filter(x=>{const k=Math.min(x.a,x.b)+'x'+Math.max(x.a,x.b);if(seen.has(k))return false;seen.add(k);return true}).map(x=>`<span>${x.a} × ${x.b} = ${x.a*x.b}</span>`).join('')}</div></div>`:''}
+  <div class="row" style="justify-content:center;gap:10px;margin-top:16px"><button class="b1" id="ttagain">Go again</button><button class="b2" id="tthub">Back to the trials</button></div></div>`;
+ ttBack();$('#ttagain').onclick=()=>ttStart(TT.mode);$('#tthub').onclick=()=>{TT.stage='hub';render()}}
+
 /* ---------- ⚡ Beat the clock ---------- */
 let SP=null;
 function speedHead(t){return `<div class="qhead"><button class="back" id="bk">← Map</button><span class="f">${t}</span></div>`}
@@ -1653,11 +1737,11 @@ function startedStops(){let n=0;C.lands.forEach(L=>L.stops.forEach(st=>{if(QUEST
 /* ---------- 🏆 the Grand Treasure ---------- */
 function funRow(){const fin=allLandsDone(),sst=startedStops(),dd=dailyDone();
  const [cg,ct]=cardCount(),co=chestOpened();
- return `<div class="funrow"><button class="fun advfun" id="fadv"><span class="fe">🗺️</span><span><b>Adventures</b><br><span class="small">Explore Number Forest and Treasure Island, open treasure chests with maths and build your own Math City!</span></span><span class="advgo">Play 🧭</span></button><button class="fun${co?'':' chestready'}" id="fchest"><span class="fe">${co?'✅':'🎁'}</span><b>Treasure chest</b><span class="small">${co?'Opened! Back tomorrow 🌙':'A surprise every day! Tap to open'}</span></button><button class="fun" id="fcards"><span class="fe">📒</span><b>My cards</b><span class="small">${cg} of ${ct} collected</span></button><button class="fun" id="fcup"><span class="fe">🏆</span><b>Class Cup</b><span class="small" id="cupsm">${CUP&&CUP.table?cupLine():'Help your class win this week!'}</span></button><button class="fun" id="fspeed"><span class="fe">⚡</span><b>Beat the clock</b><span class="small">60 seconds of mental maths · race your friends</span></button>
+ return `<div class="funrow"><button class="fun advfun" id="fadv"><span class="fe">🗺️</span><span><b>Adventures</b><br><span class="small">Explore Number Forest and Treasure Island, open treasure chests with maths and build your own Math City!</span></span><span class="advgo">Play 🧭</span></button><button class="fun${co?'':' chestready'}" id="fchest"><span class="fe">${co?'✅':'🎁'}</span><b>Treasure chest</b><span class="small">${co?'Opened! Back tomorrow 🌙':'A surprise every day! Tap to open'}</span></button><button class="fun" id="fcards"><span class="fe">📒</span><b>My cards</b><span class="small">${cg} of ${ct} collected</span></button><button class="fun" id="fcup"><span class="fe">🏆</span><b>Class Cup</b><span class="small" id="cupsm">${CUP&&CUP.table?cupLine():'Help your class win this week!'}</span></button><button class="fun" id="fspeed"><span class="fe">⚡</span><b>Beat the clock</b><span class="small">60 seconds of mental maths · race your friends</span></button><button class="fun" id="ftt"><span class="fe">⚔️</span><b>Times Table Trials</b><span class="small">Train, earn your explorer rank and win battles for your class</span></button>
   <button class="fun${sst?'':' locked'}" id="fdaily"><span class="fe">${dd?'✅':'🔁'}</span><b>Daily challenge</b><span class="small">${dd?'Done today! Back tomorrow.':sst?(()=>{const f=stopStats().filter(x=>x.weak&&(x.started||x.task)).sort((a,b)=>b.need-a.need)[0];return f?'🎯 Focus: '+esc(f.st.topic)+' · +5 ⭐':'10 mixed questions · +5 ⭐'})():'Finish a quest to unlock'}</span></button>
   <button class="fun${fin?' gold':' locked'}" id="ffin"><span class="fe">🏆</span><b>Grand Treasure</b><span class="small">${fin?'You finished every land!':'Finish every land to unlock'}</span></button>
   <button class="fun glfun" id="fgl"><span class="fe">📝</span><b>GL Practice</b><span class="small">Practise for your GL maths test · Test A and Test B</span></button></div>`}
-function bindFun(){{const fa=$('#fadv');if(fa)fa.onclick=()=>{V={s:'adv'};render()}}$('#fgl').onclick=()=>{GLS=null;GLON=null;V={s:'gl'};render()};$('#fchest').onclick=openChest;$('#fcards').onclick=()=>{V={s:'cards'};render()};checkNewCards();$('#fcup').onclick=()=>{V={s:'cup'};render()};if(!CUP||Date.now()-CUPT>60000)loadCup().then(()=>{const e=$('#cupsm');if(e)e.textContent=cupLine()});$('#fspeed').onclick=()=>{SP=null;V={s:'speed'};render()};$('#fdaily').onclick=()=>{if(!startedStops()){cheer('Finish a quest first! 🧭');return}if(dailyDone()){cheer('Done today! Come back tomorrow 🌙');return}Q=null;V={s:'daily'};render()};
+function bindFun(){{const fa=$('#fadv');if(fa)fa.onclick=()=>{V={s:'adv'};render()}}$('#fgl').onclick=()=>{GLS=null;GLON=null;V={s:'gl'};render()};$('#fchest').onclick=openChest;$('#fcards').onclick=()=>{V={s:'cards'};render()};checkNewCards();$('#fcup').onclick=()=>{V={s:'cup'};render()};if(!CUP||Date.now()-CUPT>60000)loadCup().then(()=>{const e=$('#cupsm');if(e)e.textContent=cupLine()});$('#fspeed').onclick=()=>{SP=null;V={s:'speed'};render()};$('#ftt').onclick=()=>{TT=null;V={s:'tt'};render()};$('#fdaily').onclick=()=>{if(!startedStops()){cheer('Finish a quest first! 🧭');return}if(dailyDone()){cheer('Done today! Come back tomorrow 🌙');return}Q=null;V={s:'daily'};render()};
  $('#ffin').onclick=()=>{if(!allLandsDone()){cheer(`${C.lands.filter(landDone).length} of ${C.lands.length} lands done — keep going! 🧭`);return}V={s:'finale'};render()};
  if(allLandsDone()){const k='mq-fin-'+ME.code+'-g'+ME.grade;let seen=null;try{seen=localStorage.getItem(k)}catch(e){}if(!seen){try{localStorage.setItem(k,'1')}catch(e){}setTimeout(()=>{V={s:'finale'};render()},2200)}}}
 function finaleView(){const sch=ME.school?esc(ME.school):'',owned=myAv().medal==='medal-compass';
@@ -2252,7 +2336,7 @@ function render(){clearInterval(TIMER);header();setTimeout(()=>musicFor(V.s),0);
  if(!C){a.innerHTML='<p class="center muted">Loading your map…</p>';return}
  if(V.s==='avatar'){a.innerHTML=avatarView();bindAv();if(!V.keep)window.scrollTo(0,0);V.keep=false;return}
  if(V.s!=='speed')raceStop();
- ({map:mapView,land:landView,learn:learnView,practise:practiseView,listen:listenView,play:playView,think:thinkView,use:useView,speed:speedView,cup:cupView,boss:bossView,cards:cardsView,champ:mixView,daily:mixView,finale:finaleView,check:checkView,gl:glView,adv:(typeof advView==='function'?advView:mapView)}[V.s]||mapView)();window.scrollTo(0,0)}
+ ({map:mapView,land:landView,learn:learnView,practise:practiseView,listen:listenView,play:playView,think:thinkView,use:useView,speed:speedView,tt:ttView,cup:cupView,boss:bossView,cards:cardsView,champ:mixView,daily:mixView,finale:finaleView,check:checkView,gl:glView,adv:(typeof advView==='function'?advView:mapView)}[V.s]||mapView)();window.scrollTo(0,0)}
 function bindAv(){const b=$('#bk');if(b)b.onclick=()=>{V={s:'map'};render()};const d=$('#avdone');if(d)d.onclick=()=>{if(!hasAvatar()){ME.avatar=myAv();avSave()}AVS.first=false;V={s:'map'};render()}}
 function signinView(){return `<div class="signin card center"><svg class="z bob" viewBox="0 0 220 220"><use href="#zaza"/></svg>
  <h1 style="font-size:34px;color:var(--sea)">Ready for your quest?</h1><p class="muted">Type your secret Maths Quest code.</p>
