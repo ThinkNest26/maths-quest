@@ -173,6 +173,18 @@ input.ans:focus,textarea:focus{outline:none;border-color:var(--sea2)}
 .qname{background:#8A5A2B;color:#fff;border-radius:8px;padding:2px 10px;font-size:14px;font-weight:700;box-shadow:0 3px 0 #5E3C1B;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .qsteps{display:flex;gap:3px;background:rgba(255,255,255,.85);border-radius:6px;padding:3px}.qsteps i{width:11px;height:11px;border-radius:3px;border:2px solid #B9C6D3;background:#fff}.qsteps i.on{background:#FFC845;border-color:#E0A21B}
 @media(max-width:430px){.qnext{font-size:16px}.qgo{padding:8px 13px;font-size:16px}.qtok{width:50px}}
+.sqcard{max-width:600px;text-align:center}.sqhead{display:flex;align-items:center;gap:10px}.sqic{font-size:40px;line-height:1}.sqx{padding:6px 12px}
+.sqtot{background:#FFF4CC;color:#8A5A00;border-radius:999px;padding:4px 12px;font-family:Fredoka,Arial;font-weight:700;font-size:20px;white-space:nowrap}.sqtot.bump{animation:pop .5s}
+.sqdots{display:flex;gap:6px;justify-content:center;margin:12px 0 6px}.sqdots i{width:16px;height:16px;border-radius:50%;background:#E3ECF5}.sqdots i.now{background:#FFD23F;box-shadow:0 0 0 3px #FFF1B8}.sqdots i.ok{background:#2DBE6C}.sqdots i.no{background:#F2483A}
+.sqq{font-family:Fredoka,Arial;font-size:34px;color:#1D4E89;margin:14px 0 16px;line-height:1.35}.sqq.sm{font-size:23px}.sqbig{font-size:46px;letter-spacing:.04em}.sqhl{color:#2F7BE0;text-decoration:underline 4px #9CC8FF}
+.sqbox{display:inline-block;min-width:1.5em;border:3px dashed #7C5CFF;border-radius:12px;padding:0 .2em;color:#7C5CFF;background:#F3EFFF}
+.sqside{white-space:nowrap}.sqform{display:flex;gap:10px;justify-content:center;align-items:center}
+.sqinput{font-size:32px;width:170px;text-align:center;border:3px solid #CFE3F5;border-radius:16px;padding:6px;font-family:Fredoka,Arial}.sqinput:focus{outline:none;border-color:#7C5CFF}
+.sqopts{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.sqopts.three{grid-template-columns:repeat(3,1fr)}
+.sqopt{font-size:26px;padding:14px 8px;border-radius:18px;background:#fff;border:3px solid #CFE3F5;font-family:Fredoka,Arial;color:#1D4E89;cursor:pointer;box-shadow:0 4px 0 #CFE3F5}.sqopt:disabled{opacity:1;cursor:default}.sqopt small{display:block;font-size:13px;color:#5B6B7F}
+.sqopt.ok{background:#2DBE6C;border-color:#2DBE6C;color:#fff;box-shadow:0 4px 0 #1E8F4F}.sqopt.ok small,.sqopt.no small{color:#fff}.sqopt.no{background:#F2483A;border-color:#F2483A;color:#fff;box-shadow:0 4px 0 #B8312A}
+.sqfb{min-height:60px;margin-top:12px;font-size:19px}.sqok{color:#1E8F4F;font-weight:700}.sqno{color:#B8312A}.sqfb .small{color:#5B6B7F;font-weight:400;margin:2px 0 8px}
+.sqend p{font-size:18px}.sqwon{display:inline-block;background:#FFF4CC;color:#8A5A00;border-radius:999px;padding:4px 18px;font-family:Fredoka,Arial;font-weight:700;font-size:30px;margin-bottom:6px}
 .logo{white-space:nowrap}.scene{position:relative;margin:8px calc(50% - 50vw) 0;padding:28px 16px 36px;overflow:hidden;isolation:isolate}
 .scene::before{content:'';position:absolute;inset:-60px;background:var(--bg) center/cover no-repeat;filter:blur(30px) saturate(1.25) brightness(1.05);z-index:-1}
 .scene .extras{position:relative}
@@ -1566,18 +1578,195 @@ function mmGen(g,R){const r=(a,b)=>a+Math.floor(R()*(b-a+1)),p=a=>a[Math.floor(R
  const x=r(2,9);return {q:`${x}³`,a:x*x*x}}
 function mmQ(g,R){let q;for(let i=0;i<20;i++){q=mmGen(g,R);if(q.a!==null&&q.a!==undefined&&isFinite(q.a))break;const m=q.q.match(/^(\d+) \+ 10$/);if(m){q={q:q.q,a:+m[1]+10};break}}return q}
 function mmSay(q){return String(q).replace('×','times').replace('÷','divided by').replace('−','minus').replace('+','plus').replace('²',' squared').replace('³',' cubed').replace('%',' per cent')}
+/* ================= 🎡 Wheel question games: 8 kinds, made fresh every time, matched to the National Curriculum year =================
+   ME.grade: 0 = KG2 (Year 1) · 1 = Grade 1 (Year 2) · 2 = Grade 2 (Year 3) · 3 = Grade 3 (Year 4) · 4 = Grade 4 (Year 5) · 5 = Grade 5 (Year 6) */
+const sR=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),sP=a=>a[Math.floor(Math.random()*a.length)];
+function sShuf(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const r3=x=>Math.round(x*1000)/1000;
+const sG=()=>Math.max(0,Math.min(5,+ME.grade||0));
+const sN=n=>{if(typeof n!=='number')return String(n);const r=r3(n),a=Math.abs(r);return (r<0?'−':'')+(Number.isInteger(a)&&a>=10000?a.toLocaleString('en'):String(a))};
+const sBox='<span class="sqbox">?</span>';
+const sTab=g=>g<=1?[2,5,10]:g===2?[2,3,4,5,8,10]:[2,3,4,5,6,7,8,9,10,11,12];
+const isPr=n=>{if(n<2)return false;for(let i=2;i*i<=n;i++)if(n%i===0)return false;return true},isSq=n=>Number.isInteger(Math.sqrt(n)),isCu=n=>Number.isInteger(Math.round(Math.cbrt(n)))&&Math.round(Math.cbrt(n))**3===n;
+const facs=n=>{const f=[];for(let i=1;i<=n;i++)if(n%i===0)f.push(i);return f};
+function roman(n){let s='';for(const [v,r] of [[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']])while(n>=v){s+=r;n-=v}return s}
+const sOp=(a,op,b)=>[a,op,b,r3(op==='+'?a+b:op==='−'?a-b:op==='×'?a*b:a/b)];
+/* a number fact that fits the year group */
+function sFact(g){const t=()=>sP(sTab(g)),mul=()=>{const x=t(),y=sR(g<=1?1:2,12);return sOp(y,'×',x)},div=()=>{const x=t(),y=sR(1,12);return sOp(x*y,'÷',x)};
+ const F=[
+  [()=>{const a=sR(1,15);return sOp(a,'+',sR(1,20-a))},()=>{const a=sR(5,20);return sOp(a,'−',sR(1,a))}],
+  [()=>sOp(sR(10,89),'+',sR(1,9)),()=>{const a=sR(11,59);return sOp(a,'+',10*sR(1,4))},()=>sOp(sR(11,49),'+',sR(11,49)),()=>{const a=sR(20,99);return sOp(a,'−',sP([sR(1,9),10*sR(1,Math.floor(a/10))]))},mul,div],
+  [()=>{const n=sR(100,899);return sOp(n,'+',sP([sR(1,9),10*sR(1,9),100*sR(1,Math.max(1,Math.floor((999-n)/100)))]))},()=>{const n=sR(200,999);return sOp(n,'−',sP([sR(1,9),10*sR(1,9),100*sR(1,Math.floor(n/100))]))},()=>sOp(sR(21,79),'+',sR(11,99-79)),mul,div],
+  [()=>{const n=sR(1000,8999);return sOp(n,'+',sP([100*sR(1,9),1000*sR(1,Math.max(1,Math.floor((9999-n)/1000)))]))},()=>{const n=sR(2000,9999);return sOp(n,'−',sP([100*sR(1,9),1000*sR(1,Math.floor(n/1000))]))},mul,div,mul,()=>sOp(sR(2,99),'×',sP([10,100]))],
+  [()=>sOp(sR(10,89)*1000+sR(0,9)*100,'+',sP([sR(1,9)*1000,sR(1,9)*100])),()=>{const n=sR(20,99)*1000;return sOp(n,'−',sP([sR(1,9)*1000,sR(1,19)*100]))},()=>sOp(sR(12,49),'×',sR(3,9)),mul,div,()=>sOp(sR(2,99),'×',sP([10,100,1000])),()=>{const d=sP([10,100,1000]);return sOp(sR(2,99)*d,'÷',d)}],
+  [()=>sOp(sR(100,899)*1000,'+',sR(1,99)*1000),()=>{const n=sR(200,999)*1000;return sOp(n,'−',sR(1,199)*1000)},()=>sOp(sR(11,99)/10,'×',sP([10,100])),()=>sOp(sR(11,999),'÷',sP([10,100])),()=>sOp(sR(12,99),'×',sR(3,9)),div,mul]][g];
+ return sP(F)()}
+function sExpr(v,g){const o=[()=>{const a=v>1?sR(1,v-1):0;return `${sN(a)} + ${sN(v-a)}`}];
+ if(g>=1)o.push(()=>{const b=sR(1,Math.max(3,Math.min(g<=1?20:99,Math.floor(v/2)||3)));return `${sN(v+b)} − ${sN(b)}`});
+ if(g>=1){const f=sTab(g).filter(t=>v>0&&v%t===0&&v/t>=2&&v/t<=12);if(f.length)o.push(()=>{const t=sP(f);return `${v/t} × ${t}`})}
+ if(g>=3&&v<=72&&v%2===0)o.push(()=>`${v*2} ÷ 2`);
+ return sP(o)()}
+function sKb(a){return typeof a==='number'&&a<0?'text':typeof a==='number'&&!Number.isInteger(a)?'decimal':'numeric'}
+function sVal(g){/* what is the blue digit worth? */
+ if(g===5&&Math.random()<.4){const s=(sR(1,99)+sR(1,999)/1000).toFixed(3).replace(/0+$/,''),di=[...s].map((c,i)=>[c,i]).filter(([c,i])=>/[1-9]/.test(c)),[d,ix]=sP(di),dot=s.indexOf('.'),pw=ix<dot?dot-ix-1:dot-ix;
+  const html=[...s].map((c,i)=>i===ix?`<span class="sqhl">${c}</span>`:c).join(''),val=r3(+d*10**pw),opts=new Set([val]);for(const p of sShuf([-3,-2,-1,0,1]))if(opts.size<4)opts.add(r3(+d*10**p));
+  return {q:`What is the <span class="sqhl">blue</span> digit worth?<br><span class="sqbig">${html}</span>`,small:1,type:'choice',opts:[...opts].sort((x,y)=>x-y).map(sN),a:sN(val),why:`The ${d} is worth ${sN(val)}`}}
+ const len=[2,2,3,4,6,7][g],n=sR(10**(len-1),10**len-1),ds=String(n);let k;do{k=sR(0,len-1)}while(ds[k]==='0');const d=+ds[k],pos=len-1-k;
+ let dig=0,html='';for(const c of sN(n)){if(/\d/.test(c)){html+=dig===k?`<span class="sqhl">${c}</span>`:c;dig++}else html+=c}
+ const opts=new Set([d*10**pos]);for(const p of [pos-1,pos+1,pos-2,pos+2,pos-3,pos+3])if(opts.size<4&&p>=0&&p<=len)opts.add(d*10**p);
+ return {q:`What is the <span class="sqhl">blue</span> digit worth?<br><span class="sqbig">${html}</span>`,small:1,type:'choice',opts:[...opts].sort((x,y)=>x-y).map(sN),a:sN(d*10**pos),why:`The ${d} is worth ${sN(d*10**pos)}`}}
+const SNAMES=[['Sara','she'],['Omar','he'],['Lily','she'],['Adam','he'],['Mariam','she'],['Zayd','he'],['Noor','she'],['Yusuf','he']];
+const SITEMS=['stickers','marbles','apples','books','shells','pencils','cookies','balloons','stamps','cards'];
+const SPINQ={
+ missing:{i:'🔍',t:'Missing number',h:'Find the missing number!',make(g){const f=sFact(g),bl=sP([0,2,2,3]),a=f[bl];
+  const parts=[sN(f[0]),f[1],sN(f[2]),'=',sN(f[3])];parts[bl===3?4:bl]=sBox;return {q:parts.join(' '),type:'num',a,why:`${sN(f[0])} ${f[1]} ${sN(f[2])} = ${sN(f[3])}`}}},
+ compare:{i:'⚖️',t:'Bigger or smaller',h:'Which sign goes in the box?',make(g){let L,Rt,v1,v2;
+  if(g>=3&&Math.random()<.25){v1=sR(-20,10);v2=v1+sP([-4,-2,-1,1,2,3,5]);if(v1>=0&&v2>=0)v1=-v1-1;L=sN(v1);Rt=sN(v2)}
+  else if(g===5&&Math.random()<.3){v1=r3(sR(1,99)/100);v2=r3(sP([sR(1,9)/10,v1+sP([-.01,.01,-.1,.1])]));if(v2<=0)v2=r3(v1+.1);L=sN(v1);Rt=sN(v2)}
+  else{const R=[[1,20],[10,100],[100,1000],[1000,10000],[10000,1000000],[100000,10000000]][g],sc=10**sR(0,Math.max(0,String(R[1]).length-3));
+   v1=sR(...R);v2=sP([v1,v1+sc*sR(1,3),v1-sc*sR(1,3),v1+sc*sR(1,3)]);if(v2<1)v2=v1+sc;L=sN(v1);Rt=sN(v2);
+   if(g<=3){if(Math.random()<.5)L=sExpr(v1,g);if(L===sN(v1)||Math.random()<.4)Rt=sExpr(v2,g)}}
+  const a=v1<v2?'<':v1>v2?'>':'=';return {q:`<span class="sqside">${L}</span> ${sBox} <span class="sqside">${Rt}</span>`,type:'choice',opts:['<','=','>'],labels:{'<':'less than','=':'the same as','>':'more than'},a,why:`${sN(v1)} ${a} ${sN(v2)}`}}},
+ truefalse:{i:'✔️',t:'True or false',h:'Is it true or false?',make(g){
+  if(Math.random()<.35){const f=sFact(g),ok=Math.random()<.5;let c=f[3];if(!ok){const j=Number.isInteger(c)?sP([1,2,10,c>=200?100:1,c>=2000?1000:2]):sP([.1,1,9]);c=r3(f[3]+sP([j,-j]));if(c<0||c===f[3])c=r3(f[3]+j)}
+   return {q:`${sN(f[0])} ${f[1]} ${sN(f[2])} = ${sN(c)}`,type:'choice',opts:['True','False'],a:c===f[3]?'True':'False',why:`${sN(f[0])} ${f[1]} ${sN(f[2])} = ${sN(f[3])}`}}
+  const M=[20,100,1000,10000,1000000,10000000][g],pool=[];
+  pool.push(()=>{const n=sR(1,M),m=sR(1,M);return n===m?null:[`${sN(n)} is bigger than ${sN(m)}`,n>m,`${sN(Math.max(n,m))} is the bigger number`]});
+  if(g<=1)pool.push(()=>{const k=sR(1,g?20:10),d=sP([2*k,2*k,2*k+1,2*k-1]);return [`Double ${k} is ${d}`,d===2*k,`Double ${k} is ${2*k}`]});
+  if(g>=1)pool.push(()=>{const n=sR(2,g<=2?100:999);return [`${n} is an even number`,n%2===0,`${n} is ${n%2?'odd':'even'}`]});
+  if(g>=1&&g<=2)pool.push(()=>{const k=sR(2,g===1?20:50),h=sP([k,k,k+1,k-1]);return [`Half of ${2*k} is ${h}`,h===k,`Half of ${2*k} is ${k}`]});
+  if(g>=1&&g<=3)pool.push(()=>{const t=sP(sTab(g)),m=sP([t*sR(2,12),t*sR(2,12)+sR(1,t-1)]);return [`${m} is in the ${t} times table`,m%t===0,m%t===0?`${t} × ${m/t} = ${m}`:`${m} is not in the ${t} times table`]});
+  if(g>=1&&g<=3){const j=[0,10,100,1000][g];pool.push(()=>{const n=sR(j,j*9),m=sP([1,-1]),s=sP([n+m*j,n+m*j,n+m*j+sP([1,-1])*j*(g===1?1:.1)]);return [`${j} ${m>0?'more':'less'} than ${sN(n)} is ${sN(s)}`,s===n+m*j,`${sN(n)} ${m>0?'+':'−'} ${j} = ${sN(n+m*j)}`]})}
+  if(g>=3)pool.push(()=>{const to=sP(g===3?[10,100,1000]:g===4?[10,100,1000,10000,100000]:[1000,10000,100000]),x=sR(to,to*99)+sR(1,to-1),r=Math.round(x/to)*to,s=sP([r,r,r+to,r-to]);return [`${sN(x)} rounded to the nearest ${sN(to)} is ${sN(s)}`,s===r,`${sN(x)} rounds to ${sN(r)}`]});
+  if(g>=3)pool.push(()=>{const a=-sR(1,12),b=a+sP([-3,-1,2,4]);return [`${sN(a)} is bigger than ${sN(b)}`,a>b,`${sN(Math.max(a,b))} is the bigger number`]});
+  if(g>=3)pool.push(()=>{const n=sR(1,g===3?100:1000),s=sP([n,n,n+1,n-1,n+10]);return [`${roman(n)} is ${s} in Roman numerals`,s===n,`${roman(n)} = ${n}`]});
+  if(g>=4)pool.push(()=>{const n=sR(2,g===4?50:100);return [`${n} is a prime number`,isPr(n),isPr(n)?`${n} has only 2 factors: 1 and ${n}`:`${n} has more than 2 factors`]},
+   ()=>{const k=sR(2,12),n=sP([k*k,k*k,k*k+sP([1,-1,2])]);return [`${n} is a square number`,isSq(n),isSq(n)?`${Math.sqrt(n)} × ${Math.sqrt(n)} = ${n}`:`${n} is not a square number`]},
+   ()=>{const t=sR(3,9),N=t*sR(3,12),f=sP([t,t,t+1,t+2]);return [`${f} is a factor of ${N}`,N%f===0,N%f===0?`${N} ÷ ${f} = ${N/f}`:`${N} ÷ ${f} has a remainder`]},
+   ()=>{const d=sP([2,3,4,5,8,10]),n=sR(1,d-1),N=d*sR(2,12),v=N/d*n,s=sP([v,v,v+d,v-1>0?v-1:v+1]);return [`${n}/${d} of ${N} is ${s}`,s===v,`${N} ÷ ${d} = ${N/d}, then × ${n} = ${v}`]});
+  if(g>=5)pool.push(()=>{const a=sR(2,9),b=sR(2,9),c=sR(2,9),R=a+b*c,W=(a+b)*c,s=sP([R,W]);return [`${a} + ${b} × ${c} = ${s}`,s===R,`Multiply first: ${b} × ${c} = ${b*c}, then + ${a} = ${R}`]},
+   ()=>{const p=sP([10,20,25,50,75]),N=sR(1,20)*20,v=N*p/100,s=sP([v,v,v+10,N/p]);return [`${p}% of ${N} is ${sN(s)}`,s===v,`${p}% of ${N} = ${sN(v)}`]},
+   ()=>{const k=sR(1,5),n=sP([k**3,k**3,k**3+1,k*k]);return [`${n} is a cube number`,isCu(n),isCu(n)?`${Math.round(Math.cbrt(n))} × ${Math.round(Math.cbrt(n))} × ${Math.round(Math.cbrt(n))} = ${n}`:`${n} is not a cube number`]});
+  let s=null;while(!s)s=sP(pool)();return {q:s[0],small:s[0].length>26?1:0,type:'choice',opts:['True','False'],a:s[1]?'True':'False',why:s[2]}}},
+ pattern:{i:'🔢',t:'What comes next?',h:'Find the next number in the pattern.',make(g){
+  const seq=(t,why)=>({q:t.slice(0,4).map(sN).join(', ')+', '+sBox,type:'num',a:r3(t[4]),why}),run=(s,st)=>[0,1,2,3,4].map(i=>r3(s+st*i)),rule=st=>`The rule is ${st>0?'+':'−'} ${sN(Math.abs(st))}`;
+  const K=[
+   [()=>{const st=sP([1,2,5,10]);return seq(run(st===1?sR(0,15):st*sR(0,5),st),`Count in ${st}s`)},()=>seq(run(sR(8,20),-1),'Count back in 1s')],
+   [()=>{const st=sP([2,3,5,10]);return seq(run(st*sR(0,6),st),`Count in ${st}s`)},()=>seq(run(sR(1,60),10),rule(10)),()=>seq(run(sR(50,99),-10),rule(-10)),()=>seq(run(2*sR(10,25),-2),rule(-2))],
+   [()=>{const st=sP([4,8,50,100]);return seq(run(st*sR(0,6),st),`Count in ${st}s`)},()=>{const st=sP([10,100]);return seq(run(sR(100,500),st),rule(st))},()=>{const st=sP([-10,-100]);return seq(run(sR(500,999),st),rule(st))}],
+   [()=>{const st=sP([6,7,9,25,1000]);return seq(run(st*sR(0,6),st),`Count in ${st}s`)},()=>{const st=-sP([2,3,4,5]);return seq(run(sR(3,9),st),rule(st)+' (past zero!)')},()=>seq(run(sR(1000,5000),1000),rule(1000))],
+   [()=>{const st=10**sR(1,4);return seq(run(sR(1000,90000),sP([st,-st])),'Count in powers of 10')},()=>{const st=-sP([3,5,10,25]);return seq(run(sR(10,40),st),rule(st)+' (past zero!)')},()=>{const s=sR(1,6);return seq([0,1,2,3,4].map(i=>(s+i)**2),'Square numbers')},()=>{const s=sR(1,6);return seq([0,1,2,3,4].map(i=>s*2**i),'Double each time')},()=>{const st=sP([11,12,15,25,250]);return seq(run(st*sR(0,5),st),`Count in ${st}s`)}],
+   [()=>{const st=sP([.1,.2,.25,.5]);return seq(run(st*sR(0,10),st),rule(st))},()=>{const st=-sP([4,6,7,15,25]);return seq(run(sR(5,30),st),rule(st)+' (past zero!)')},()=>{const s=sR(1,6);return seq([0,1,2,3,4].map(i=>(s+i)**2),'Square numbers')},()=>{const s=sR(1,3);return seq([0,1,2,3,4].map(i=>(s+i)**3),'Cube numbers')},()=>seq([1,3,6,10,15],'Add one more each time: +2, +3, +4, +5'),()=>{const s=sR(1,4);return seq([0,1,2,3,4].map(i=>s*3**i),'Multiply by 3 each time')}]][g];
+  return sP(K)()}},
+ oddone:{i:'🕵️',t:'Odd one out',h:'Which one does not belong?',make(g){
+  if(g===0||Math.random()<(g>=4?.25:.45)){const v=sR(...[[4,20],[10,50],[12,100],[12,144],[20,200],[20,200]][g]),d=sR(1,3)*sP([1,-1]),v2=v+d,S=new Set();let k=0;
+   while(S.size<3&&k++<40)S.add(sExpr(v,g));if(S.size<3)S.add(String(v));const odd=sExpr(v2,g);
+   return {q:`Three of these make the same number.<br>Which is the odd one out?`,small:1,type:'choice',opts:sShuf([...S].slice(0,3).concat(odd)),a:odd,why:`The others make ${v}, but ${odd} = ${v2}`}}
+  if(g>=4&&Math.random()<.3){const N=sP([12,18,20,24,30,36,40,48,60]),F=facs(N).filter(x=>x>1&&x<N),yes=sShuf(F).slice(0,3);let no;do{no=sR(2,Math.min(N-1,15))}while(N%no===0);
+   return {q:`Three of these are factors of ${N}.<br>Which one is not?`,small:1,type:'choice',opts:sShuf(yes.concat(no)).map(String),a:String(no),why:`${N} ÷ ${no} has a remainder`}}
+  const M=[20,100,100,200,100,150][g],props=[];
+  if(g<=3)props.push(['even',n=>n%2===0],['odd',n=>n%2===1]);
+  if(g>=1&&g<=3)sTab(g).filter(t=>t>2&&(g<3||t>5)).forEach(t=>props.push([`in the ${t} times table`,n=>n%t===0]));
+  if(g>=4)props.push(['prime numbers',isPr],['square numbers',isSq],[`multiples of ${g===4?6:8}`,n=>n%(g===4?6:8)===0]);
+  if(g===5)props.push(['cube numbers',isCu]);
+  const [nm,f]=sP(props),yes=new Set();let no=null,k=0;
+  while((yes.size<3||no===null)&&k++<2000){const n=sR(2,M);if(f(n))yes.add(n);else if(no===null)no=n}
+  return {q:`Which number does not belong?`,small:1,type:'choice',opts:sShuf([...yes].slice(0,3).concat(no)).map(sN),a:sN(no),why:`The others are all ${nm}`}}},
+ riddle:{i:'🧩',t:'Number riddle',h:'Who am I?',make(g){const R=[[1,20],[1,100],[10,200],[100,999],[1,100],[1,150]][g],W=[3,10,15,30,25,30][g];
+  for(let tries=0;tries<80;tries++){const n=sR(...R),w=sR(Math.ceil(W/2),W),a=Math.max(R[0]-1,n-sR(1,w)),b=Math.max(n+1,a+w);
+   const cl=[[`I am more than ${a} and less than ${b}.`,x=>x>a&&x<b]],pool=[];const od=n%2?['I am an odd number.',x=>x%2===1]:['I am an even number.',x=>x%2===0];
+   if(g===0)pool.push([`I come just after ${n-1}.`,x=>x===n],[`I am 1 less than ${n+1}.`,x=>x===n]);
+   if(g>=1)pool.push(od);
+   if(g>=1&&g<=3&&n>=10)pool.push([`My ones digit is ${n%10}.`,x=>x%10===n%10]);
+   if(g>=1&&g<=2&&n>=10)pool.push([`I have ${Math.floor(n/10)%10} tens.`,x=>Math.floor(x/10)%10===Math.floor(n/10)%10]);
+   if(g>=1&&g<=3)sTab(g).filter(t=>n%t===0&&t>2).forEach(t=>pool.push([`I am in the ${t} times table.`,x=>x%t===0]));
+   if(g>=2&&g<=3){const ds=String(n).split('').reduce((s,d)=>s+ +d,0);pool.push([`My digits add up to ${ds}.`,x=>String(x).split('').reduce((s,d)=>s+ +d,0)===ds])}
+   if(g>=4){if(isPr(n))pool.push(['I am a prime number.',isPr]);if(isSq(n))pool.push(['I am a square number.',isSq]);if(g===5&&isCu(n))pool.push(['I am a cube number.',isCu]);
+    [3,4,6,7,8,9,12].filter(t=>n%t===0).forEach(t=>pool.push([`I am a multiple of ${t}.`,x=>x%t===0]));const K=[36,48,60,72,100,120].filter(K=>K%n===0&&K!==n);if(K.length){const K1=sP(K);pool.push([`I am a factor of ${K1}.`,x=>K1%x===0])}
+    if(n>=10)pool.push([`My ones digit is ${n%10}.`,x=>x%10===n%10]);pool.push(od)}
+   let cand=[];for(let x=R[0];x<=R[1];x++)if(cl[0][1](x))cand.push(x);
+   for(const c of sShuf(pool)){if(cand.length<=1)break;const nc=cand.filter(c[1]);if(nc.length<cand.length){cl.push(c);cand=nc}}
+   if(cand.length!==1||cl.length>4||(g>=4&&cl.length<3))continue;
+   const others=[];for(let x=a+1;x<b;x++)if(x!==n)others.push(x);for(let d=1;others.length<3;d++){if(n+d<=R[1]+5&&!others.includes(n+d))others.push(n+d);if(others.length<3&&n-d>=Math.max(0,R[0]-1)&&!others.includes(n-d))others.push(n-d)}
+   return {q:cl.map(c=>c[0]).join('<br>'),small:1,type:'choice',opts:sShuf(sShuf(others).slice(0,3).concat(n)).map(String),a:String(n),why:`I am ${n}!`}}
+  return {q:`I am 1 more than ${R[0]+3}.`,type:'num',a:R[0]+4,why:`${R[0]+3} + 1 = ${R[0]+4}`}}},
+ story:{i:'📖',t:'Story problems',h:'Read the story and work it out.',make(g){const [nm,pr]=sP(SNAMES),it=sP(SITEMS),P=pr[0].toUpperCase()+pr.slice(1),S=(q,a,why)=>({small:1,q,type:'num',a:r3(a),why});
+  const add=(a,b)=>S(`${nm} has ${sN(a)} ${it}. ${P} gets ${sN(b)} more.<br>How many ${it} does ${nm} have now?`,a+b,`${sN(a)} + ${sN(b)} = ${sN(a+b)}`),
+   sub=(a,b)=>S(`${nm} had ${sN(a)} ${it}. ${P} gave ${sN(b)} to a friend.<br>How many ${it} are left?`,a-b,`${sN(a)} − ${sN(b)} = ${sN(a-b)}`),
+   groups=(k,t)=>S(sP([`There are ${k} bags with ${t} ${it} in each bag.<br>How many ${it} altogether?`,`One pack costs ${t} dirhams. ${nm} buys ${k} packs.<br>How many dirhams does ${pr} pay?`]),k*t,`${k} × ${t} = ${k*t}`),
+   share=(k,t)=>S(`${nm} shares ${k*t} ${it} equally between ${t} friends.<br>How many does each friend get?`,k,`${k*t} ÷ ${t} = ${k}`),
+   change=(have,cost)=>S(`${nm} has ${have} dirhams and spends ${cost} dirhams.<br>How much money is left?`,have-cost,`${have} − ${cost} = ${have-cost}`);
+  const T=sP(sTab(g)),K=()=>sR(2,g<=1?5:12);
+  const L=[
+   [()=>{const a=sR(2,12);return add(a,sR(1,20-a))},()=>{const a=sR(6,20);return sub(a,sR(1,a-1))},()=>groups(sR(2,5),sP([2,5,10]))],
+   [()=>add(sR(12,60),sR(5,30)),()=>{const a=sR(30,99);return sub(a,sR(5,a-5))},()=>groups(K(),T),()=>share(K(),T),()=>change(sP([20,50,100]),sR(5,19))],
+   [()=>add(sR(120,600),sR(30,300)),()=>{const a=sR(300,999);return sub(a,sR(20,a-50))},()=>groups(K(),T),()=>share(K(),T),()=>change(100,sR(11,89)),()=>{const t=sP([2,4,5,10]),k=sR(2,10);return S(`A ribbon is ${t*k} cm long. It is cut into ${t} equal pieces.<br>How long is each piece in cm?`,k,`${t*k} ÷ ${t} = ${k}`)}],
+   [()=>groups(K(),T),()=>share(K(),T),()=>{const k=sR(2,9),t=sR(3,9),c=sR(1,k*t-1);return S(`${nm} buys ${k} packs of ${it} with ${t} in each pack. ${P} gives away ${c}.<br>How many are left?`,k*t-c,`${k} × ${t} = ${k*t}, then ${k*t} − ${c} = ${k*t-c}`)},
+    ()=>{const m=sR(2,9);return S(`A rope is ${m} metres long.<br>How many centimetres is that?`,m*100,`1 m = 100 cm, so ${m} × 100 = ${m*100}`)},()=>{const k=sR(2,9);return S(`There are ${k} boxes with 25 ${it} in each.<br>How many ${it} altogether?`,k*25,`${k} × 25 = ${k*25}`)},()=>add(sR(1200,5000),sR(300,3000))],
+   [()=>{const a=sR(12,49),b=sR(3,9);return S(`A school bus holds ${a} children. ${b} buses go on a trip.<br>How many children can go?`,a*b,`${a} × ${b} = ${a*b}`)},()=>{const k=r3(sR(11,95)/10);return S(`A bag of flour weighs ${sN(k)} kg.<br>How many grams is that?`,k*1000,`1 kg = 1,000 g, so ${sN(k)} × 1000 = ${sN(k*1000)}`)},
+    ()=>{const d=sP([3,4,5,8,10]),n=sR(1,d-1),N=d*sR(3,12);return S(`There are ${N} children in a club. ${n}/${d} of them play football.<br>How many play football?`,N/d*n,`${N} ÷ ${d} = ${N/d}, then × ${n} = ${N/d*n}`)},
+    ()=>{const k=sR(3,9),t=sR(12,25),c=sR(10,k*t-10);return S(`${nm} buys ${k} boxes of ${it} with ${t} in each box. ${P} gives away ${c}.<br>How many are left?`,k*t-c,`${k} × ${t} = ${k*t}, then ${k*t} − ${c} = ${k*t-c}`)},()=>{const km=r3(sR(11,99)/10);return S(`A race is ${sN(km)} km long.<br>How many metres is that?`,km*1000,`1 km = 1,000 m, so ${sN(km)} × 1000 = ${sN(km*1000)}`)}],
+   [()=>{const p=sP([10,20,25,50]),N=sR(2,20)*20;return S(`A game costs ${N} dirhams. In the sale it is ${p}% off.<br>How many dirhams do you save?`,N*p/100,`${p}% of ${N} = ${sN(N*p/100)}`)},
+    ()=>{const a=sR(2,5),b=sR(2,7),k=sR(2,8);return a===b?null:S(`For every ${a} red beads there are ${b} blue beads. There are ${a*k} red beads.<br>How many blue beads are there?`,b*k,`${a*k} ÷ ${a} = ${k} groups, so ${k} × ${b} = ${b*k}`)},
+    ()=>{const xs=[sR(2,12),sR(2,12),sR(2,12)],s=xs.reduce((a,b)=>a+b),x4=(3-s%4+4)%4+sR(0,2)*4+1;const all=xs.concat(x4),m=all.reduce((a,b)=>a+b)/4;return Number.isInteger(m)?S(`${nm} scores ${all.join(', ')} points in 4 games.<br>What is the mean score?`,m,`(${all.join(' + ')}) ÷ 4 = ${m}`):null},
+    ()=>{const d=sP([3,4,5,8]),n=sR(1,d-1),N=d*sR(5,30);return S(`A farmer has ${N} sheep. ${n}/${d} of them are in the field.<br>How many sheep are in the field?`,N/d*n,`${N} ÷ ${d} = ${N/d}, then × ${n} = ${N/d*n}`)},()=>{const a=sR(120,900)*100,b=sR(10,99)*100,c=sR(10,99)*100;return S(`A stadium has ${sN(a)} seats. ${sN(b)} are sold on Monday and ${sN(c)} on Tuesday.<br>How many seats are left?`,a-b-c,`${sN(a)} − ${sN(b)} − ${sN(c)} = ${sN(a-b-c)}`)}]][g];
+  let q=null;while(!q)q=sP(L)();return q}},
+ place:{i:'🧱',t:'Place value',h:'Think about ones, tens, hundreds and more!',make(g){
+  const jump=(n,j)=>{const m=sP([1,-1]);return {q:`What is ${sN(j)} ${m>0?'more':'less'} than ${sN(n)}?`,type:'num',a:n+m*j,why:`${sN(n)} ${m>0?'+':'−'} ${sN(j)} = ${sN(n+m*j)}`}};
+  const rnd=(n,to)=>{const r=Math.round(n/to)*to;return {q:`Round ${sN(n)} to the nearest ${sN(to)}.`,type:'num',a:r,why:`${sN(n)} rounds to ${sN(r)}`}};
+  const rom=top=>{const n=sR(4,top);return {q:`What number is <b>${roman(n)}</b>?`,type:'num',a:n,why:`${roman(n)} = ${n}`}};
+  const L=[
+   [()=>jump(sR(1,99),1),()=>jump(sR(1,99),1)],
+   [()=>{const n=sR(11,99);return {q:`How many tens are in ${n}?`,type:'num',a:Math.floor(n/10),why:`${n} = ${Math.floor(n/10)} tens and ${n%10} ones`}},()=>{const t=sR(1,9),o=sR(0,9);return {q:`What number has ${t} tens and ${o} ones?`,type:'num',a:t*10+o,why:`${t*10} + ${o} = ${t*10+o}`}},()=>sVal(1),()=>jump(sR(10,89),10)],
+   [()=>sVal(2),()=>{const h=sR(1,9),t=sR(0,9),o=sR(0,9);return {q:`What number has ${h} hundreds, ${t} tens and ${o} ones?`,type:'num',a:h*100+t*10+o,why:`${h*100} + ${t*10} + ${o} = ${h*100+t*10+o}`}},()=>jump(sR(100,899),sP([10,100]))],
+   [()=>sVal(3),()=>jump(sR(1000,8999),sP([1000,100])),()=>{const to=sP([10,100,1000]);return rnd(sR(1000,9999),to)},()=>rom(100)],
+   [()=>sVal(4),()=>{const to=sP([10,100,1000,10000,100000]);return rnd(sR(100000,999999),to)},()=>rom(1000),()=>{const n=sR(2,999),d=sP([10,100,1000]);return {q:`What is ${n} × ${sN(d)}?`,type:'num',a:n*d,why:`Move the digits ${String(d).length-1} places left`}}],
+   [()=>sVal(5),()=>sVal(5),()=>{const to=sP([1000,10000,100000,1000000]);return rnd(sR(1000000,9999999),to)},()=>{const x=r3(sR(101,999)/100);return {q:`Round ${sN(x)} to the nearest whole number.`,type:'num',a:Math.round(x),why:`${sN(x)} rounds to ${Math.round(x)}`}},()=>{const x=r3(sR(1001,9999)/1000);return {q:`Round ${sN(x)} to 1 decimal place.`,type:'num',a:r3(Math.round(x*10)/10),why:`${sN(x)} rounds to ${sN(Math.round(x*10)/10)}`}}]][g];
+  return sP(L)()}}};
+const SQ_N=8,SQ_WIN=6;
+function sqMake(k){const G=SPINQ[k],g=sG(),out=[],seen=new Set();let tries=0;
+ while(out.length<SQ_N&&tries++<200){const q=G.make(g);const key=q.q+'|'+(q.opts||[]).join(',');if(!q||seen.has(key))continue;seen.add(key);out.push(q)}return out}
+function spinPlay(){const k=SPN.kind,G=SPINQ[k];let qs=sqMake(k),i=0,res=[],tot=0;
+ const ov=document.createElement('div');ov.className='howov';ov.innerHTML=`<div class="howcard sqcard" style="border-color:${SPIN_COL[SPIN_ORDER(ME.grade).indexOf(k)]||'#7C5CFF'}"><div id="sqin"></div></div>`;document.body.appendChild(ov);
+ const close=()=>{ov.remove();const bx=$('#spinBox');if(bx){bx.innerHTML=spinCard();bindSpin()}};
+ const dots=()=>`<div class="sqdots">${Array.from({length:SQ_N},(_,j)=>`<i class="${j<res.length?(res[j]?'ok':'no'):j===i?'now':''}"></i>`).join('')}</div>`;
+ const head=()=>`<div class="sqhead"><span class="sqic">${G.i}</span><div style="flex:1;text-align:left"><div class="f" style="font-size:22px;color:#1D4E89">${G.t}</div><div class="small muted">${G.h}</div></div><span class="sqtot">⭐ ${tot}</span><button class="b2 sqx" aria-label="Close">✕</button></div>`;
+ const show=()=>{const q=qs[i];
+  $('#sqin').innerHTML=head()+dots()+`<div class="sqq${q.small?' sm':''}">${q.q}</div>`+(q.type==='num'?`<form class="sqform" id="sqf"><input id="sqa" class="sqinput" inputmode="${sKb(q.a)}" autocomplete="off" aria-label="Your answer"><button class="b1" type="submit">Check</button></form>`:
+   `<div class="sqopts${q.opts.length===3?' three':''}">${q.opts.map(o=>`<button class="sqopt" data-o="${esc(o)}">${esc(o)}${q.labels?`<small>${q.labels[o]}</small>`:''}</button>`).join('')}</div>`)+`<div class="sqfb" id="sqfb"></div>`;
+  $('.sqx').onclick=close;
+  if(q.type==='num'){const inp=$('#sqa');setTimeout(()=>inp.focus(),50);$('#sqf').onsubmit=e=>{e.preventDefault();const v=inp.value.replace(/[\s,]/g,'').replace(/[−–]/g,'-');if(v===''||isNaN(+v)){$('#sqfb').innerHTML='<span class="muted">Type a number first ✏️</span>';return}inp.disabled=true;answer(Math.abs(+v-(+q.a))<1e-9)}}
+  else document.querySelectorAll('.sqopt').forEach(b=>b.onclick=()=>{document.querySelectorAll('.sqopt').forEach(x=>{x.disabled=true;if(x.dataset.o===String(q.a))x.classList.add('ok')});const ok=b.dataset.o===String(q.a);if(!ok)b.classList.add('no');answer(ok)})};
+ const answer=ok=>{const q=qs[i];res.push(ok);if(ok){tot+=5;const t=$('.sqtot');if(t){t.textContent='⭐ '+tot;t.classList.remove('bump');void t.offsetWidth;t.classList.add('bump')}}
+  try{ok?happySound(false):bell(300,0,.35,.06)}catch(e){}
+  $('#sqfb').innerHTML=`<div class="${ok?'sqok':'sqno'}">${ok?sP(['Brilliant! 🌟','Yes! 🎉','Super maths! 💪','Spot on! ✅'])+' <b>+5 ⭐</b>':`Not quite. The answer is <b>${esc(String(q.type==='num'?sN(+q.a):q.a))}</b>`}<div class="small">${q.why}</div></div><button class="b1" id="sqnext">${i+1<SQ_N?'Next ➜':'See my score'}</button>`;
+  $('.sqdots').outerHTML=dots();$('#sqnext').onclick=next;$('#sqnext').focus()};
+ const next=()=>{i++;if(i<SQ_N)return show();finish()};
+ const finish=async()=>{const n=res.filter(Boolean).length,win=n>=SQ_WIN,c=spinCount();c.best=Math.max(c.best||0,n);spinSave(c);
+  $('#sqin').innerHTML=head()+dots()+`<div class="sqend"><div style="font-size:64px;line-height:1">${win?'🏆':'💪'}</div><div class="f" style="font-size:28px;color:#1D4E89">${n} out of ${SQ_N}!</div><p id="sqpay" class="muted">Adding your stars…</p><div class="row" id="sqbtns" style="justify-content:center;gap:10px"></div></div>`;
+  $('.sqx').onclick=close;
+  const {data}=await rpc0('mq_spin_round',{p_code:ME.code,p_right:n});const e=data&&!data.error?data.earned||0:0;
+  if(data&&!data.error){SPN=Object.assign({day:dubaiDay()},data);if(typeof data.stars==='number'){ME.stars=data.stars;header()}}
+  const left=data&&!data.error?Math.max(0,3-(data.rounds||0)):0;
+  $('#sqpay').className='';$('#sqpay').innerHTML=(e?`<span class="sqwon">+${e} ⭐</span><br>`:'')+(win?`You won the wheel challenge! That includes the +${SPN.reward||20} ⭐ bonus.`:
+   e?`You need ${SQ_WIN} right for the +${SPN.reward||20} ⭐ bonus. Have another go: the questions will be new!`+(left?` (${left} more ${left===1?'go':'goes'} with stars today)`:''):
+   (data&&!data.error?'No more wheel stars today, but you can keep practising! 💪':'Could not add your stars. Check the internet and try again.'));
+  if(win||e)celebrate(false);
+  $('#sqbtns').innerHTML=win?`<button class="b1" id="sqlater">Back to my map 🗺️</button>`:`<button class="b1" id="sqagain">Try again 🔁</button><button class="b2" id="sqlater">Later</button>`;
+  $('#sqlater').onclick=close;if(!win)$('#sqagain').onclick=()=>{qs=sqMake(k);i=0;res=[];tot=0;show()}};
+ show()}
 /* ================= 🎡 Spin the wheel (one spin a day → a challenge → bonus stars) ================= */
 let SPN=null,SPNT=0;
-const SPIN_ORDER=g=>['right10','quest1','speed','trial','camp',g>=2?'check':'quest2','daily','right25'];
+const SPIN_ORDER=g=>['missing','compare','truefalse','pattern','oddone','riddle','story','place'];
 const SPIN_COL=['#FF6B6B','#FFB020','#4ECDC4','#2F9BE0','#7C5CFF','#3FA06B','#FF8FB1','#FFD23F'];
-function spinInfo(k){const g=ME.grade,sp=g<=1?8:12,tr=g<=1?10:15;
+function spinInfo(k){if(SPINQ[k])return {i:SPINQ[k].i,t:SPINQ[k].t,n:SQ_WIN,go:'sq'};const g=ME.grade,sp=g<=1?8:12,tr=g<=1?10:15;
  return {right10:{i:'✅',t:'Answer 10 questions right',n:10,go:'map'},quest1:{i:'🧭',t:'Finish 1 quest',n:1,go:'map'},quest2:{i:'🧭',t:'Finish 2 quests',n:2,go:'map'},
   speed:{i:'⚡',t:`Score ${sp} in Beat the clock`,n:sp,go:'speed'},trial:{i:'⚔️',t:`Get ${tr} right in a Speed Trial`,n:tr,go:'tt'},camp:{i:'🏕️',t:'Finish a Training Camp',n:1,go:'tt'},
   check:{i:'📋',t:'Score 20 / 25 in Check Practice',n:20,go:'tt'},daily:{i:'🔁',t:'Do the Daily challenge',n:1,go:'daily'},right25:{i:'🌟',t:'Answer 25 questions right',n:25,go:'map'}}[k]||{i:'🎯',t:'Mystery challenge',n:1,go:'map'}}
 const spinKey=()=>`mq-spin-${ME.code}-${dubaiDay()}`;
 function spinCount(){try{return JSON.parse(localStorage.getItem(spinKey())||'{}')}catch(e){return {}}}
 function spinSave(c){try{localStorage.setItem(spinKey(),JSON.stringify(c))}catch(e){}}
-function spinProgress(){if(!SPN||!SPN.spun)return 0;const c=spinCount();
+function spinProgress(){if(!SPN||!SPN.spun)return 0;const c=spinCount();if(SPINQ[SPN.kind])return c.best||0;
  return {right10:c.right,right25:c.right,quest1:c.quest,quest2:c.quest,speed:c.speed,trial:c.trial,camp:c.camp,check:c.check,daily:(c.daily||dailyDone())?1:0}[SPN.kind]||0}
 async function spinLoad(force){if(!ME)return;if(!force&&SPN&&SPN.day===dubaiDay()&&Date.now()-SPNT<120000)return;const {data}=await rpc0('mq_spin_today',{p_code:ME.code});
  if(data&&!data.error){SPN=Object.assign({day:dubaiDay()},data);SPNT=Date.now();const b=$('#spinBox');if(b){b.innerHTML=spinCard();bindSpin()}}}
@@ -1585,11 +1774,15 @@ function spinCard(){
  if(!SPN)return `<div class="tcard spincard"><div class="fe">🎡</div><div class="tt"><div class="f" style="font-size:20px;color:#5B3CC4">Spin the wheel</div><div class="small muted">Loading…</div></div></div>`;
  if(!SPN.spun)return `<button class="tcard spincard spinready" id="fspin"><div class="fe spinicon">🎡</div><div class="tt" style="text-align:left"><div class="f" style="font-size:21px;color:#5B3CC4">Spin the wheel!</div><div class="small">One spin a day: win a challenge and bonus ⭐</div></div></button>`;
  const I=spinInfo(SPN.kind),p=Math.min(I.n,spinProgress());
+ if(SPINQ[SPN.kind]){const b=spinCount().best||0;
+  if(SPN.done)return `<div class="tcard spincard"><div class="fe">✅</div><div class="tt"><div class="f" style="font-size:19px;color:#5B3CC4">Wheel challenge won!</div><div class="small">${I.i} ${esc(I.t)} · you earned <b>${SPN.paid||SPN.reward} ⭐</b> · New spin tomorrow 🌙</div></div></div>`;
+  return `<div class="tcard spincard"><div class="fe">${I.i}</div><div class="tt"><div class="f" style="font-size:19px;color:#5B3CC4">Today’s wheel: ${esc(I.t)}</div><div class="small"><b>5 ⭐ every right answer</b> + ${SPN.reward} ⭐ bonus for ${SQ_WIN} of ${SQ_N}</div>
+   <div class="spinbar"><i style="width:${Math.round(100*Math.min(b,SQ_WIN)/SQ_WIN)}%"></i></div><div class="small muted">${b?`Best so far: ${b} / ${SQ_N}`:'8 questions · new ones every go'}${SPN.paid?` · ${SPN.paid} ⭐ won`:''}</div></div><button class="b1" id="spingo">Go!</button></div>`}
  if(SPN.done)return `<div class="tcard spincard"><div class="fe">✅</div><div class="tt"><div class="f" style="font-size:19px;color:#5B3CC4">Wheel challenge done!</div><div class="small">${I.i} ${esc(I.t)} · +${SPN.reward} ⭐ · New spin tomorrow 🌙</div></div></div>`;
  return `<div class="tcard spincard"><div class="fe">${I.i}</div><div class="tt"><div class="f" style="font-size:19px;color:#5B3CC4">Today’s wheel challenge</div><div class="small"><b>${esc(I.t)}</b> · +${SPN.reward} ⭐</div>
   <div class="spinbar"><i style="width:${Math.round(100*p/I.n)}%"></i></div><div class="small muted">${p} / ${I.n}</div></div>${p>=I.n?`<button class="b1" id="spinclaim">Claim ⭐</button>`:`<button class="b1" id="spingo">Go!</button>`}</div>`}
 function bindSpin(){const f=$('#fspin');if(f)f.onclick=openWheel;const g=$('#spingo');if(g)g.onclick=spinGo;const c=$('#spinclaim');if(c)c.onclick=spinClaim}
-function spinGo(){const I=spinInfo(SPN.kind);
+function spinGo(){if(SPINQ[SPN.kind])return spinPlay();const I=spinInfo(SPN.kind);
  if(I.go==='speed'){SP=null;V={s:'speed'};render();return}
  if(I.go==='tt'){TT=null;V={s:'tt'};render();return}
  if(I.go==='daily'){const d=$('#fdaily');if(d){d.click();return}}
@@ -1605,7 +1798,7 @@ function spinTrack(fn,args){if(!ME||!args)return;const c=spinCount();let ch=fals
  if(fn==='mq_tt_save'){const n=(args.p_answers||[]).filter(x=>x.g===x.a*x.b).length;
   if(args.p_mode==='camp')c.camp=(c.camp||0)+1;if(args.p_mode==='trial')c.trial=Math.max(c.trial||0,n);if(args.p_mode==='check')c.check=Math.max(c.check||0,n);ch=true}
  if(!ch)return;spinSave(c);
- if(SPN&&SPN.spun&&!SPN.done&&spinProgress()>=spinInfo(SPN.kind).n){SPN.ready=true;setTimeout(()=>spinClaim(),400)}}
+ if(SPN&&SPN.spun&&!SPN.done&&!SPINQ[SPN.kind]&&spinProgress()>=spinInfo(SPN.kind).n){SPN.ready=true;setTimeout(()=>spinClaim(),400)}}
 function wheelSVG(){const ks=SPIN_ORDER(ME.grade),R=150,cx=160,cy=160;
  return `<svg viewBox="0 0 320 320" class="wheel" id="wheel">${ks.map((k,i)=>{const a0=(i*45-90-22.5)*Math.PI/180,a1=((i+1)*45-90-22.5)*Math.PI/180,am=(i*45-90)*Math.PI/180;
   return `<path d="M${cx},${cy} L${cx+R*Math.cos(a0)},${cy+R*Math.sin(a0)} A${R},${R} 0 0 1 ${cx+R*Math.cos(a1)},${cy+R*Math.sin(a1)} Z" fill="${SPIN_COL[i]}" stroke="#fff" stroke-width="4"/>
@@ -1621,7 +1814,7 @@ async function openWheel(){const ov=document.createElement('div');ov.className='
   const w=$('#wheel'),turn=360*6+(360-(data.slot-1)*45);w.style.transition='transform 4.2s cubic-bezier(.17,.67,.21,1)';requestAnimationFrame(()=>{w.style.transform=`rotate(${turn}deg)`});
   try{bell(880,0,.2,.05)}catch(e){}
   setTimeout(()=>{const I=spinInfo(data.kind);try{happySound(true)}catch(e){}
-   $('#wres').innerHTML=`<div class="wresult"><div style="font-size:54px;line-height:1">${I.i}</div><div class="f" style="font-size:24px;color:#1D4E89">${esc(I.t)}</div><div class="stars" style="display:inline-block;margin-top:6px">Win +${data.reward} ⭐</div></div>`;
+   $('#wres').innerHTML=`<div class="wresult"><div style="font-size:54px;line-height:1">${I.i}</div><div class="f" style="font-size:24px;color:#1D4E89">${esc(I.t)}</div><div class="stars" style="display:inline-block;margin-top:6px">${SPINQ[data.kind]?`5 ⭐ every right answer + ${data.reward} ⭐ bonus!`:`Win +${data.reward} ⭐`}</div></div>`;
    b.outerHTML=`<div class="row" style="justify-content:center;gap:10px;margin-top:10px"><button class="b1" id="wgo">Let’s go! 🧭</button><button class="b2" id="wlater">Later</button></div>`;
    const close=()=>{ov.remove();const bx=$('#spinBox');if(bx){bx.innerHTML=spinCard();bindSpin()}};
    $('#wgo').onclick=()=>{close();spinGo()};$('#wlater').onclick=close},4400)}}
