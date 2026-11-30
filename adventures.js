@@ -112,7 +112,7 @@ const ISLAND=[
  {x:1290,y:118,k:'boss',e:'❌',n:'X marks the spot',s:'The Captain’s Treasure! Solve 3 real-life problems to dig it up.',w:'You found the Captain’s Treasure!'}];
 /* where questions come from: src() gives a list of items; each lock asks for a level (d) or a word problem (w) */
 const ZONES=[
- {id:'forest',n:'Number Forest',t:'Number and place value',img:'img/adv-forest-sm.webp',map:'img/adv-forest.webp',open:true,game:'forest-game.js?v=3',ico:'🌲',bg:'linear-gradient(180deg,#0F3B26,#1E5B3A)',spots:FOREST,start:[62,852],badge:'Forest Explorer',
+ {id:'forest',n:'Number Forest',t:'Number and place value',img:'img/adv-forest-sm.webp',map:'img/adv-forest.webp',open:true,game:'forest-game.js?v=4',ico:'🌲',bg:'linear-gradient(180deg,#0F3B26,#1E5B3A)',spots:FOREST,start:[62,852],badge:'Forest Explorer',
   locks:{ob:[{d:[1,2]}],ch:[{d:[1]},{d:[2]},{d:[3]}],my:[{d:[3]}],boss:[{d:[2,3]},{d:[2,3]},{d:[3]}]},src:()=>advLand('NI')},
  {id:'island',n:'Treasure Island',t:'Calculations and problem-solving',img:'img/adv-island-sm.webp',map:'img/adv-island.webp',open:true,game:'island3d.js?v=4',api:'IG3',mod:true,st:'ig',ico:'🏝️',bg:'linear-gradient(180deg,#0B5C7A,#138FB0)',spots:ISLAND,start:[150,690],badge:'Treasure Hunter',
   locks:{ob:[{d:[1,2]}],ch:[{d:[1]},{d:[2]},{w:1}],my:[{w:1}],boss:[{w:1},{w:1},{w:1}]},src:()=>advLand('TT').concat(advLand('NI').filter(it=>/[+−×÷]/.test(it.q))),words:()=>advWords(['NI','TT','MM'])},
@@ -132,7 +132,8 @@ function advZ(id){return ZONES.find(z=>z.id===id)}
 /* ---------- saving ---------- */
 let ADV=null,ADVQ=null,ADVSAVE=null,ADVSRV=null;
 function advKey(){return 'mq-adv-'+ME.code}
-function advBlank(){return {v:2,t:0,coins:0,gems:0,zs:{},built:{},badges:[],seen:[]}}
+function advBlank(){return {v:2,t:0,coins:0,gems:0,zs:{},built:{},badges:[],seen:[],pets:[],pet:null}}
+const ADVPETS=[{id:'bunny',e:'🐰',n:'Bunny',c:40},{id:'cat',e:'🐱',n:'Kitten',c:50},{id:'dog',e:'🐶',n:'Puppy',c:50},{id:'fox',e:'🦊',n:'Fox',c:70},{id:'owl',e:'🦉',n:'Owl',c:90},{id:'dragon',e:'🐉',n:'Baby dragon',c:150,g:5}];
 function advFix(a){const b=advBlank();if(!a||typeof a!=='object')return b;Object.keys(b).forEach(k=>{if(a[k]===undefined)a[k]=b[k]});
  a.coins=Math.max(0,+a.coins||0);a.gems=Math.max(0,+a.gems||0);if(!Array.isArray(a.seen))a.seen=[];if(!a.built||typeof a.built!=='object')a.built={};if(!Array.isArray(a.badges))a.badges=[];
  if(!a.zs||typeof a.zs!=='object')a.zs={};
@@ -165,11 +166,11 @@ function advChips(){return `<span class="advchip" id="advc">🪙 ${ADV.coins}</s
 function advView(){const a=$('#app');if(!ADV||ADV._code!==ME.code){a.innerHTML='<p class="center muted">Opening your adventure map…</p>';advLoad().then(()=>{if(V.s==='adv')render()});return}
  const z=V.z&&advZ(V.z);if(z&&z.game)return advGame(z);if(z&&z.build)return advCity();if(z&&z.spots)return advZone(z);
  const cb=ADV.city&&ADV.city.p?Object.keys(ADV.city.p).length:Object.keys(ADV.built).length;
- a.innerHTML=`<div class="advbar"><button class="back" id="advbk">← Map</button><span class="ttl">🗺️ Adventures</span><span class="sp"></span>${advChips()}</div>
+ a.innerHTML=`<div class="advbar"><button class="back" id="advbk">← Map</button><span class="ttl">🗺️ Adventures</span><span class="sp"></span><button class="b2" id="advpets" style="padding:6px 14px">🐾 Pets</button>${advChips()}</div>
  <p class="muted" style="margin:0 0 12px;font-weight:800">Explore magical worlds. Every problem you solve opens the way, unlocks treasure and earns coins to build your own Math City!</p>
  <div class="advzones">${ZONES.map(z=>{const d=z.spots?advZS(z.id).c.length:0;const zg=z.st&&ADV[z.st]&&ADV[z.st].v===2?ADV[z.st]:null;const st=z.st&&z.mod?(zg?(zg.cur?`Level ${zg.cur.l}: ${zg.cur.o.filter(i=>i<3).length} of 3 keys`:ADV.badges.includes(z.id)?`🏆 Explored! Level ${zg.un} is open`:`Level ${zg.un} is open`):'Start exploring'):z.build?(cb?`${cb} building${cb>1?'s':''} in your city`:'Start building'):z.game?(ADV[z.st||'fg']&&Array.isArray(ADV[z.st||'fg'].o)?`${ADV[z.st||'fg'].o.filter(i=>i<3).length} of 3 keys`:ADV.badges.includes(z.id)?'🏆 Explored! Play again':'Start exploring'):z.spots?(ADV.badges.includes(z.id)&&!d?'🏆 Explored! Play again':d?`${d} of ${z.spots.length} stops`:'Start exploring'):z.build?`${cb} of ${PLOTS} buildings`:'Coming soon';
   return `<button class="advz${z.open?'':' soon'}" data-zone="${z.id}"><div class="zimg" style="background-image:${z.img?`url(${z.img})`:'none'};${z.img?'':'background:'+z.bg}">${z.e?`<span class="zemo">${z.e}</span>`:''}</div><div class="zt"><h3>${esc(z.n)}</h3><p>${esc(z.t)}</p><span class="zst">${z.open?(z.build?'🏗️ ':'🧭 ')+st:'🔒 Coming soon'}</span></div></button>`}).join('')}</div>`;
- $('#advbk').onclick=()=>{V={s:'map'};render()};
+ $('#advbk').onclick=()=>{V={s:'map'};render()};$('#advpets').onclick=advPets;
  document.querySelectorAll('[data-zone]').forEach(b=>b.onclick=()=>{const z=advZ(b.dataset.zone);if(!z.open){cheer(z.n+' is coming soon! 🧭');return}V={s:'adv',z:z.id,land:'NI'};render()})}
 
 function advZone(z){const a=$('#app'),S=z.spots,zs=advZS(z.id);const n=zs.c.length,all=n>=S.length;const cur=all?S.length-1:n;
@@ -237,6 +238,18 @@ function advCity(){const a=$('#app');const b=ADV.built,n=Object.keys(b).length,p
  <div class="center"><button class="b1" id="advfor">🗺️ Go exploring</button></div>`;ADVNEW=null;
  $('#advbk').onclick=()=>{V={s:'adv'};render()};$('#advfor').onclick=()=>{V={s:'adv'};render()};
  document.querySelectorAll('[data-plot]').forEach(p=>p.onclick=()=>advShop(+p.dataset.plot))}
+/* ---------- pet shop: a pet follows you in Number Forest and sniffs out secret gems ---------- */
+function advPets(){let o=document.getElementById('advov');if(!o){o=document.createElement('div');o.id='advov';o.className='advov';document.body.appendChild(o)}
+ if(!Array.isArray(ADV.pets))ADV.pets=[];
+ const draw=()=>{o.innerHTML=`<div class="advcard"><button class="x" id="advx" aria-label="Close">✕</button><h2>🐾 Choose a pet</h2><p class="muted" style="font-weight:800;margin:4px 0">Your pet follows you in Number Forest and sniffs out secret gems. You have 🪙 ${ADV.coins} and 💎 ${ADV.gems}</p>
+ <div class="advshop">${ADVPETS.map(p=>{const own=ADV.pets.includes(p.id),on=ADV.pet===p.id,can=ADV.coins>=p.c&&ADV.gems>=(p.g||0);
+  return `<button data-p="${p.id}" ${own||can?'':'disabled'}><span class="pe">${p.e}</span><span>${esc(p.n)}</span><span class="pr">${on?'✓ With you':own?'Take along':`🪙 ${p.c}${p.g?` + 💎 ${p.g}`:''}`}</span></button>`}).join('')}</div></div>`;
+  $('#advx').onclick=()=>o.remove();
+  o.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const p=ADVPETS.find(x=>x.id===b.dataset.p);
+   if(!ADV.pets.includes(p.id)){if(ADV.coins<p.c||ADV.gems<(p.g||0))return;ADV.coins-=p.c;ADV.gems-=(p.g||0);ADV.pets.push(p.id);ADV.pet=p.id;advSave();
+    if(typeof miniParty==='function')miniParty();if(typeof happySound==='function')happySound(true);say('Your '+p.n+' will come exploring with you!');const c=$('#advc'),g=$('#advg');if(c)c.textContent='🪙 '+ADV.coins;if(g)g.textContent='💎 '+ADV.gems}
+   else{ADV.pet=ADV.pet===p.id?null:p.id;advSave()}draw()})};
+ o.onclick=e=>{if(e.target===o)o.remove()};draw()}
 function advShop(i){let o=document.getElementById('advov');if(!o){o=document.createElement('div');o.id='advov';o.className='advov';document.body.appendChild(o)}
  const have=new Set(Object.values(ADV.built));
  o.innerHTML=`<div class="advcard"><button class="x" id="advx" aria-label="Close">✕</button><h2>What will you build?</h2><p class="muted" style="font-weight:800;margin:4px 0">You have 🪙 ${ADV.coins} and 💎 ${ADV.gems}</p>
