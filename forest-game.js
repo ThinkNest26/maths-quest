@@ -282,7 +282,7 @@ function step2(){
  // secret gems
  G.picks.forEach(p=>{const d=Math.hypot(p.x-G.px,p.y-G.py);if(p.got)return;
   if(!p.hint&&d<170&&G.seen[Math.floor(p.y/T)][Math.floor(p.x/T)]){p.hint=true;toast('✨ Something sparkles! Press Space or Jump to hop over.')}
-  if(!G.jump&&d<40){p.got=true;G.gems++;snd('gem');toast('💎 Secret gem! Great jumping!');for(let k=0;k<16;k++)G.parts.push({x:p.x,y:p.y-10,vx:R(-30,30)/10,vy:R(-50,-10)/10,g:.12,l:36,c:pick(['#7FD8FF','#FFFFFF','#B9F0FF']),star:1,r:R(5,9)});try{fgSave()}catch(e){}}});
+  if(!G.jump&&d<40){p.got=true;G.gems++;snd('gem');toast('💎 Secret gem! Great jumping!');if(live()&&typeof advStat==='function')advStat('sgem');for(let k=0;k<16;k++)G.parts.push({x:p.x,y:p.y-10,vx:R(-30,30)/10,vy:R(-50,-10)/10,g:.12,l:36,c:pick(['#7FD8FF','#FFFFFF','#B9F0FF']),star:1,r:R(5,9)});try{fgSave()}catch(e){}}});
  // the pet follows along your footsteps
  const P=G.pet;G.trail.push([G.px,G.py]);if(G.trail.length>40)G.trail.shift();
  const tg=G.trail[Math.max(0,G.trail.length-18)];if(Math.hypot(tg[0]-P.x,tg[1]-P.y)>400){P.x=tg[0];P.y=tg[1]}
@@ -309,12 +309,12 @@ function drawPet(){const P=G.pet,sx=P.x-G.cam.x,sy=P.y-G.cam.y;if(sx<-60||sy<-60
  if(P.sniff){const by=sy-38-b-P.z+Math.sin(G.t/6)*3;rr(sx-13,by-26,26,28,12,'#fff','#B7791F');X.fillStyle='#B7791F';X.font='700 22px Fredoka';X.textAlign='center';X.textBaseline='alphabetic';X.fillText('!',sx,by-5)}}
 
 /* ---------- music: calm generated tunes for each area, plus birds and crickets ---------- */
-let MUS=null;const musOn=()=>{try{return localStorage.getItem('mq-music')!=='off'}catch(e){return true}};
+let MUS=null;const musOn=()=>{try{if(typeof SND!=='undefined'&&SND&&SND.fx===false&&SND.music===false)return false;return localStorage.getItem('mq-music')!=='off'}catch(e){return true}};
 const SCALES=[[0,2,4,7,9],[0,2,3,7,9],[0,3,5,7,10],[0,2,4,7,11]],ROOTS=[60,57,55,62],mtof=n=>440*Math.pow(2,(n-69)/12);
 function music(){if(!ON||MUS)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){return}
  const out=AC.createGain();out.gain.value=0;out.connect(AC.destination);const dl=AC.createDelay();dl.delayTime.value=.33;const fb=AC.createGain();fb.gain.value=.28;dl.connect(fb);fb.connect(dl);dl.connect(out);
  MUS={out,dl,next:AC.currentTime+.3,step:0};MUS.iv=setInterval(musTick,120);setVol()}
-function setVol(){if(!MUS)return;const v=musOn()?(G&&G.pause?.22:.55):0;MUS.out.gain.setTargetAtTime(v,AC.currentTime,.5)}
+function setVol(){if(!MUS)return;const sv=typeof SND!=='undefined'&&SND&&SND.vol!=null?SND.vol:.8;const v=musOn()?(G&&G.pause?.22:.55)*sv:0;MUS.out.gain.setTargetAtTime(v,AC.currentTime,.5)}
 function voice(f,t,d,v,type,dest,att){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+(att||.01));g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g);g.connect(MUS.out);if(dest)g.connect(dest);o.start(t);o.stop(t+d+.05);return o}
 function musTick(){if(!MUS||!ON)return;setVol();const z=G?G.zone:0,sc=SCALES[z],root=ROOTS[z];
  while(MUS.next<AC.currentTime+.5){const s=MUS.step++,t=MUS.next;
@@ -410,13 +410,15 @@ function surprise(b){b.open=true;b.anim=0;const r=({11:2,2:0,26:3,35:4,55:1})[b.
  fgSave();card(html+`<button class="fg-go" id="fg-ok">Keep exploring ➜</button>`);$('fg-ok').onclick=close;hud()}
 
 function openFinal(){G.pause=true;K.u=K.d=K.l=K.r=0;
+ if(typeof advGuardian==='function'&&G.final.step<3){advGuardian({z:Z,g:{e:'🗿',n:'The Stone Guardian',line:'Who dares to pass the Ancient Stone Gate? Answer my 3 riddles!'},start:G.final.step,want:i=>(Z&&Z.locks&&Z.locks.boss&&Z.locks.boss[i])||{d:[3]},
+  hit:first=>{G.asked++;if(first)G.first++;G.final.step++;fgSave();snd('right')},done:()=>{G.final.step=3;openFinal()},quit:()=>{G.pause=false;goal()}});return}
  const step=()=>{if(G.final.step>=3){G.final.open=true;snd('gate');G.keys=4;hud();close();G.pause=true;setTimeout(win,1500);return}
   const want=(Z&&Z.locks&&Z.locks.boss&&Z.locks.boss[G.final.step])||{d:[3]};
   qAsk({img:'stone',n:'The Ancient Stone Gate',s:`Riddle ${G.final.step+1} of 3. Solve all three to open the gate!`},want,first=>{
    G.asked++;if(first)G.first++;G.final.step++;fgSave();snd('right');setTimeout(step,300)})};step()}
 
 function win(){G.pause=true;snd('win');setTimeout(()=>talk('win'),900);const pct=G.asked?G.first/G.asked:1,st=pct>=.85?3:pct>=.6?2:1;G.coins+=50;G.gems+=2;hud();
- let badge='';if(live()){ADV.coins=G.coins;ADV.gems=G.gems;ADV.fg=null;if(!ADV.badges.includes('forest')){ADV.badges.push('forest');badge=' You earned the <b>Forest Explorer</b> badge!'}advSave()}
+ let badge='';if(live()){if(typeof advStat==='function')advStat('guard');ADV.coins=G.coins;ADV.gems=G.gems;ADV.fg=null;if(!ADV.badges.includes('forest')){ADV.badges.push('forest');badge=' You earned the <b>Forest Explorer</b> badge!'}advSave()}
  const nm=live()&&ME.first_name?', '+esc(ME.first_name):'';
  $('fg-ov').innerHTML=`<div class="fg-parch"><div class="fg-row" style="gap:0">${pic('heroKey',6.5)}${pic('goldOpen',4.5,'margin-left:-.3em')}</div><h1>🏆 You explored Number Forest${nm}!</h1><div style="font-size:4em">${'⭐'.repeat(st)}${'☆'.repeat(3-st)}</div><p>+50 🪙 · +2 💎 · ${G.first} of ${G.asked} right first time</p><p>${badge||'Badge: <b>Forest Explorer</b>'}</p>
  <div class="fg-row" style="font-size:.8em;padding-right:10%"><button class="fg-go" id="fg-again">Play again ↺</button><button class="fg-go fg-sub" id="fg-city">🏗️ Build Math City</button><button class="fg-go fg-sub" id="fg-back">Adventures</button></div></div>`;
