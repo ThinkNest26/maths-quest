@@ -47,13 +47,13 @@ ul.t{list-style:none;padding:0;margin:10px 0}ul.t li{display:flex;gap:10px;margi
    <label for="email">Your work email</label><input id="email" type="email" autocomplete="username">
    <label for="pw">Choose a password (at least 8 characters)</label><input id="pw" type="password" minlength="8" autocomplete="new-password">
    <label class="agree"><input type="checkbox" id="ok"> <span>I agree to the <a href="terms.html" target="_blank">terms</a> and have read the <a href="privacy.html" target="_blank">privacy notice</a>. I am signing up on behalf of my school.</span></label>
-   <div style="margin-top:16px"><button class="btn" id="go" style="width:100%">🚀 Start my free trial</button></div>
+   <div style="margin-top:16px"><button class="btn" id="go" style="width:100%">Start my free trial</button></div>
    <div class="msg" id="msg" role="status"></div>
    <p class="small muted" style="margin-top:12px">Already have a Maths Quest or Spelling Bee teacher account? <a href="teacher.html">Teacher sign in</a></p>
   </form>
  </div>
  <div class="card" style="background:#FFF8E1;border-color:#FFE3A0">
-  <h2 style="font-size:24px;margin:0">What your school gets 🧭</h2>
+  <h2 style="font-size:24px;margin:0">What your school gets</h2>
   <ul class="t"><li>Seven maths lands for KG2 to Grade 5, linked to the National Curriculum</li><li>Kate’s UK voice, pictures for questions and “Show me how” worked steps</li><li>Daily challenge, Beat the clock, races, avatars, streaks and badges</li><li>Classes, child codes, tasks and progress reports</li><li>Maths checks with growth, curriculum coverage and a school overview</li><li>Support settings for every learner, and a parent view</li></ul>
   <p class="small">After 7 days, choose a plan on your teacher page and we’ll send your school an invoice. Nothing is lost.</p>
   <p class="small muted">Questions? <a href="mailto:hello@school-mathquest.com">hello@school-mathquest.com</a></p>
@@ -78,9 +78,9 @@ $('#f').addEventListener('submit',async e=>{e.preventDefault();if(!sb){msg('Can�
  const school={name,slug:await freeSlug(mk(name)),contact:contact+($('#role').value.trim()?' ('+$('#role').value.trim()+')':''),phone:$('#phone').value.trim(),city:$('#city').value.trim(),product:'mq'};
  const back=location.href.replace(/signup\.html.*$/,'teacher.html');
  const {data,error}=await sb.auth.signUp({email,password,options:{data:{new_school:school},emailRedirectTo:back}});
- if(error){b.disabled=false;b.textContent='🚀 Start my free trial';msg(/registered|exists/i.test(error.message)?'That email already has an account. Please sign in on the teacher page.':'Couldn’t sign up: '+error.message);return}
+ if(error){b.disabled=false;b.textContent='Start my free trial';msg(/registered|exists/i.test(error.message)?'That email already has an account. Please sign in on the teacher page.':'Couldn’t sign up: '+error.message);return}
  if(data.session){const {data:r}=await sb.rpc('mq_create_school',{p_name:school.name,p_slug:school.slug,p_contact_name:school.contact,p_phone:school.phone,p_city:school.city});
-  if(r&&r.ok){location.href='teacher.html';return}b.disabled=false;b.textContent='🚀 Start my free trial';msg('Something went wrong. Please try again.');return}
+  if(r&&r.ok){location.href='teacher.html';return}b.disabled=false;b.textContent='Start my free trial';msg('Something went wrong. Please try again.');return}
  $('#formcard').innerHTML=`<div style="text-align:center;padding:20px 0"><div style="font-size:64px">📧</div><h1 style="font-size:28px;margin:10px 0">Check your email!</h1><p>We sent a link to <b>${esc(email)}</b>.</p><p>Click it to finish setting up <b>${esc(name)}</b>. You’ll go straight to your teacher page.</p><p class="small muted">Can’t find it? Check your spam folder.</p></div>`});
 })();
 </script></body></html>
