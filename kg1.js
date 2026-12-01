@@ -198,5 +198,6 @@ function learn(st){if(!LS||LS.stop!==st.n||LS.land!==V.land)LS={land:V.land,stop
  const p=document.getElementById('kgp');if(p)p.onclick=()=>{LS.i--;learn(st)};
  document.getElementById('kgn').onclick=async()=>{if(!last){LS.i++;learn(st);return}document.getElementById('kgn').disabled=true;LS=null;await complete('learn');V={s:'practise',land:V.land,stop:V.stop};Q=null;render()}}
 
-window.KG={on:false,pic,wrap:s=>{const p=pic(s);return p?`<div class="fpwrap">${p}</div>`:''},learn,choice:s=>`<span class="kgc">${pic(s)}</span>`};
+function dk(n){try{const L=C.lands.find(l=>l.code==='TT'),st=L&&L.stops.find(s=>s.n===5),it=st&&st.practise.find(x=>x.v==='dom:'+n);return it?it.k:''}catch(e){return ''}}
+window.KG={on:false,dk,get tips(){return (typeof C!=='undefined'&&C&&C.tips)||[]},get tipk(){return (typeof C!=='undefined'&&C&&C.tipk)||[]},pic,wrap:s=>{const p=pic(s);return p?`<div class="fpwrap">${p}</div>`:''},learn,choice:s=>`<span class="kgc">${pic(s)}</span>`};
 })();

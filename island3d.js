@@ -580,7 +580,7 @@ function qAsk(s,want,done){G.pause=true;K.u=K.d=K.l=K.r=0;
  let o=document.getElementById('advov');if(!o){o=document.createElement('div');o.id='advov';o.className='advov';document.body.appendChild(o)}
  if(typeof V!=='undefined')V.land=it._land||'NI';
  const sp=typeof splitPic==='function'?splitPic(it.q):[null,it.q],pc=sp[0],text=sp[1];
- const vis=(typeof fpFor==='function'&&fpFor(it.q))||(pc&&typeof picBox==='function'?picBox(pc):'');
+ const vis=(typeof fpFor==='function'&&fpFor(it.q,it))||(pc&&typeof picBox==='function'?picBox(pc):'');
  o.innerHTML=`<div class="advcard" role="dialog" aria-label="${esc(s.n)}"><button class="x" id="advx" aria-label="Close">✕</button>
  <div class="se"><img src="${IMGSRC[s.img]}" alt=""></div><h2>${esc(s.n)}</h2><div class="story">${esc(s.s)}</div>
  ${vis}<div class="qtext">${esc(text)} <button class="b2" id="hear" aria-label="Hear the question" style="padding:4px 12px;font-size:16px;vertical-align:middle">🔊</button></div>
@@ -610,7 +610,7 @@ function openGate(g){g.open=true;g.anim=0;g.blk.off=true;snd('gate');toast('🔓
 function surprise(b){b.open=true;b.anim=0;burst(b.x,hgt(b.x,b.z)+1.2,b.z,[0xB79CFF,0xFFFFFF,0xFFD166],18);const idx=G.boxes.indexOf(b),r=[2,0,3,1,4,0,2,1][idx-3]??idx%5;let html;
  if(r===0){talk('coins');G.coins+=25;html=`<div class="fg-big">${pic('surpOpen',4.5)}</div><h2>🪙 Bonus coins!</h2><p>+25 coins for exploring!</p>`;snd('coin')}
  else if(r===1){talk('gem');G.gems++;html=`<div class="fg-big">${pic('surpOpen',4.5)}</div><h2>💎 A sparkling gem!</h2><p>+1 gem. Spend gems in Math City!</p>`;snd('right')}
- else if(r===2){const ti=Math.floor(Math.random()*TIPS[grade].length),t=TIPS[grade][ti];html=`<div class="fg-owlrow">${pic('owl',6)}<div><h2>💡 Wise Owl’s maths tip!</h2><p>${t}</p></div></div>`;talk('tip-'+grade+'-'+ti)}
+ else if(r===2){const KT=window.KG&&KG.on&&KG.tips.length,TL=KT?KG.tips:TIPS[grade],ti=Math.floor(Math.random()*TL.length),t=TL[ti];html=`<div class="fg-owlrow">${pic('owl',6)}<div><h2>💡 Wise Owl’s maths tip!</h2><p>${t}</p></div></div>`;if(KT)window.say(t,KG.tipk[ti]);else talk('tip-'+grade+'-'+ti)}
  else if(r===3){const fi=Math.floor(Math.random()*FACTS.length),f=FACTS[fi];html=`<div class="fg-owlrow">${pic('owl',6)}<div><h2>🤓 Wise Owl’s amazing fact!</h2><p>${f}</p></div></div>`;talk('fact-'+fi)}
  else{talk('heart');G.hearts=Math.min(G.hearts+1,4);html=`<div class="fg-big">${pic('surpOpen',4.5)}</div><h2>❤️ Extra heart!</h2><p>You found an extra life.</p>`;snd('right')}
  fgSave();card(html+`<button class="fg-go" id="fg-ok">Keep exploring ➜</button>`);$('fg-ok').onclick=close;hud()}

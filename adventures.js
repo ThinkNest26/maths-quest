@@ -112,14 +112,14 @@ const ISLAND=[
  {x:1290,y:118,k:'boss',e:'❌',n:'X marks the spot',s:'The Captain’s Treasure! Solve 3 real-life problems to dig it up.',w:'You found the Captain’s Treasure!'}];
 /* where questions come from: src() gives a list of items; each lock asks for a level (d) or a word problem (w) */
 const ZONES=[
- {id:'forest',n:'Number Forest',t:'Number and place value',img:'img/adv-forest-sm.webp',map:'img/adv-forest.webp',open:true,game:'forest-game.js?v=5',ico:'🌲',bg:'linear-gradient(180deg,#0F3B26,#1E5B3A)',spots:FOREST,start:[62,852],badge:'Forest Explorer',
+ {id:'forest',n:'Number Forest',t:'Number and place value',img:'img/adv-forest-sm.webp',map:'img/adv-forest.webp',open:true,game:'forest-game.js?v=6',ico:'🌲',bg:'linear-gradient(180deg,#0F3B26,#1E5B3A)',spots:FOREST,start:[62,852],badge:'Forest Explorer',
   locks:{ob:[{d:[1,2]}],ch:[{d:[1]},{d:[2]},{d:[3]}],my:[{d:[3]}],boss:[{d:[2,3]},{d:[2,3]},{d:[3]}]},src:()=>advLand('NI')},
- {id:'island',n:'Treasure Island',t:'Calculations and problem-solving',img:'img/adv-island-sm.webp',map:'img/adv-island.webp',open:true,game:'island3d.js?v=5',api:'IG3',mod:true,st:'ig',ico:'🏝️',bg:'linear-gradient(180deg,#0B5C7A,#138FB0)',spots:ISLAND,start:[150,690],badge:'Treasure Hunter',
+ {id:'island',n:'Treasure Island',t:'Calculations and problem-solving',img:'img/adv-island-sm.webp',map:'img/adv-island.webp',open:true,game:'island3d.js?v=6',api:'IG3',mod:true,st:'ig',ico:'🏝️',bg:'linear-gradient(180deg,#0B5C7A,#138FB0)',spots:ISLAND,start:[150,690],badge:'Treasure Hunter',
   locks:{ob:[{d:[1,2]}],ch:[{d:[1]},{d:[2]},{w:1}],my:[{w:1}],boss:[{w:1},{w:1},{w:1}]},src:()=>advLand('TT').concat(advLand('NI').filter(it=>/[+−×÷]/.test(it.q))),words:()=>advWords(['NI','TT','MM'])},
- {id:'city',n:'Math City',t:'Build and grow your own city',img:'img/adv-city-sm.webp',open:true,build:true,game:'city-game.js?v=4',api:'CG',ico:'🏙️'},
- {id:'mount',n:'Geometry Mountains',t:'Shapes, angles and geometry',img:'img/adv-mount-sm.webp',open:true,game:'island3d.js?v=5',api:'IG3',mod:true,st:'gm',ico:'🏔️'},
- {id:'river',n:'Fraction River',t:'Fractions and decimals',img:'img/adv-river-sm.webp',open:true,game:'island3d.js?v=5',api:'IG3',mod:true,st:'fr',ico:'🌊'},
- {id:'caves',n:'Mystery Caves',t:'Data, patterns and puzzles',img:'img/adv-caves-sm.webp',open:true,game:'island3d.js?v=5',api:'IG3',mod:true,st:'mc',ico:'🕯️'}];
+ {id:'city',n:'Math City',t:'Build and grow your own city',img:'img/adv-city-sm.webp',open:true,build:true,game:'city-game.js?v=5',api:'CG',ico:'🏙️'},
+ {id:'mount',n:'Geometry Mountains',t:'Shapes, angles and geometry',img:'img/adv-mount-sm.webp',open:true,game:'island3d.js?v=6',api:'IG3',mod:true,st:'gm',ico:'🏔️'},
+ {id:'river',n:'Fraction River',t:'Fractions and decimals',img:'img/adv-river-sm.webp',open:true,game:'island3d.js?v=6',api:'IG3',mod:true,st:'fr',ico:'🌊'},
+ {id:'caves',n:'Mystery Caves',t:'Data, patterns and puzzles',img:'img/adv-caves-sm.webp',open:true,game:'island3d.js?v=6',api:'IG3',mod:true,st:'mc',ico:'🕯️'}];
 const BUILD=[
  {id:'house',e:'🏠',n:'Cosy house',c:40},{id:'park',e:'🌳',n:'Park',c:30},{id:'fountain',e:'⛲',n:'Fountain',c:60},
  {id:'shop',e:'🏪',n:'Market',c:70},{id:'school',e:'🏫',n:'School',c:100},{id:'bridge',e:'🌉',n:'Bridge',c:80},
@@ -169,7 +169,7 @@ function advView(){const a=$('#app');if(!ADV||ADV._code!==ME.code){a.innerHTML='
  a.innerHTML=`<div class="advbar"><button class="back" id="advbk">← Map</button><span class="ttl">🗺️ Adventures</span><span class="sp"></span><button class="b2" id="advpets" style="padding:6px 14px">🐾 Pets</button><button class="b2" id="advtro" style="padding:6px 14px">🏆 Trophies</button><button class="b2" id="advlb" style="padding:6px 14px">📊 Leaderboard</button>${advChips()}</div>
  ${advDailyBanner()}
  <p class="muted" style="margin:0 0 12px;font-weight:800">Explore magical worlds. Every problem you solve opens the way, unlocks treasure and earns coins to build your own Math City!</p>
- <div class="advzones">${ZONES.map(z=>{const d=z.spots?advZS(z.id).c.length:0;const zg=z.st&&ADV[z.st]&&ADV[z.st].v===2?ADV[z.st]:null;const st=z.st&&z.mod?(zg?(zg.cur?`Level ${zg.cur.l}: ${zg.cur.o.filter(i=>i<3).length} of 3 keys`:ADV.badges.includes(z.id)?`🏆 Explored! Level ${zg.un} is open`:`Level ${zg.un} is open`):'Start exploring'):z.build?(cb?`${cb} building${cb>1?'s':''} in your city`:'Start building'):z.game?(ADV[z.st||'fg']&&Array.isArray(ADV[z.st||'fg'].o)?`${ADV[z.st||'fg'].o.filter(i=>i<3).length} of 3 keys`:ADV.badges.includes(z.id)?'🏆 Explored! Play again':'Start exploring'):z.spots?(ADV.badges.includes(z.id)&&!d?'🏆 Explored! Play again':d?`${d} of ${z.spots.length} stops`:'Start exploring'):z.build?`${cb} of ${PLOTS} buildings`:'Coming soon';
+ <div class="advzones">${ZONES.filter(z=>!(window.KG&&KG.on&&z.id==='river')).map(z=>{const d=z.spots?advZS(z.id).c.length:0;const zg=z.st&&ADV[z.st]&&ADV[z.st].v===2?ADV[z.st]:null;const st=z.st&&z.mod?(zg?(zg.cur?`Level ${zg.cur.l}: ${zg.cur.o.filter(i=>i<3).length} of 3 keys`:ADV.badges.includes(z.id)?`🏆 Explored! Level ${zg.un} is open`:`Level ${zg.un} is open`):'Start exploring'):z.build?(cb?`${cb} building${cb>1?'s':''} in your city`:'Start building'):z.game?(ADV[z.st||'fg']&&Array.isArray(ADV[z.st||'fg'].o)?`${ADV[z.st||'fg'].o.filter(i=>i<3).length} of 3 keys`:ADV.badges.includes(z.id)?'🏆 Explored! Play again':'Start exploring'):z.spots?(ADV.badges.includes(z.id)&&!d?'🏆 Explored! Play again':d?`${d} of ${z.spots.length} stops`:'Start exploring'):z.build?`${cb} of ${PLOTS} buildings`:'Coming soon';
   return `<button class="advz${z.open?'':' soon'}" data-zone="${z.id}"><div class="zimg" style="background-image:${z.img?`url(${z.img})`:'none'};${z.img?'':'background:'+z.bg}">${z.e?`<span class="zemo">${z.e}</span>`:''}</div><div class="zt"><h3>${esc(z.n)}</h3><p>${esc(z.t)}</p><span class="zst">${z.open?(z.build?'🏗️ ':'🧭 ')+st:'🔒 Coming soon'}</span></div></button>`}).join('')}</div>`;
  $('#advbk').onclick=()=>{V={s:'map'};render()};$('#advpets').onclick=advPets;$('#advtro').onclick=advTrophies;$('#advlb').onclick=advBoard;{const d=$('#advday');if(d)d.onclick=advDaily}
  document.querySelectorAll('[data-zone]').forEach(b=>b.onclick=()=>{const z=advZ(b.dataset.zone);if(!z.open){cheer(z.n+' is coming soon! 🧭');return}V={s:'adv',z:z.id,land:'NI'};render()})}
@@ -205,7 +205,7 @@ function advDraw(){const q=ADVQ,s=q.s,it=q.it,nq=q.L.length;let o=document.getEl
  if(!it){o.innerHTML=`<div class="advcard"><p>No questions found for your grade yet.</p><button class="b1" id="advx2">OK</button></div>`;$('#advx2').onclick=advClose;return}
  V.land=it._land||'NI';const [pic,text]=splitPic(it.q);const locks=nq>1?`<div class="advlocks" aria-label="${q.got} of ${nq} locks open">${Array.from({length:nq},(_,j)=>j<q.got?'<span class="o">🔓</span>':'<span class="c">🔒</span>').join('')}</div>`:'';
  o.innerHTML=`<div class="advcard" role="dialog" aria-label="${esc(s.n)}"><button class="x" id="advx" aria-label="Close">✕</button><div class="se">${s.e}</div><h2>${esc(s.n)}</h2><div class="story">${esc(s.s)}${nq>1?` Solve ${nq} problems to open it.`:' Solve this to get past.'}</div>${locks}
- ${it._use?'<div class="advword">🗺️ Real-life problem</div>':''}${fpFor(it.q)||(pic?picBox(pic):'')}<div class="qtext">${esc(text)} <button class="b2" id="hear" aria-label="Hear the question" style="padding:4px 12px;font-size:16px;vertical-align:middle">🔊</button></div>
+ ${it._use?'<div class="advword">🗺️ Real-life problem</div>':''}${fpFor(it.q,it)||(pic?picBox(pic):'')}<div class="qtext">${esc(text)} <button class="b2" id="hear" aria-label="Hear the question" style="padding:4px 12px;font-size:16px;vertical-align:middle">🔊</button></div>
  ${answerUI(it)}<div class="msg" id="fb"></div><div id="hn"></div></div>`;
  $('#advx').onclick=advClose;$('#hear').onclick=()=>say(text,it.k);autoRead(text,it.k);
  bindAnswer(it,g=>{const ok=check(it,g);
@@ -283,7 +283,7 @@ function advDailyBanner(){const D=ADV.daily||{},done=D.d===advToday(),st=D.d===a
 function advDaily(){const fz=ZONES.find(z=>z.id==='forest'),iz=ZONES.find(z=>z.id==='island');const pool=()=>{let a=[];try{a=fz.src()}catch(e){}try{a=a.concat(iz.src())}catch(e){}return a};
  const z={src:pool},o=advOv();let i=0,score=0,timer=null;
  const next=()=>{clearInterval(timer);if(i>=5)return finish();const it=advPick(z,{d:[1,2,3]});if(!it){o.innerHTML='<div class="advcard"><h2>No questions yet</h2><button class="b1" id="advx">OK</button></div>';$('#advx').onclick=()=>o.remove();return}
-  let tries=0,left=30;const sp=typeof splitPic==='function'?splitPic(it.q):[null,it.q],pc=sp[0],text=sp[1],vis=(typeof fpFor==='function'&&fpFor(it.q))||(pc&&typeof picBox==='function'?picBox(pc):'');
+  let tries=0,left=30;const sp=typeof splitPic==='function'?splitPic(it.q):[null,it.q],pc=sp[0],text=sp[1],vis=(typeof fpFor==='function'&&fpFor(it.q,it))||(pc&&typeof picBox==='function'?picBox(pc):'');
   o.innerHTML=`<div class="advcard"><button class="x" id="advx" aria-label="Close">✕</button><h2>📅 Daily challenge · ${i+1} of 5</h2><div class="gtime"><i id="gtb"></i></div>
   ${vis}<div class="qtext">${esc(text)} <button class="b2" id="hear" style="padding:4px 12px;font-size:16px;vertical-align:middle">🔊</button></div>${answerUI(it)}<div class="msg" id="fb"></div></div>`;
   $('#advx').onclick=()=>{clearInterval(timer);o.remove()};$('#hear').onclick=()=>say(text,it.k);if(typeof autoRead==='function')autoRead(text,it.k);
@@ -305,7 +305,7 @@ function advRecord(it,ok,tries){if(tries!==0||String(it.id).startsWith('fg-')||!
 function advGuardian(g){const o=advOv(),gd=g.g||{e:'🗿',n:'The Guardian',line:'Answer my questions to pass!'};let step=g.start||0,timer=null;const T0=40;
  const head=(msg)=>`<div class="gdn"><div class="ge" id="gde">${gd.e}</div><div><h2 style="margin:0">${esc(gd.n)}</h2><div class="ghp">${[0,1,2].map(k=>`<i class="${k<3-step?'on':''}"></i>`).join('')}</div><p class="gl">${msg}</p></div></div>`;
  const ask=(intro)=>{clearInterval(timer);let it=null;try{it=advPick(g.z,g.want(step))}catch(e){}if(!it){g.done();return}
-  let tries=0,left=T0;const sp=typeof splitPic==='function'?splitPic(it.q):[null,it.q],pc=sp[0],text=sp[1],vis=(typeof fpFor==='function'&&fpFor(it.q))||(pc&&typeof picBox==='function'?picBox(pc):'');
+  let tries=0,left=T0;const sp=typeof splitPic==='function'?splitPic(it.q):[null,it.q],pc=sp[0],text=sp[1],vis=(typeof fpFor==='function'&&fpFor(it.q,it))||(pc&&typeof picBox==='function'?picBox(pc):'');
   o.innerHTML=`<div class="advcard gcard" role="dialog"><button class="x" id="advx" aria-label="Close">✕</button>${head(intro||`Question ${step+1} of 3. Hit me with the right answer before the time runs out!`)}<div class="gtime"><i id="gtb"></i></div>
   ${vis}<div class="qtext">${esc(text)} <button class="b2" id="hear" style="padding:4px 12px;font-size:16px;vertical-align:middle">🔊</button></div>${answerUI(it)}<div class="msg" id="fb"></div><div id="hn"></div></div>`;
   $('#advx').onclick=()=>{clearInterval(timer);o.remove();g.quit&&g.quit()};$('#hear').onclick=()=>say(text,it.k);if(intro)say(gd.line);else if(typeof autoRead==='function')autoRead(text,it.k);

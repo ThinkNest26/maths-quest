@@ -482,7 +482,7 @@ input.ans:focus,textarea:focus{outline:none;border-color:var(--sea2)}
 <div class="foot">Powered by <a href="./">ThinkNest</a> · <a href="privacy.html">Privacy</a></div>
 <div id="fx"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="kg1.js?v=1"></script>
+<script src="kg1.js?v=2"></script>
 <script>
 const SUPABASE_URL='https://xpbkdnkfufkahaszfycd.supabase.co';
 const SUPABASE_KEY='sb_publishable_QIAV_9tLUBbDCu7FHqaTEw_zYQ0teEG';
@@ -565,7 +565,7 @@ async function rpc(fn,args){if(SAFE.includes(fn)&&OUTBOX.length){OUTBOX.push({fn
 {const __rpc=rpc;rpc=async function(fn,args){const r=await __rpc(fn,args);try{spinTrack(fn,args)}catch(e){}return r}}
 setInterval(flushBox,15000);window.addEventListener('online',flushBox);setTimeout(()=>{savingChip();flushBox()},1500);
 async function loadContent(){const r=await fetch(`content/grade${ME.grade}.json`,{cache:'no-cache'});C=await r.json();
- KG.on=!!C.kg;QUESTS=C.quests?QUESTS_ALL.filter(q=>C.quests.includes(q[0])):QUESTS_ALL;document.body.classList.toggle('kg1',KG.on);if(KG.on&&!SUP.timer)SUP.timer='off'}
+ KG.on=!!C.kg;QUESTS=C.quests?QUESTS_ALL.filter(q=>C.quests.includes(q[0])):QUESTS_ALL;document.body.classList.toggle('kg1',KG.on);kgSpinNames();if(KG.on&&!SUP.timer)SUP.timer='off'}
 async function signIn(code){const {data,error}=await rpc('mq_login',{p_code:code});
  if(error)return 'Could not connect. Please try again.';
  if(!data)return 'We could not find that code. Check it with your teacher.';
@@ -1538,7 +1538,7 @@ function todayPanel(){const st=streakNow(),dc=Math.min(GOAL,todayCount()),lit=ME
  return `<h2 class="sech">☀️ Today</h2><div class="todayg"><div class="tcard"><div class="flame ${st||lit?'':'off'}">${st?flameBadge(st):'🔥'}</div>
   <div class="tt"><div class="f" style="font-size:22px;color:#1D4E89">${st?`${st}-day streak!`:'Light your flame!'}</div><div class="small">${lit?'✅ Today’s flame is lit! Come back tomorrow.':`Finish <b>${GOAL} quests</b> today to ${st?'keep your streak':'start a streak'}.`}${next?` <span class="muted">Next prize: ${flameBadge(next[0])} ${next[0]} days (+${next[1]} ⭐)</span>`:''}</div></div>
   <svg class="ring" viewBox="0 0 64 64" width="70" height="70" aria-label="${dc} of ${GOAL} quests today"><circle cx="32" cy="32" r="${r}" fill="none" stroke="#F8DDBF" stroke-width="7"/><circle cx="32" cy="32" r="${r}" fill="none" stroke="${lit?'#1E9E5A':'#F59E0B'}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(Cc*dc/GOAL).toFixed(1)} ${Cc.toFixed(1)}" transform="rotate(-90 32 32)"/><text x="32" y="38" text-anchor="middle" font-family="Fredoka,Arial" font-weight="700" font-size="17" fill="#1D4E89">${dc}/${GOAL}</text></svg></div>
-  ${KG.on?'':`<div id="spinBox">${spinCard()}</div>`}${todayButtons()}</div>`}
+  <div id="spinBox">${spinCard()}</div>${todayButtons()}</div>`}
 /* after a quest is finished: streak flame and land badges */
 function afterComplete(data,landBefore){if(!data)return;['day_day','day_count','streak','streak_day','best_streak'].forEach(k=>{if(data[k]!==undefined)ME[k]=data[k]});header();
  const l=C.lands.find(x=>x.code===V.land);const nowDone=l&&landDone(l);
@@ -1588,7 +1588,7 @@ function mmGen(g,R){const r=(a,b)=>a+Math.floor(R()*(b-a+1)),p=a=>a[Math.floor(R
  if(k<.8){const pc=p([10,20,25,50,75]),N=p([40,60,80,100,120,200,400]);return {q:`${pc}% of ${N}`,a:pc*N/100}}
  if(k<.9){const b=p([2,3,4,5,10]),N=b*r(2,12);return {q:`${b===2?'half':'1/'+b} of ${N}`,a:N/b}}
  const x=r(2,9);return {q:`${x}³`,a:x*x*x}}
-function mmQ(g,R){let q;for(let i=0;i<20;i++){q=mmGen(g,R);if(q.a!==null&&q.a!==undefined&&isFinite(q.a))break;const m=q.q.match(/^(\d+) \+ 10$/);if(m){q={q:q.q,a:+m[1]+10};break}}return q}
+function mmQ(g,R){if(g===-1&&C&&C.speed){const L=C.speed;return Object.assign({},L[Math.floor(R()*L.length)])}let q;for(let i=0;i<20;i++){q=mmGen(g,R);if(q.a!==null&&q.a!==undefined&&isFinite(q.a))break;const m=q.q.match(/^(\d+) \+ 10$/);if(m){q={q:q.q,a:+m[1]+10};break}}return q}
 function mmSay(q){return String(q).replace('×','times').replace('÷','divided by').replace('−','minus').replace('+','plus').replace('²',' squared').replace('³',' cubed').replace('%',' per cent')}
 /* ================= 🎡 Wheel question games: 8 kinds, made fresh every time, matched to the National Curriculum year =================
    ME.grade: 0 = KG2 (Year 1) · 1 = Grade 1 (Year 2) · 2 = Grade 2 (Year 3) · 3 = Grade 3 (Year 4) · 4 = Grade 4 (Year 5) · 5 = Grade 5 (Year 6) */
@@ -1736,7 +1736,12 @@ const SPINQ={
    [()=>sVal(5),()=>sVal(5),()=>{const to=sP([1000,10000,100000,1000000]);return rnd(sR(1000000,9999999),to)},()=>{const x=r3(sR(101,999)/100);return {q:`Round ${sN(x)} to the nearest whole number.`,type:'num',a:Math.round(x),why:`${sN(x)} rounds to ${Math.round(x)}`}},()=>{const x=r3(sR(1001,9999)/1000);return {q:`Round ${sN(x)} to 1 decimal place.`,type:'num',a:r3(Math.round(x*10)/10),why:`${sN(x)} rounds to ${sN(Math.round(x*10)/10)}`}}]][g];
   return sP(L)()}}};
 const SQ_N=8,SQ_WIN=6;
-function sqMake(k){const G=SPINQ[k],g=sG(),out=[],seen=new Set();let tries=0;
+const KGSPINT={missing:['🔍','Missing number','Which number is missing?'],compare:['⚖️','More or fewer','Which group has more?'],truefalse:['✔️','Yes or no','Odd and even, and fair shares.'],pattern:['🔢','What comes next?','Finish the pattern.'],oddone:['🕵️','Odd one out','Which one does not belong?'],riddle:['🔷','Shape hunt','Find the right shape.'],story:['📖','Number stories','Adding and taking away.'],place:['📍','Where is it?','On, under, in or next to?']};
+function kgSpinNames(){if(typeof SPINQ==='undefined')return;Object.keys(KGSPINT).forEach(k=>{const G=SPINQ[k];if(!G)return;if(!G._o)G._o=[G.i,G.t,G.h];const [i,t,h]=KG.on?KGSPINT[k]:G._o;G.i=i;G.t=t;G.h=h})}
+const KGSPIN={missing:[['NI',3]],compare:[['NI',5]],truefalse:[['TT',7],['TT',6]],pattern:[['SF',4]],oddone:[['DD',1]],riddle:[['SF',1],['SF',2]],story:[['TT',1],['TT',2]],place:[['SF',3]]};
+function kgSpin(k){const P=[];(KGSPIN[k]||[['NI',1]]).forEach(([l,n])=>{const L=C.lands.find(x=>x.code===l),st=L&&L.stops.find(x=>x.n===n);if(st)st.practise.forEach(it=>{if(k!=='truefalse'||it.c.includes('yes')||it.c.includes('even'))P.push(it)})});
+ return sShuf(P).slice(0,SQ_N).map(it=>({kg:it,q:it.q,type:'choice',opts:it.c,a:it.a,why:it.h}))}
+function sqMake(k){if(KG.on)return kgSpin(k);const G=SPINQ[k],g=sG(),out=[],seen=new Set();let tries=0;
  while(out.length<SQ_N&&tries++<200){const q=G.make(g);const key=q.q+'|'+(q.opts||[]).join(',');if(!q||seen.has(key))continue;seen.add(key);out.push(q)}return out}
 function spinPlay(){const k=SPN.kind,G=SPINQ[k];let qs=sqMake(k),i=0,res=[],tot=0;
  const ov=document.createElement('div');ov.className='howov';ov.innerHTML=`<div class="howcard sqcard" style="border-color:${SPIN_COL[SPIN_ORDER(ME.grade).indexOf(k)]||'#7C5CFF'}"><div id="sqin"></div></div>`;document.body.appendChild(ov);
@@ -1744,9 +1749,9 @@ function spinPlay(){const k=SPN.kind,G=SPINQ[k];let qs=sqMake(k),i=0,res=[],tot=
  const dots=()=>`<div class="sqdots">${Array.from({length:SQ_N},(_,j)=>`<i class="${j<res.length?(res[j]?'ok':'no'):j===i?'now':''}"></i>`).join('')}</div>`;
  const head=()=>`<div class="sqhead"><span class="sqic">${G.i}</span><div style="flex:1;text-align:left"><div class="f" style="font-size:22px;color:#1D4E89">${G.t}</div><div class="small muted">${G.h}</div></div><span class="sqtot">⭐ ${tot}</span><button class="b2 sqx" aria-label="Close">✕</button></div>`;
  const show=()=>{const q=qs[i];
-  $('#sqin').innerHTML=head()+dots()+`<div class="sqq${q.small?' sm':''}">${q.q}</div>`+(q.type==='num'?`<form class="sqform" id="sqf"><input id="sqa" class="sqinput" inputmode="${sKb(q.a)}" autocomplete="off" aria-label="Your answer"><button class="b1" type="submit">Check</button></form>`:
-   `<div class="sqopts${q.opts.length===3?' three':''}">${q.opts.map(o=>`<button class="sqopt" data-o="${esc(o)}">${esc(o)}${q.labels?`<small>${q.labels[o]}</small>`:''}</button>`).join('')}</div>`)+`<div class="sqfb" id="sqfb"></div>`;
-  $('.sqx').onclick=close;
+  $('#sqin').innerHTML=head()+dots()+(q.kg?`${q.kg.v?KG.wrap(q.kg.v):''}<div class="sqq sm">${esc(q.q)} <button class="b2" id="sqhear" aria-label="Hear it" style="padding:2px 10px;font-size:16px;vertical-align:middle">🔊</button></div>`:`<div class="sqq${q.small?' sm':''}">${q.q}</div>`)+(q.type==='num'?`<form class="sqform" id="sqf"><input id="sqa" class="sqinput" inputmode="${sKb(q.a)}" autocomplete="off" aria-label="Your answer"><button class="b1" type="submit">Check</button></form>`:
+   `<div class="sqopts${q.opts.length===3?' three':''}${q.kg&&q.kg.cp?' kgch':''}">${q.opts.map(o=>`<button class="sqopt" data-o="${esc(o)}" aria-label="${esc(o)}">${q.kg&&q.kg.cp&&q.kg.cp[o]?KG.choice(q.kg.cp[o]):esc(o)}${q.labels?`<small>${q.labels[o]}</small>`:''}</button>`).join('')}</div>`)+`<div class="sqfb" id="sqfb"></div>`;
+  $('.sqx').onclick=close;if(q.kg){const h=()=>say(q.q,q.kg.k);$('#sqhear').onclick=h;setTimeout(h,300)}
   if(q.type==='num'){const inp=$('#sqa');setTimeout(()=>inp.focus(),50);$('#sqf').onsubmit=e=>{e.preventDefault();const v=inp.value.replace(/[\s,]/g,'').replace(/[−–]/g,'-');if(v===''||isNaN(+v)){$('#sqfb').innerHTML='<span class="muted">Type a number first ✏️</span>';return}inp.disabled=true;answer(Math.abs(+v-(+q.a))<1e-9)}}
   else document.querySelectorAll('.sqopt').forEach(b=>b.onclick=()=>{document.querySelectorAll('.sqopt').forEach(x=>{x.disabled=true;if(x.dataset.o===String(q.a))x.classList.add('ok')});const ok=b.dataset.o===String(q.a);if(!ok)b.classList.add('no');answer(ok)})};
  const answer=ok=>{const q=qs[i];res.push(ok);if(ok){tot+=5;const t=$('.sqtot');if(t){t.textContent='⭐ '+tot;t.classList.remove('bump');void t.offsetWidth;t.classList.add('bump')}}
@@ -1782,7 +1787,7 @@ function spinProgress(){if(!SPN||!SPN.spun)return 0;const c=spinCount();if(SPINQ
  return {right10:c.right,right25:c.right,quest1:c.quest,quest2:c.quest,speed:c.speed,trial:c.trial,camp:c.camp,check:c.check,daily:(c.daily||dailyDone())?1:0}[SPN.kind]||0}
 async function spinLoad(force){if(!ME)return;if(!force&&SPN&&SPN.day===dubaiDay()&&Date.now()-SPNT<120000)return;const {data}=await rpc0('mq_spin_today',{p_code:ME.code});
  if(data&&!data.error){SPN=Object.assign({day:dubaiDay()},data);SPNT=Date.now();const b=$('#spinBox');if(b){b.innerHTML=spinCard();bindSpin()}}}
-function spinCard(){if(KG.on)return '';
+function spinCard(){
  if(!SPN)return `<div class="tcard spincard"><div class="fe">🎡</div><div class="tt"><div class="f" style="font-size:20px;color:#5B3CC4">Spin the wheel</div><div class="small muted">Loading…</div></div></div>`;
  if(!SPN.spun)return `<button class="tcard spincard spinready" id="fspin"><div class="fe spinicon">🎡</div><div class="tt" style="text-align:left"><div class="f" style="font-size:21px;color:#5B3CC4">Spin the wheel!</div><div class="small">One spin a day: win a challenge and bonus ⭐</div></div></button>`;
  const I=spinInfo(SPN.kind),p=Math.min(I.n,spinProgress());
@@ -1835,7 +1840,8 @@ async function openWheel(){const ov=document.createElement('div');ov.className='
    Training Camp (the tables the teacher set, plus the facts this child finds hard), Speed Trial (60 seconds,
    sets the explorer rank from the average answer time of the last 10 trials), Check Practice (25 questions,
    6 seconds each) and Class Battles (every right answer in Camp or Trial scores for the class). */
-let TT=null;
+let TT=null;const TTN=()=>KG.on?'⚔️ Doubles Trials':'⚔️ Times Table Trials';
+const ttFact=x=>KG.on?`Double ${x.a===2?x.b:x.a} = ${x.a*x.b}`:`${x.a} × ${x.b} = ${x.a*x.b}`;
 const TTRANKS=[{n:'Wanderer',i:'🥾',max:Infinity},{n:'Scout',i:'🔭',max:10000},{n:'Pathfinder',i:'🗺️',max:7000},{n:'Trailblazer',i:'🔥',max:5000},{n:'Ranger',i:'🏹',max:4000},{n:'Captain',i:'⚓',max:3000},{n:'Legend',i:'🏆',max:2000},{n:'Mythic',i:'🐉',max:1500}];
 function ttRank(ms){if(ms==null)return -1;let r=0;TTRANKS.forEach((x,i)=>{if(ms<=x.max)r=i});return r}
 const ttSec=ms=>ms==null?'—':(ms/1000).toFixed(1);
@@ -1852,29 +1858,40 @@ function ttBattleLine(b){const mine=b.mine==='a'?b.class_a:b.class_b,other=b.min
   <div class="small">${ended?(me.avg>them.avg?'🎉 Your class won!':me.avg<them.avg?'Good try! Next time!':'It was a draw!'):lead+' Right answers per child · ends '+new Date(b.ends_at).toLocaleDateString('en-GB',{weekday:'long'})}. Every right answer in Training Camp or Speed Trial counts.</div></div>`}
 function ttView(){if(!TT)TT={stage:'hub',me:null};
  if(TT.stage==='run')return ttRun();if(TT.stage==='end')return ttEnd();
- if(!TT.me){$('#app').innerHTML=ttHead('⚔️ Times Table Trials')+'<p class="center muted">Opening the trials…</p>';ttBack();ttLoad().then(ok=>{if(V.s!=='tt')return;if(ok)render();else $('#app').innerHTML=ttHead('⚔️ Times Table Trials')+'<div class="card center"><p>The trials can’t open just now. Check the internet and try again.</p></div>',ttBack()});return}
- const me=TT.me,r=ttRank(me.trial_avg),R=r<0?{n:'New explorer',i:'🧭'}:TTRANKS[r],nx=TTRANKS[r+1],weak=ttWeak(me,me.tables);
+ if(!TT.me){$('#app').innerHTML=ttHead(TTN())+'<p class="center muted">Opening the trials…</p>';ttBack();ttLoad().then(ok=>{if(V.s!=='tt')return;if(ok)render();else $('#app').innerHTML=ttHead(TTN())+'<div class="card center"><p>The trials can’t open just now. Check the internet and try again.</p></div>',ttBack()});return}
+ const me=TT.me,r=ttRank(me.trial_avg),R=r<0?{n:'New explorer',i:'🧭'}:TTRANKS[r],nx=TTRANKS[r+1],weak=KG.on?[]:ttWeak(me,me.tables);
  const pct=r<0?0:nx?Math.max(4,Math.min(100,Math.round((TTRANKS[r].max===Infinity?15000:TTRANKS[r].max-me.trial_avg)/((TTRANKS[r].max===Infinity?15000:TTRANKS[r].max)-nx.max)*100))):100;
- $('#app').innerHTML=ttHead('⚔️ Times Table Trials')+`<div class="card center ttrank"><div class="ttbadge">${R.i}</div><div class="f" style="font-size:30px;color:var(--sea)">${R.n}</div>
+ $('#app').innerHTML=ttHead(TTN())+`<div class="card center ttrank"><div class="ttbadge">${R.i}</div><div class="f" style="font-size:30px;color:var(--sea)">${R.n}</div>
   <div class="muted">${r<0?'Do a Speed Trial to get your explorer rank!':`${ttSec(me.trial_avg)} seconds per answer · from your last ${Math.min(10,me.trials)} Speed Trial${me.trials===1?'':'s'}`}</div>
   ${r>=0&&nx?`<div class="ttprog"><i style="width:${pct}%"></i></div><div class="small">Answer in ${ttSec(nx.max)} seconds to become a <b>${nx.i} ${nx.n}</b></div>`:r>=0?'<div class="small">You are the fastest explorer rank! 🐉</div>':''}</div>
   ${(me.battles||[]).map(ttBattleLine).join('')}
   <div class="ttmodes">
-   <button class="ttmode" data-ttm="camp"><span class="fe">🏕️</span><b>Training Camp</b><span class="small">${me.set_by_teacher?'Your teacher’s tables: ':'Your tables: '}${me.tables.map(t=>t+'×').join(' ')}${weak.length?' · plus facts you find tricky':''}</span><span class="small">60 seconds</span></button>
-   <button class="ttmode" data-ttm="trial"><span class="fe">⚡</span><b>Speed Trial</b><span class="small">Mixed tables. This sets your explorer rank!</span><span class="small">60 seconds${me.best_trial?' · best '+me.best_trial:''}</span></button>
-   <button class="ttmode" data-ttm="check"><span class="fe">📋</span><b>Check Practice</b><span class="small">25 questions, 6 seconds each, like the Year 4 times tables check</span><span class="small">${me.best_check!=null?'Best '+me.best_check+' / 25':'Have a go!'}</span></button></div>
+   <button class="ttmode" data-ttm="camp"><span class="fe">🏕️</span><b>Training Camp</b><span class="small">${KG.on?'Doubles of 1 to 5, with dot pictures':(me.set_by_teacher?'Your teacher’s tables: ':'Your tables: ')+me.tables.map(t=>t+'×').join(' ')+(weak.length?' · plus facts you find tricky':'')}</span><span class="small">60 seconds</span></button>
+   <button class="ttmode" data-ttm="trial"><span class="fe">⚡</span><b>Speed Trial</b><span class="small">${KG.on?'Doubles with no pictures. This sets your explorer rank!':'Mixed tables. This sets your explorer rank!'}</span><span class="small">60 seconds${me.best_trial?' · best '+me.best_trial:''}</span></button>
+   ${KG.on?'':`<button class="ttmode" data-ttm="check"><span class="fe">📋</span><b>Check Practice</b><span class="small">25 questions, 6 seconds each, like the Year 4 times tables check</span><span class="small">${me.best_check!=null?'Best '+me.best_check+' / 25':'Have a go!'}</span></button>`}</div>
   ${weak.length?`<div class="card"><div class="f" style="font-size:18px;color:#1D4E89">🎯 Facts to practise</div><div class="ttchips">${weak.map(f=>{const [a,b]=f.split('x');return `<span>${a} × ${b} = ${a*b}</span>`}).join('')}</div><div class="small muted">Training Camp gives you these more often until they are quick.</div></div>`:''}
   <div class="card ttranks"><div class="f" style="font-size:18px;color:#1D4E89">🧭 Explorer ranks</div>${TTRANKS.map((x,i)=>`<span class="${i===r?'on':''}">${x.i} ${x.n}<small>${x.max===Infinity?'over 10 s':'≤ '+ttSec(x.max)+' s'}</small></span>`).join('')}</div>`;
  ttBack();document.querySelectorAll('[data-ttm]').forEach(b=>b.onclick=()=>ttStart(b.dataset.ttm))}
-function ttPick(){const me=TT.me,m=TT.mode;let a,b;
+function ttPick(){if(KG.on){let a;do{a=1+Math.floor(Math.random()*5)}while(TT.q&&TT.q.a===a);return {a,b:2}}const me=TT.me,m=TT.mode;let a,b;
  if(m==='check'){a=2+Math.floor(Math.random()*11);b=2+Math.floor(Math.random()*11)}
  else{const tabs=m==='trial'?me.trial_tables:me.tables,weak=m==='camp'?TT.weak:[];
   if(weak.length&&Math.random()<.4){[a,b]=weak[Math.floor(Math.random()*weak.length)].split('x').map(Number);if(Math.random()<.5)[a,b]=[b,a]}
   else{a=tabs[Math.floor(Math.random()*tabs.length)];b=1+Math.floor(Math.random()*12);if(Math.random()<.5)[a,b]=[b,a]}}
  if(TT.q&&TT.q.a===a&&TT.q.b===b)return ttPick();return {a,b}}
 function ttStart(mode){TT.mode=mode;TT.stage='run';TT.ans=[];TT.right=0;TT.weak=ttWeak(TT.me,TT.me.tables);TT.oldRank=ttRank(TT.me.trial_avg);TT.res=null;
- TT.n=0;TT.q=ttPick();TT.t0=Date.now();TT.end=mode==='check'?null:Date.now()+60000;TT.qEnd=mode==='check'?Date.now()+6000:null;render()}
-function ttRun(){const check=TT.mode==='check',title={camp:'🏕️ Training Camp',trial:'⚡ Speed Trial',check:'📋 Check Practice'}[TT.mode];
+ TT.n=0;TT.fb='';TT.q=null;TT.q=ttPick();TT.t0=Date.now();TT.end=mode==='check'?null:Date.now()+60000;TT.qEnd=mode==='check'?Date.now()+6000:null;render()}
+function ttRunKG(){const title={camp:'🏕️ Training Camp',trial:'⚡ Speed Trial'}[TT.mode]||'⚡ Speed Trial',n=TT.q.a,ans=2*n,pics=TT.mode!=='trial';
+ const set=new Set([ans]);for(const d of sShuf([-2,2,-1,1,4]))if(set.size<3&&ans+d>=2&&ans+d<=12)set.add(ans+d);const ch=[...set].sort((x,y)=>x-y);
+ const left=Math.max(0,(TT.end-Date.now())/1000),say1=`Double ${n}. How many dots altogether?`;
+ $('#app').innerHTML=ttHead(title)+`<div class="card center sprun"><div class="row" style="justify-content:space-between"><span class="stars">✔ <b id="tts">${TT.right}</b></span><span class="sptime" id="ttl">${Math.ceil(left)}s</span></div>
+  <div class="timer"><i id="ttb" style="width:${100*left/60}%"></i></div>${pics?KG.wrap('dom:'+n):''}<div class="spq pop" id="ttq">Double ${n} <button class="b2" id="tth" aria-label="Hear it" style="padding:2px 10px;font-size:18px;vertical-align:middle">🔊</button></div>
+  <div class="choices">${ch.map(v=>`<button class="b2" data-c="${v}">${v}</button>`).join('')}</div><div class="msg" id="ttf">${TT.fb||''}</div></div>`;
+ ttBack();const h=()=>say(say1,KG.dk(n));$('#tth').onclick=h;h();
+ document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const g=+b.dataset.c,ok=g===ans;TT.ans.push({a:n,b:2,g,ms:Date.now()-TT.t0});
+  if(ok){TT.right++;bell(1318.5,0,.35,.06);TT.fb='<span class="ok">✔</span>'}else{gentleSound();TT.fb=`<span class="bad">Double ${n} = <b>${ans}</b></span>`}
+  TT.n++;TT.q=ttPick();TT.t0=Date.now();if(TT.stage==='run'&&Date.now()<TT.end)ttRunKG()});
+ clearInterval(TIMER);TIMER=setInterval(()=>{if(TT.stage!=='run'){clearInterval(TIMER);return}const t=$('#ttl'),b=$('#ttb'),l=Math.max(0,(TT.end-Date.now())/1000);if(t)t.textContent=Math.ceil(l)+'s';if(b)b.style.width=(100*l/60)+'%';if(l<=0){TT.fb='';ttFinish()}},200)}
+function ttRun(){if(KG.on)return ttRunKG();const check=TT.mode==='check',title={camp:'🏕️ Training Camp',trial:'⚡ Speed Trial',check:'📋 Check Practice'}[TT.mode];
  $('#app').innerHTML=ttHead(title)+`<div class="card center sprun"><div class="row" style="justify-content:space-between"><span class="stars">${check?`Question <b id="ttn">${TT.n+1}</b> / 25`:`✔ <b id="tts">${TT.right}</b>`}</span><span class="sptime" id="ttl">${check?'6s':'60s'}</span></div>
   <div class="timer"><i id="ttb" style="width:100%"></i></div><div class="spq" id="ttq">${TT.q.a} × ${TT.q.b} = ?</div><input class="ans spans" id="tta" inputmode="${matchMedia('(pointer:coarse)').matches?'none':'numeric'}" autocomplete="off" aria-label="Your answer">
   <div class="kpad">${['7','8','9','4','5','6','1','2','3','','0','⌫'].map(k=>k?`<button class="b2" data-kp="${k}">${k}</button>`:'<span></span>').join('')}<button class="b1 kgo" data-kp="go">✓</button></div><div class="msg" id="ttf"></div></div>`;
@@ -1904,7 +1921,7 @@ function ttEnd(){const right=TT.ans.filter(x=>x.g===x.a*x.b),wrong=TT.ans.filter
   ${TT.rankUp&&rk?`<h2 style="color:var(--sea)">New rank: ${rk.i} ${rk.n}!</h2>`:''}
   ${!R?'<p class="muted">Saving…</p>':R.offline?'<p class="muted">No internet. Your answers will be saved when it’s back.</p>':R.earned?`<p class="stars" style="display:inline-block">+${R.earned} ⭐</p>`:''}
   ${R&&R.battles&&R.battles.length&&!check?`<p class="small">⚔️ Your ${right.length} right answer${right.length===1?'':'s'} scored for ${esc(R.battles[0].mine==='a'?R.battles[0].class_a:R.battles[0].class_b)}!</p>`:''}
-  ${wrong.length?`<div style="text-align:left;margin-top:12px"><div class="f" style="font-size:18px;color:#1D4E89">🎯 Practise these</div><div class="ttchips">${wrong.filter(x=>{const k=Math.min(x.a,x.b)+'x'+Math.max(x.a,x.b);if(seen.has(k))return false;seen.add(k);return true}).map(x=>`<span>${x.a} × ${x.b} = ${x.a*x.b}</span>`).join('')}</div></div>`:''}
+  ${wrong.length?`<div style="text-align:left;margin-top:12px"><div class="f" style="font-size:18px;color:#1D4E89">🎯 Practise these</div><div class="ttchips">${wrong.filter(x=>{const k=Math.min(x.a,x.b)+'x'+Math.max(x.a,x.b);if(seen.has(k))return false;seen.add(k);return true}).map(x=>`<span>${ttFact(x)}</span>`).join('')}</div></div>`:''}
   <div class="row" style="justify-content:center;gap:10px;margin-top:16px"><button class="b1" id="ttagain">Go again</button><button class="b2" id="tthub">Back to the trials</button></div></div>`;
  ttBack();$('#ttagain').onclick=()=>ttStart(TT.mode);$('#tthub').onclick=()=>{TT.stage='hub';render()}}
 
@@ -1929,8 +1946,18 @@ function showMine(m){if(!m)return;const T=$('#spt'),P=$('#spp'),L=$('#mytries');
  if(T)T.textContent=m.today!=null?`${m.today} right · ${secs(m.today_ms)} s each`:'—';if(P)P.textContent=m.pb!=null?`${m.pb} right${m.pb_ms?' · '+secs(m.pb_ms)+' s each':''}`:'—';
  const t=(m.tries||[]).slice().reverse();if(L)L.innerHTML=t.length?`<div class="f" style="font-size:19px;color:#1D4E89;margin-top:16px">My goes today</div><table class="trt"><thead><tr><th>Go</th><th>Time</th><th>Right</th><th>Seconds per answer</th></tr></thead><tbody>${t.map((x,i)=>`<tr${x.s===m.today?' class="tbest"':''}><td>${t.length-i}</td><td>${esc(x.at||'')}</td><td><b>${x.s}</b>${x.s===m.today?' 🏆':''}</td><td>${x.s?secs(x.ms)+' s':'—'}</td></tr>`).join('')}</tbody></table><div class="muted" style="font-size:13px">Every go lasts 60 seconds. Fewer seconds per answer = faster!</div>`:''}
 function speedStart(race){const seed=race?race.seed:Math.floor(Math.random()*1e9),R=rng(seed),g=race?race.grade:ME.grade;
- SP.stage='run';SP.R=R;SP.g=g;SP.score=0;SP.wrong=0;SP.ms=0;SP.end=Date.now()+60000;SP.q=mmQ(g,R);SP.t0=Date.now();SP.inRace=!!race;render()}
-function speedRun(){const left=Math.max(0,Math.ceil((SP.end-Date.now())/1000));
+ SP.stage='run';SP.fb='';SP.R=R;SP.g=g;SP.score=0;SP.wrong=0;SP.ms=0;SP.end=Date.now()+60000;SP.q=mmQ(g,R);SP.t0=Date.now();SP.inRace=!!race;render()}
+function speedRunKG(){const left=Math.max(0,Math.ceil((SP.end-Date.now())/1000)),q=SP.q;
+ $('#app').innerHTML=(SP.inRace?'':speedHead('⚡ Beat the clock'))+`${SP.inRace?raceLanes():''}<div class="card center sprun"><div class="row" style="justify-content:space-between"><span class="stars">✔ <b id="sps">${SP.score}</b></span><span class="sptime" id="spl">${left}s</span></div>
+  <div class="timer"><i id="tb" style="width:${100*left/60}%"></i></div>${q.v?KG.wrap(q.v):''}<div class="spq pop" id="spq">${esc(q.q)} = ? <button class="b2" id="sph" aria-label="Hear it" style="padding:2px 10px;font-size:18px;vertical-align:middle">🔊</button></div>
+  <div class="choices">${q.c.map(v=>`<button class="b2" data-c="${esc(v)}">${esc(v)}</button>`).join('')}</div><div class="msg" id="spf">${SP.fb||''}</div></div>`;
+ bindSpeedBack();const h=()=>say(q.say,q.k);$('#sph').onclick=h;h();
+ document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const ok=+b.dataset.c===+q.a;
+  if(ok){SP.score++;SP.ms+=Date.now()-SP.t0;bell(1318.5,0,.35,.06);SP.fb='<span class="ok">✔</span>';if(SP.inRace)raceScore()}else{SP.wrong++;gentleSound();SP.fb=`<span class="bad">${esc(q.q)} = <b>${q.a}</b></span>`}
+  SP.q=mmQ(SP.g,SP.R);SP.t0=Date.now();if(SP.stage==='run'&&Date.now()<SP.end)speedRunKG()});
+ clearInterval(TIMER);TIMER=setInterval(()=>{const l=Math.max(0,(SP.end-Date.now())/1000);const t=$('#spl'),b=$('#tb');if(t)t.textContent=Math.ceil(l)+'s';if(b)b.style.width=(100*l/60)+'%';if(SP.inRace)raceLanesUpdate();
+  if(l<=0){clearInterval(TIMER);SP.stage='end';SP.fb='';if(SP.inRace)raceScore(true);else speedSave();render()}},250)}
+function speedRun(){if(KG.on&&SP.g===-1)return speedRunKG();const left=Math.max(0,Math.ceil((SP.end-Date.now())/1000));
  $('#app').innerHTML=(SP.inRace?'':speedHead('⚡ Beat the clock'))+`${SP.inRace?raceLanes():''}<div class="card center sprun"><div class="row" style="justify-content:space-between"><span class="stars">✔ <b id="sps">${SP.score}</b></span><span class="sptime" id="spl">${left}s</span></div>
   <div class="timer"><i id="tb" style="width:${100*left/60}%"></i></div><div class="spq" id="spq">${esc(SP.q.q)} = ?</div><input class="ans spans" id="spa" inputmode="${matchMedia('(pointer:coarse)').matches?'none':'decimal'}" autocomplete="off" aria-label="Your answer">
   <div class="kpad">${['7','8','9','4','5','6','1','2','3','.','0','⌫'].map(k=>`<button class="b2" data-kp="${k}">${k}</button>`).join('')}<button class="b1 kgo" data-kp="go">✓</button></div><div class="msg" id="spf"></div></div>`;
@@ -2044,7 +2071,7 @@ function startedStops(){let n=0;C.lands.forEach(L=>L.stops.forEach(st=>{if(QUEST
 function funRow(){const fin=allLandsDone(),sst=startedStops(),dd=dailyDone();
  const [cg,ct]=cardCount(),co=chestOpened(),nb=C.lands.filter(landDone).length;
  const badges=C.lands.map(l=>{const got=landDone(l);return `<div class="lb${got?' got':''}" title="${esc(l.name)}${got?' — badge earned!':' — finish every quest to earn this badge'}"><div class="lbi">${LANDICON[l.code]}</div>${got?'<span class="lbs">✓</span>':''}</div>`}).join('');
- return `${KG.on?'':`<h2 class="sech">🎮 Play</h2>`}<div class="playg"${KG.on?' style="display:none"':''}><button class="fun advfun" id="fadv"><span class="fe">🗺️</span><span><b>Adventures</b><br><span class="small">Explore Number Forest and Treasure Island, open treasure chests with maths and build your own Math City!</span></span><span class="advgo">Play 🧭</span></button><button class="fun" id="ftt"><span class="fe">⚔️</span><b>Times Table Trials</b><span class="small">Train, earn your explorer rank and win battles for your class</span></button><button class="fun" id="fspeed"><span class="fe">⚡</span><b>Beat the clock</b><span class="small">60 seconds of mental maths · race your friends</span></button><button class="fun glfun" id="fgl"><span class="fe">📝</span><b>GL Practice</b><span class="small">Practise for your GL maths test · Test A and Test B</span></button></div>
+ return `<h2 class="sech">🎮 Play</h2><div class="playg"><button class="fun advfun" id="fadv"><span class="fe">🗺️</span><span><b>Adventures</b><br><span class="small">Explore Number Forest and Treasure Island, open treasure chests with maths and build your own Math City!</span></span><span class="advgo">Play 🧭</span></button><button class="fun" id="ftt"><span class="fe">⚔️</span><b>${KG.on?'Doubles Trials':'Times Table Trials'}</b><span class="small">${KG.on?'Doubles with dot pictures · earn your explorer rank and win battles for your class':'Train, earn your explorer rank and win battles for your class'}</span></button><button class="fun" id="fspeed"><span class="fe">⚡</span><b>Beat the clock</b><span class="small">60 seconds of mental maths · race your friends</span></button>${KG.on?'':`<button class="fun glfun" id="fgl"><span class="fe">📝</span><b>GL Practice</b><span class="small">Practise for your GL maths test · Test A and Test B</span></button>`}</div>
  <h2 class="sech">🎒 My collection</h2><div class="colg"><div class="tcard"><div class="tt"><div class="f" style="font-size:20px;color:#1D4E89">🏅 Land badges <span class="small muted">${nb} of ${C.lands.length}</span></div><div class="lbs-row">${badges}</div></div></div><button class="fun" id="fcards"><span class="fe">📒</span><b>My cards</b><span class="small">${cg} of ${ct} collected</span></button><button class="fun" id="fcup"><span class="fe">🏆</span><b>Class Cup</b><span class="small" id="cupsm">${CUP&&CUP.table?cupLine():'Help your class win this week!'}</span></button><button class="fun${fin?' gold':' locked'}" id="ffin"><span class="fe">🏆</span><b>Grand Treasure</b><span class="small">${fin?'You finished every land!':'Finish every land to unlock'}</span></button></div>`}
 /* today: streak, Spin the wheel, Daily challenge and the Treasure chest */
 function todayButtons(){const sst=startedStops(),dd=dailyDone(),co=chestOpened();return `<button class="fun${sst?'':' locked'}" id="fdaily"><span class="fe">${dd?'✅':'🔁'}</span><b>Daily challenge</b><span class="small">${dd?'Done today! Back tomorrow.':sst?(()=>{const f=stopStats().filter(x=>x.weak&&(x.started||x.task)).sort((a,b)=>b.need-a.need)[0];return f?'🎯 Focus: '+esc(f.st.topic)+' · +5 ⭐':'10 mixed questions · +5 ⭐'})():'Finish a quest to unlock'}</span></button><button class="fun${co?'':' chestready'}" id="fchest"><span class="fe">${co?'✅':'🎁'}</span><b>Treasure chest</b><span class="small">${co?'Opened! Back tomorrow 🌙':'A surprise every day! Tap to open'}</span></button>`}
@@ -2989,6 +3016,6 @@ function useView(){const st=stopObj();if(!Q){const p=usePick(st);Q={kind:'use',p
  let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
  if(saved&&saved.code){$('#app').innerHTML='<p class="center muted">Opening your map…</p>';const m=await signIn(saved.code);if(m){ME=null;render()}}else render()})();
 </script>
-<script src="adventures.js?v=12"></script>
+<script src="adventures.js?v=13"></script>
 </body>
 </html>
