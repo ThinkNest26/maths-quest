@@ -47,7 +47,7 @@ footer{text-align:center;color:var(--muted);font-size:14px;padding:20px}
 const SUPABASE_URL='https://xpbkdnkfufkahaszfycd.supabase.co',SUPABASE_KEY='sb_publishable_QIAV_9tLUBbDCu7FHqaTEw_zYQ0teEG';
 let sb=null;try{sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY)}catch(e){}
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const GRADE=['KG2','Grade 1','Grade 2','Grade 3','Grade 4','Grade 5'];
+const GRADE=['KG2','Grade 1','Grade 2','Grade 3','Grade 4','Grade 5'];GRADE[-1]='KG1';
 const LIMG={NI:'ni',TT:'tt',FF:'ff',MM:'mm',SF:'sf',DD:'dd',PP:'pp'};
 const QK=['learn','practise','play','think','use'];
 const SKINS={s1:'#FFE3C8',s2:'#F7CBA2',s3:'#E3AB7A',s4:'#C68A5A',s5:'#99623B',s6:'#6B4428'};
@@ -229,6 +229,12 @@ function avatarSVG(a0,size,round){const a=avOf(a0);const id='av'+(++AVN);const k
 
 
 /* ideas for home: short, practical, no equipment needed */
+const HOMEK={
+ NI:['Count everyday things together: stairs, spoons, cars you pass. Touch each one as you count.','Roll a dice and ask “how many?” without counting the dots one by one.','Ask “what is one more?” and “what is one less?” when you add or take away a toy.'],
+ TT:['Put two small groups of toys together and ask “how many altogether?”.','Share snacks fairly between two plates: one for you, one for me.','Make 5 or 10 with fingers: “I show 3, how many more make 5?”.'],
+ MM:['Compare things at home: which is longer, taller, heavier, fuller?','Fill and empty cups at bath time and talk about full, half full and empty.','Talk through the day using “first”, “next” and “last”.'],
+ SF:['Go on a shape hunt: find circles, squares, triangles and rectangles at home.','Hide a toy and give clues with “on”, “under”, “in” and “next to”.','Make patterns with blocks, buttons or fruit: red, blue, red, blue… what comes next?'],
+ DD:['Sort the washing or toys into groups and talk about why they go together.','Line up two groups of toys in rows: which row has more?','Play “odd one out” with three spoons and a fork.']};
 const HOME={
  NI:['Read numbers you see together: prices, house numbers, car plates. Ask “what is 10 more? 10 less?”','Play “guess my number”: think of a number and answer only “bigger” or “smaller”.','Make number bonds with snacks or coins: how many ways can you make 10 (or 100)?'],
  TT:['Practise one times table for 5 minutes a day: chant it on the way to school, then ask facts out of order.','Count in steps while climbing stairs or clapping: 2s, 5s, 10s, then 3s and 4s.','Use arrays: arrange biscuits or buttons in rows and ask how many altogether.'],
@@ -252,7 +258,7 @@ async function open(code){$('#pm')&&($('#pm').textContent='Loading…');let r={d
  const pg=D.support&&D.support.play_grade!=null&&D.support.play_grade!==''?+D.support.play_grade:D.grade;D.pg=pg;
  try{const [c,n]=await Promise.all([fetch(`content/grade${pg}.json`).then(x=>x.json()),fetch('content/nc.json').then(x=>x.json()).catch(()=>({}))]);C=c;NC=n}catch(e){C={lands:[]}}view()}
 function stats(){const f=D.facts||{},w=D.wrong||{},done=D.done||{};
- return C.lands.map(L=>({L,stops:L.stops.map(st=>{const kinds=QK.concat(st.listen&&st.listen.length?['listen']:[]);const qd=kinds.filter(k=>done[`G${D.pg}-${L.code}-${st.n}-${k}`]).length;
+ return C.lands.map(L=>({L,stops:L.stops.map(st=>{const kinds=st.quests||QK.concat(st.listen&&st.listen.length?['listen']:[]);const qd=kinds.filter(k=>done[`G${D.pg}-${L.code}-${st.n}-${k}`]).length;
   const pre=`${L.code}${D.pg}-${st.n}-`;let r=0,x=0;for(const k in f)if(k.startsWith(pre))r+=f[k];for(const k in w)if(k.startsWith(pre))x+=w[k];const n=r+x,acc=n?r/n:null;
   let s='new';if(qd||n)s='learning';if(n>=5&&acc<.6)s='tricky';else if(qd===kinds.length&&(acc===null||acc>=.75))s='secure';else if(n>=10&&acc>=.85&&qd>=2)s='secure';
   return {st,qd,qt:kinds.length,n,x,acc,s,need:x*2+(acc!==null&&n>=3?(1-acc)*20:0)}})}))}
@@ -266,7 +272,7 @@ function report(){const S=stats(),all=S.flatMap(l=>l.stops),td=new Intl.DateTime
  if(!focus.length){focus=all.filter(s=>s.s==='learning').slice(0,2);why='Your child is working on these topics now.'}
  if(!focus.length){focus=all.filter(s=>s.s==='new').slice(0,2);why='These are the next topics on your child’s map.'}
  const landOf=s=>S.find(l=>l.stops.includes(s)).L;
- const badges=S.filter(l=>l.stops.length&&l.stops.every(s=>s.qd===s.qt));const champ={};for(const k in D.done||{}){const m=k.match(/^G\d-([A-Z]{2})-C-(\d)$/);if(m)champ[m[1]]=Math.max(champ[m[1]]||0,+m[2])}
+ const badges=S.filter(l=>l.stops.length&&l.stops.every(s=>s.qd===s.qt));const champ={};for(const k in D.done||{}){const m=k.match(/^G-?\d-([A-Z]{2})-C-(\d)$/);if(m)champ[m[1]]=Math.max(champ[m[1]]||0,+m[2])}
  const finished=S.length&&badges.length===S.length;const streak=(D.streak_day&&D.streak_day>=wk[0]&&D.streak)||0;
  const ck=(D.checks||[]).filter(c=>c.n);const pct=c=>c.n?Math.round(100*c.ok/c.n):null;
  const tipIdx=Math.floor(Date.parse(wk[0])/6048e5);
@@ -278,8 +284,8 @@ function report(){const S=stats(),all=S.flatMap(l=>l.stops),td=new Intl.DateTime
   <div class="card"><h2>⭐ Achievements</h2><div style="margin-top:8px"><span class="badge">⭐ ${D.stars} stars</span><span class="badge">Best streak: ${D.best_streak||0} days</span>${D.speed&&D.speed.best!=null?`<span class="badge">⚡ Beat the clock best: ${D.speed.best}</span>`:''}${badges.map(l=>`<span class="badge">${esc(l.L.name)}</span>`).join('')}${Object.entries(champ).map(([c,n])=>`<span class="badge">${'⭐'.repeat(n)} ${esc((C.lands.find(l=>l.code===c)||{}).name||c)} Champion</span>`).join('')}${finished?'<span class="badge" style="background:#FFF3C4;border-color:#FFC93C">Grand Treasure found!</span>':''}</div>
    ${finished?'<p class="small">Your child can print their certificate from the Grand Treasure page on their map.</p>':''}</div></div>
  <div class="card"><h2>Practise at home this week</h2><p class="muted" style="margin:4px 0 0">${why}</p>
-  ${focus.map((s,i)=>{const L=landOf(s),nc=NC[`${D.pg}-${L.code}-${s.st.n}`],ideas=HOME[L.code]||[];return `<div class="tip"><h3>${esc(s.st.topic)}</h3><div class="obj">${esc(L.name)}${nc?' · National Curriculum '+esc(nc.y)+': '+esc(nc.o):''}</div>
-   <ul class="cl"><li>${esc(ideas[(tipIdx+i*2)%ideas.length]||'')}</li><li>${esc(ideas[(tipIdx+i*2+1)%ideas.length]||'')}</li><li>On Maths Quest, open <b>${esc(L.name)}</b> and do the <b>Learn it</b> and <b>Practise it</b> quests for this stop. If an answer is wrong, tap <b>Show me how</b> together.</li></ul></div>`}).join('')||'<p>Keep exploring the map together!</p>'}
+  ${focus.map((s,i)=>{const L=landOf(s),nc=NC[`${D.pg}-${L.code}-${s.st.n}`],ideas=(D.pg===-1?HOMEK:HOME)[L.code]||[];return `<div class="tip"><h3>${esc(s.st.topic)}</h3><div class="obj">${esc(L.name)}${nc?(D.pg===-1?' · EYFS (Reception): ':' · National Curriculum '+esc(nc.y)+': ')+esc(nc.o):''}</div>
+   <ul class="cl"><li>${esc(ideas[(tipIdx+i*2)%ideas.length]||'')}</li><li>${esc(ideas[(tipIdx+i*2+1)%ideas.length]||'')}</li><li>On Maths Quest, open <b>${esc(L.name)}</b> and do the <b>Learn it</b> and <b>Practise it</b> quests for this stop. ${D.pg===-1?'Every question is read aloud. If an answer is wrong, listen to the hint together.':'If an answer is wrong, tap <b>Show me how</b> together.'}</li></ul></div>`}).join('')||'<p>Keep exploring the map together!</p>'}
   <p class="small muted">Ten minutes a day is plenty. Praise effort and good thinking, not just right answers.</p></div>
  <div class="card"><h2>Progress through the lands</h2><div style="margin-top:6px">${S.map(l=>{const d=l.stops.reduce((a,s)=>a+s.qd,0),t=l.stops.reduce((a,s)=>a+s.qt,0);return `<div class="land"><img src="img/land/${LIMG[l.L.code]}.webp" alt=""><div style="width:170px"><b>${esc(l.L.name)}</b><div class="small muted">${l.stops.filter(s=>s.s==='secure').length} of ${l.stops.length} topics secure</div></div><div class="bar"><i style="width:${t?Math.round(100*d/t):0}%"></i></div><b style="width:48px;text-align:right">${t?Math.round(100*d/t):0}%</b></div>`}).join('')}</div>
   <p class="small muted" style="margin:8px 0 0">Overall: ${qd} of ${qt} quests done${D.answered?` · ${Math.round(100*D.correct/D.answered)}% of all answers correct`:''}.</p></div>
@@ -287,7 +293,7 @@ function report(){const S=stats(),all=S.flatMap(l=>l.stops),td=new Intl.DateTime
   <div class="card"><h2>Maths checks</h2>${ck.length?ck.map((c,i)=>{const p=pct(c),pr=i?pct(ck[i-1]):null;return `<div style="display:flex;justify-content:space-between;border-top:1px solid #F1EAD8;padding:8px 0"><span><b>${esc(c.name)}</b><div class="small muted">${new Date(c.at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}${c.done?'':' · in progress'}</div></span><b class="f" style="font-size:22px;color:var(--sea)">${p}%${pr!==null&&c.done?` <span style="font-size:14px;color:${p>=pr?'#1E7B4E':'#B23A1E'}">${p>pr?'▲ +':p<pr?'▼ ':''}${p-pr}%</span>`:''}</b></div>`}).join(''):'<p class="muted">Your child’s teacher runs short checks during the year. Results will appear here.</p>'}</div></div>`+glCard();
  $('#pp').onclick=()=>window.print();$('#po').onclick=()=>{D=null;try{sessionStorage.removeItem('mq-parent')}catch(e){}view()}}
 const PGLCAT={N:'Number and place value',C:'Addition, subtraction, multiplication and division',F:'Fractions, decimals and percentages',M:'Measurement',G:'Geometry',S:'Statistics',R:'Ratio and proportion',A:'Algebra'};
-function glCard(){const L=(D.gl||[]).filter(r=>r.grade===D.pg);const fd=t=>new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+function glCard(){if(D.pg===-1)return '';const L=(D.gl||[]).filter(r=>r.grade===D.pg);const fd=t=>new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
  const last={};L.forEach(r=>{if(!last[r.form])last[r.form]=r});const cat={};Object.values(last).forEach(r=>{const a=(r.areas||{}).cat||{};for(const k in a){cat[k]=cat[k]||[0,0];cat[k][0]+=a[k][0];cat[k][1]+=a[k][1]}});
  const ranked=Object.entries(cat).filter(([,v])=>v[1]>=2).map(([k,v])=>[k,v[0]/v[1]]).sort((a,b)=>a[1]-b[1]);const weak=ranked.filter(([,x])=>x<.75).slice(0,2);
  return `<div class="card"><h2>GL practice tests</h2><p class="small muted" style="margin:0 0 8px">Practice tests in the style of the GL Progress Test in Maths, written by Maths Quest. Your child finds them under <b>GL Practice</b> on their map.</p>

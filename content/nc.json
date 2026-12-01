@@ -513,5 +513,115 @@
 "y": "Year 6",
 "s": "Algebra",
 "o": "Express missing number problems algebraically; find pairs of numbers that satisfy an equation with two unknowns"
+},
+"-1-NI-1": {
+"y": "KG1 (Reception, EYFS)",
+"s": "Number",
+"o": "Count objects up to 10 and link the number symbol (numeral) with its cardinal value"
+},
+"-1-NI-2": {
+"y": "KG1 (Reception, EYFS)",
+"s": "Number",
+"o": "Subitise (recognise quantities without counting) up to 5"
+},
+"-1-NI-3": {
+"y": "KG1 (Reception, EYFS)",
+"s": "Numerical patterns",
+"o": "Verbally count beyond 20, recognising the pattern of the counting system"
+},
+"-1-NI-4": {
+"y": "KG1 (Reception, EYFS)",
+"s": "Number",
+"o": "Understand the \"one more than / one less than\" relationship between consecutive numbers"
+},
+"-1-NI-5": {
+"y": "KG1 (Reception, EYFS)",
+"s": "Numerical patterns",
+"o": "Compare quantities up to 10, recognising when one quantity is greater than, less than or the same as the other"
+},
+"-1-TT-1": {
+"y": "KG1 (Reception, EYFS)",
+"s": "Number",
+"o": "Explore the composition of numbers to 10: combine two groups to find how many altogether"
+},
+"-1-TT-2": {
+"y": "KG1 (Reception, EYFS)",
+"s": "Number",
+"o": "Explore the composition of numbers to 10: find how many are left when some are taken away"
+},
+"-1-TT-3": {
+"y": "KG1 (Reception, EYFS)",
+"s": "Number",
+"o": "Automatically recall number bonds for numbers 0–5"
+},
+"-1-TT-4": {
+"y": "KG1 (Reception, EYFS)",
+"s": "Number",
+"o": "Recall some number bonds to 10"
+},
+"-1-TT-5": {
+"y": "KG1 (Reception, EYFS)",
+"s": "Number",
+"o": "Recall double facts"
+},
+"-1-TT-6": {
+"y": "KG1 (Reception, EYFS)",
+"s": "Numerical patterns",
+"o": "Explore and represent patterns within numbers up to 10, including how quantities can be distributed equally"
+},
+"-1-TT-7": {
+"y": "KG1 (Reception, EYFS)",
+"s": "Numerical patterns",
+"o": "Explore and represent patterns within numbers up to 10, including evens and odds"
+},
+"-1-MM-1": {
+"y": "KG1 (Reception, EYFS)",
+"s": "Shape, space and measures",
+"o": "Compare length and height"
+},
+"-1-MM-2": {
+"y": "KG1 (Reception, EYFS)",
+"s": "Shape, space and measures",
+"o": "Compare weight"
+},
+"-1-MM-3": {
+"y": "KG1 (Reception, EYFS)",
+"s": "Shape, space and measures",
+"o": "Compare capacity"
+},
+"-1-MM-4": {
+"y": "KG1 (Reception, EYFS)",
+"s": "Shape, space and measures",
+"o": "Begin to describe a sequence of events using words such as \"first\", \"next\" and \"last\""
+},
+"-1-SF-1": {
+"y": "KG1 (Reception, EYFS)",
+"s": "Shape, space and measures",
+"o": "Talk about and name 2D shapes, including sides and corners"
+},
+"-1-SF-2": {
+"y": "KG1 (Reception, EYFS)",
+"s": "Shape, space and measures",
+"o": "Talk about and name 3D shapes and their properties"
+},
+"-1-SF-3": {
+"y": "KG1 (Reception, EYFS)",
+"s": "Shape, space and measures",
+"o": "Describe position using words such as \"on\", \"under\", \"in\" and \"next to\""
+},
+"-1-SF-4": {
+"y": "KG1 (Reception, EYFS)",
+"s": "Shape, space and measures",
+"o": "Continue, copy and create repeating patterns"
+},
+"-1-DD-1": {
+"y": "KG1 (Reception, EYFS)",
+"s": "Shape, space and measures",
+"o": "Sort objects by type, colour and shape, and spot the odd one out"
+},
+"-1-DD-2": {
+"y": "KG1 (Reception, EYFS)",
+"s": "Numerical patterns",
+"o": "Count and compare groups to find which has the most and the fewest"
 }
 }

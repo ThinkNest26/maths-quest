@@ -38,7 +38,7 @@ begin
     if ref = '' or fn = '' then continue; end if;
     refs := refs || mq_norm_ref(ref);
     g := case when (k ->> 'level') ~ '^-?[0-9]+$' then (k ->> 'level')::int end;
-    if g is null or g < 0 or g > 5 then skipped := skipped || jsonb_build_object('name', nm, 'why', 'Maths Quest is for KG2 to Grade 5'); continue; end if;
+    if g is null or g < -1 or g > 5 then skipped := skipped || jsonb_build_object('name', nm, 'why', 'Maths Quest is for KG1 to Grade 5'); continue; end if;
     if cls <> '' and not exists (select 1 from mq_classes where school_id = v and lower(name) = lower(cls)) then
       insert into mq_classes (school_id, name, grade) values (v, cls, g); newcls := newcls + 1;
     end if;
