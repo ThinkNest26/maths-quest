@@ -302,20 +302,22 @@ function advRecord(it,ok,tries){if(tries!==0||String(it.id).startsWith('fg-')||!
  ME.facts=ME.facts||{};ME.wrong=ME.wrong||{};if(ok)ME.facts[it.id]=(ME.facts[it.id]||0)+1;else ME.wrong[it.id]=(ME.wrong[it.id]||0)+1}catch(e){}}
 
 /* ---------- guardian boss: 3 timed questions with a health bar (used by every adventure world) ---------- */
+/* Kate's recordings for the guardians' lines: gv-<hash of the text> */
+function gvk(t){let h=5381;for(const c of String(t))h=((h*33)^c.charCodeAt(0))>>>0;return 'gv-'+h.toString(16)}
 function advGuardian(g){const o=advOv(),gd=g.g||{e:'🗿',n:'The Guardian',line:'Answer my questions to pass!'};let step=g.start||0,timer=null;const T0=40;
  const head=(msg)=>`<div class="gdn"><div class="ge" id="gde">${gd.e}</div><div><h2 style="margin:0">${esc(gd.n)}</h2><div class="ghp">${[0,1,2].map(k=>`<i class="${k<3-step?'on':''}"></i>`).join('')}</div><p class="gl">${msg}</p></div></div>`;
  const ask=(intro)=>{clearInterval(timer);let it=null;try{it=advPick(g.z,g.want(step))}catch(e){}if(!it){g.done();return}
   let tries=0,left=T0;const sp=typeof splitPic==='function'?splitPic(it.q):[null,it.q],pc=sp[0],text=sp[1],vis=(typeof fpFor==='function'&&fpFor(it.q,it))||(pc&&typeof picBox==='function'?picBox(pc):'');
   o.innerHTML=`<div class="advcard gcard" role="dialog"><button class="x" id="advx" aria-label="Close">✕</button>${head(intro||`Question ${step+1} of 3. Hit me with the right answer before the time runs out!`)}<div class="gtime"><i id="gtb"></i></div>
   ${vis}<div class="qtext">${esc(text)} <button class="b2" id="hear" style="padding:4px 12px;font-size:16px;vertical-align:middle">🔊</button></div>${answerUI(it)}<div class="msg" id="fb"></div><div id="hn"></div></div>`;
-  $('#advx').onclick=()=>{clearInterval(timer);o.remove();g.quit&&g.quit()};$('#hear').onclick=()=>say(text,it.k);if(intro)say(gd.line);else if(typeof autoRead==='function')autoRead(text,it.k);
+  $('#advx').onclick=()=>{clearInterval(timer);o.remove();g.quit&&g.quit()};$('#hear').onclick=()=>say(text,it.k);if(intro){say(gd.line,gvk(gd.line));const tk=it;setTimeout(()=>{if(document.body.contains(o)&&o.dataset.q===String(tk.id)&&typeof autoRead==='function')autoRead(text,it.k)},4200)}else if(typeof autoRead==='function')autoRead(text,it.k);o.dataset.q=String(it.id);
   const bar=$('#gtb');timer=setInterval(()=>{left-=.25;if(bar){bar.style.width=Math.max(0,left/T0*100)+'%';bar.classList.toggle('low',left<10)}if(left<=0){clearInterval(timer);blocked(`Too slow! ${esc(gd.n)} blocked it. The answer was <b>${esc(it.a)}</b>.`)}},250);
   const blocked=msg=>{o.querySelectorAll('[data-c],.ans,.b1').forEach(e=>e.disabled=true);$('#fb').innerHTML=`<span class="bad">${msg}</span> <div style="margin-top:10px"><button class="b3" id="gnext">Try another question →</button></div>`;$('#gnext').onclick=()=>ask()};
   bindAnswer(it,ans=>{if(left<=0)return;const ok=check(it,ans);advRecord(it,ok,tries);
    if(ok){clearInterval(timer);const first=tries===0;step++;g.hit(first);if(typeof miniParty==='function')miniParty();const e=$('#gde');if(e){e.classList.remove('hit');void e.offsetWidth;e.classList.add('hit')}
     o.querySelectorAll('.ghp i').forEach((b,k)=>b.classList.toggle('on',k<3-step));
     if(step>=3){$('#fb').innerHTML=`<span class="good">💥 You beat ${esc(gd.n)}!</span> <div style="margin-top:10px"><button class="b1" id="gwin">Claim your treasure! 🏆</button></div>`;o.querySelectorAll('[data-c],.ans').forEach(e=>e.disabled=true);
-     say('You did it! You beat '+gd.n+'!');$('#gwin').onclick=()=>{o.remove();g.done()};return}
+     {const w='You did it! You beat '+gd.n+'!';say(w,gvk(w))}$('#gwin').onclick=()=>{o.remove();g.done()};return}
     setTimeout(()=>ask(),900);return}
    if(tries===0){tries=1;if(typeof oops==='function')oops();$('#fb').innerHTML='<span class="bad">Not quite. Have another go!</span>';$('#hn').innerHTML=`<div class="hint">💡<div>${esc(it.h||'Read it again slowly and find the important numbers.')}</div></div>`;const a=$('#ans');if(a){a.value='';a.focus()}return}
    clearInterval(timer);if(typeof gentleSound==='function')gentleSound();blocked(`${esc(gd.n)} blocked it! The answer was <b>${esc(it.a)}</b>.`)})};
