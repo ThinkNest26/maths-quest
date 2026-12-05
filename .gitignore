@@ -1,3 +1,8 @@
 *.tgz
 .DS_Store
 mq-*
+*.sql
+*.zip
+*.tsv
+*.sh
+_to_delete/
