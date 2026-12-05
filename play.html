@@ -544,7 +544,7 @@ function check(item,given){const a=String(item.a),g=String(given??'');if(!g.trim
  if(/^\d{1,2}:\d{2}( ?[ap]m)?$/.test(na))return na.replace(/^0/,'').replace(/\s/g,'')===ng.replace(/^0/,'').replace(/\s/g,'').replace(/\./g,'');
  if(/ r \d+$/.test(na))return na.replace(/\s/g,'')===ng.replace(/\s|remainder/g,'r').replace(/rr+/g,'r').replace(/\s/g,'');
  if(/^\d+ fils$/.test(na)){const v=numVal(g);if(v!==null&&(Math.abs(v-parseInt(na))<1e-9||Math.abs(v*100-parseInt(na))<1e-6))return true}
- const x=numVal(a),y=numVal(g);if(x!==null&&y!==null){if(typeof x==='string'||typeof y==='string')return x===y;return Math.abs(x-y)<1e-9}
+ const x=numVal(a),y=numVal(g);if(x!==null&&y!==null){if(typeof x==='string'||typeof y==='string'){const tx=typeof x==='string'?+x.slice(1):x,ty=typeof y==='string'?+y.slice(1):y;return tx===ty}return Math.abs(x-y)<1e-9}
  return false}
 function firstNum(s){const m=norm(s).replace(/,(?=\d{3})/g,'').match(/-?\d+(?:\.\d+)?(?: \d+\/\d+)?/);return m?m[0]:null}
 /* ---------- data ---------- */
@@ -1332,7 +1332,27 @@ function visPP(t,g){let m;
  const sq=seqVis(t);if(sq)return sq;
  m=t.match(/^(\d+)% of (\d+) = \?$/)||t.match(/What is (\d+)% of (\d+)\?/);if(m){const p=+m[1],N=+m[2];if(p%10===0)return fpBarModel(N,10,p/10);if(p%25===0)return fpBarModel(N,4,p/25);if(p%5===0)return fpBarModel(N,20,p/5)}
  return ''}
+/* number line drawn from "(Number line from A to B, marked in 10s: arrow at X.)" or "…, no marks: …" or "…, marked in quarters: …" */
+function nlVal(s){s=String(s).replace(/,/g,'').trim();const m=s.match(/^(\d+)\/(\d+)$/);return m?(+m[1])/(+m[2]):parseFloat(s)}
+function nlVis(t){const m=t.match(/^\(Number line from ([\d,]+) to ([\d,]+), (?:marked in (\w+)|no marks): arrow at ([\d,\/.]+)\.\)/);if(!m)return '';
+ const a=nlVal(m[1]),b=nlVal(m[2]),x=nlVal(m[4]),mk=m[3]||'',L=40,R=600,y=110,px=v=>L+(v-a)/(b-a)*(R-L),fs=b>=1000?17:22;
+ const den={halves:2,thirds:3,quarters:4,fifths:5,sixths:6,eighths:8,tenths:10}[mk];let step=0;if(den)step=(b-a)/den;else{const s=mk.match(/^(\d+)s$/);if(s)step=+s[1]}
+ const lab=v=>v>=1000?Number(v).toLocaleString('en-GB'):String(v);
+ let o=`<path d="M${L-14} ${y} H${R+14}" stroke="${VC.ln}" stroke-width="5" stroke-linecap="round"/>`;
+ if(step>0){const n=Math.round((b-a)/step),every=n<=10?1:n<=20?5:Math.ceil(n/10);for(let i=0;i<=n;i++){const v=a+i*step,X=px(v),big=i%every===0||i===n;
+   o+=`<path d="M${X} ${y-(big?16:10)} V${y+(big?16:10)}" stroke="${VC.ln}" stroke-width="${big?4:3}"/>`;if(!den&&big)o+=T(X,y+46,lab(Math.round(v*1000)/1000),fs)}}
+ else [a,b].forEach(v=>{o+=`<path d="M${px(v)} ${y-16} V${y+16}" stroke="${VC.ln}" stroke-width="4"/>`});
+ if(den||!step)o+=T(px(a),y+46,lab(a),24)+T(px(b),y+46,lab(b),24);
+ const X=px(x);o+=`<path d="M${X} ${y-74} V${y-26}" stroke="${VC.o}" stroke-width="6" stroke-linecap="round"/><path d="M${X-14} ${y-42} L${X} ${y-22} L${X+14} ${y-42}" fill="none" stroke="${VC.o}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`;
+ return fpWrap(640,170,o,'A number line with an arrow')}
+/* protractor drawn from "(Protractor: 65°.)" */
+function protVis(d){const cx=320,cy=250,r=210;let o=`<path d="M${cx-r} ${cy} A${r} ${r} 0 0 1 ${cx+r} ${cy} Z" fill="#EEF7FF" stroke="${VC.ln}" stroke-width="4"/>`;
+ for(let a=0;a<=180;a+=5){const t=a*Math.PI/180,c=Math.cos(t),s=Math.sin(t),l=a%10?10:(a%30?18:26);o+=`<path d="M${cx+c*r} ${cy-s*r} L${cx+c*(r-l)} ${cy-s*(r-l)}" stroke="${VC.ln}" stroke-width="${a%10?2:3}"/>`;
+  if(a%10===0)o+=T(cx+c*(r-46),cy-s*(r-46)+6,a,a%30?13:18,VC.ln,'middle',a%30?500:700)}
+ const t=d*Math.PI/180;o+=`<path d="M${cx} ${cy} H${cx+r+24}" stroke="${VC.o}" stroke-width="6" stroke-linecap="round"/><path d="M${cx} ${cy} L${cx+Math.cos(t)*(r+24)} ${cy-Math.sin(t)*(r+24)}" stroke="${VC.o}" stroke-width="6" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="7" fill="${VC.ln}"/>`;
+ return fpWrap(660,280,o,'A protractor measuring an angle')}
 function visFor(q,land,grade){try{const t=String(q);
+ const pr=t.match(/^\(Protractor: (\d+)°\.\)/);if(pr)return protVis(+pr[1]);const nl=nlVis(t);if(nl)return nl;
  const f={FF:fracPic,NI:visNI,TT:visTT,MM:visMM,SF:visSF,DD:visDD,PP:visPP}[land];return f?f(t,grade)||'':''}catch(e){return ''}}
 
 function picBox(pic){/* a description we can't draw: show it as a big, clear list */

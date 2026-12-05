@@ -7,7 +7,7 @@
 "0-NI-2": {
 "y": "Year 1",
 "s": "Number – place value",
-"o": "Identify and represent numbers using objects and pictures; compare numbers using more than, less than and equal to; read and write numbers to 20 in words"
+"o": "Identify and represent numbers using objects and pictures; compare numbers using more than, less than and equal to; read and write numbers to 20 in words; use the number line"
 },
 "0-NI-3": {
 "y": "Year 1",
@@ -77,12 +77,12 @@
 "1-NI-1": {
 "y": "Year 2",
 "s": "Number – place value",
-"o": "Recognise the place value of each digit in a two-digit number; compare and order numbers from 0 up to 100"
+"o": "Recognise the place value of each digit in a two-digit number; compare and order numbers from 0 up to 100; identify, represent and estimate numbers on a number line; read and write numbers to 100 in numerals and words"
 },
 "1-NI-2": {
 "y": "Year 2",
 "s": "Number – addition and subtraction",
-"o": "Add and subtract numbers using concrete objects, pictures and mentally, including two-digit numbers and ones/tens"
+"o": "Add and subtract numbers using concrete objects, pictures and mentally, including two-digit numbers and ones/tens; addition can be done in any order; subtraction cannot"
 },
 "1-NI-3": {
 "y": "Year 2",
@@ -117,7 +117,7 @@
 "1-MM-1": {
 "y": "Year 2",
 "s": "Measurement",
-"o": "Choose and use appropriate standard units to estimate and measure length/height (m/cm); compare and order lengths"
+"o": "Choose and use appropriate standard units to estimate and measure length/height (m/cm); compare and order lengths; compare and order lengths, mass and capacity using <, > and ="
 },
 "1-MM-2": {
 "y": "Year 2",
@@ -127,12 +127,12 @@
 "1-MM-3": {
 "y": "Year 2",
 "s": "Measurement",
-"o": "Recognise and use symbols for pounds/pence (here: dirhams/fils); find combinations of coins; solve problems including giving change"
+"o": "Recognise and use symbols for pounds/pence (here: dirhams/fils); find combinations of coins; solve problems including giving change; find different combinations of coins that equal the same amounts of money"
 },
 "1-MM-4": {
 "y": "Year 2",
 "s": "Measurement",
-"o": "Tell and write the time to five minutes, including quarter past/to the hour"
+"o": "Tell and write the time to five minutes, including quarter past/to the hour; compare and sequence intervals of time"
 },
 "1-SF-1": {
 "y": "Year 2",
@@ -142,7 +142,7 @@
 "1-SF-2": {
 "y": "Year 2",
 "s": "Geometry – properties of shapes",
-"o": "Identify and describe the properties of 3-D shapes, including the number of edges, vertices and faces"
+"o": "Identify and describe the properties of 3-D shapes, including the number of edges, vertices and faces; compare and sort common 2-D and 3-D shapes and everyday objects"
 },
 "1-SF-3": {
 "y": "Year 2",
@@ -157,12 +157,12 @@
 "1-DD-2": {
 "y": "Year 2",
 "s": "Statistics",
-"o": "Interpret and construct simple pictograms and block diagrams"
+"o": "Interpret and construct simple pictograms and block diagrams; interpret block diagrams"
 },
 "2-NI-1": {
 "y": "Year 3",
 "s": "Number – place value",
-"o": "Recognise the place value of each digit in a three-digit number; compare, order, read and write numbers up to 1000; find 10 or 100 more or less"
+"o": "Recognise the place value of each digit in a three-digit number; compare, order, read and write numbers up to 1000; find 10 or 100 more or less; order numbers to 1000; estimate on a number line; read and write numbers to 1000 in words"
 },
 "2-NI-2": {
 "y": "Year 3",
@@ -172,7 +172,7 @@
 "2-NI-3": {
 "y": "Year 3",
 "s": "Number – addition and subtraction",
-"o": "Add and subtract numbers with up to three digits using formal written methods; estimate the answer and use inverse operations to check"
+"o": "Add and subtract numbers with up to three digits using formal written methods; estimate the answer and use inverse operations to check; solve missing number problems"
 },
 "2-TT-1": {
 "y": "Year 3",
@@ -192,7 +192,7 @@
 "2-FF-1": {
 "y": "Year 3",
 "s": "Number – fractions",
-"o": "Count up and down in tenths; recognise, find and write fractions of a discrete set of objects"
+"o": "Count up and down in tenths; recognise, find and write fractions of a discrete set of objects; recognise and use fractions as numbers on a number line"
 },
 "2-FF-2": {
 "y": "Year 3",
@@ -222,7 +222,7 @@
 "2-MM-4": {
 "y": "Year 3",
 "s": "Measurement",
-"o": "Tell and write the time from an analogue clock, including 12-hour and 24-hour clocks; estimate and compare time"
+"o": "Tell and write the time from an analogue clock, including 12-hour and 24-hour clocks; estimate and compare time; roman numerals I to XII on clocks; a.m./p.m., noon and midnight; time to the nearest minute; compare durations of events"
 },
 "2-SF-1": {
 "y": "Year 3",
@@ -237,17 +237,17 @@
 "2-DD-1": {
 "y": "Year 3",
 "s": "Statistics",
-"o": "Interpret and present data using bar charts, pictograms and tables; solve one-step and two-step questions"
+"o": "Interpret and present data using bar charts, pictograms and tables; solve one-step and two-step questions; interpret scaled pictograms and tables"
 },
 "3-NI-1": {
 "y": "Year 4",
 "s": "Number – place value",
-"o": "Recognise the place value of each digit in a four-digit number; order and compare numbers beyond 1000; round any number to the nearest 10, 100 or 1000"
+"o": "Recognise the place value of each digit in a four-digit number; order and compare numbers beyond 1000; round any number to the nearest 10, 100 or 1000; count in multiples of 6, 9 and 1000; place value of each digit in a four-digit number; order and compare numbers beyond 1000; estimate on a number line"
 },
 "3-NI-2": {
 "y": "Year 4",
 "s": "Number – addition and subtraction",
-"o": "Add and subtract numbers with up to 4 digits using the formal written methods of columnar addition and subtraction"
+"o": "Add and subtract numbers with up to 4 digits using the formal written methods of columnar addition and subtraction; solve addition and subtraction two-step problems in contexts"
 },
 "3-TT-1": {
 "y": "Year 4",
@@ -262,7 +262,7 @@
 "3-TT-3": {
 "y": "Year 4",
 "s": "Number – multiplication and division",
-"o": "Multiply two-digit and three-digit numbers by a one-digit number using formal written layout; solve problems"
+"o": "Multiply two-digit and three-digit numbers by a one-digit number using formal written layout; solve problems; integer scaling problems and harder correspondence problems"
 },
 "3-FF-1": {
 "y": "Year 4",
@@ -272,7 +272,7 @@
 "3-FF-2": {
 "y": "Year 4",
 "s": "Number – fractions (including decimals)",
-"o": "Recognise and write decimal equivalents of any number of tenths or hundredths; round decimals with one decimal place to the nearest whole number"
+"o": "Recognise and write decimal equivalents of any number of tenths or hundredths; round decimals with one decimal place to the nearest whole number; count up and down in hundredths"
 },
 "3-FF-3": {
 "y": "Year 4",
@@ -287,7 +287,7 @@
 "3-MM-2": {
 "y": "Year 4",
 "s": "Measurement",
-"o": "Convert between different units of measure, e.g. kilometre to metre, hour to minute"
+"o": "Convert between different units of measure, e.g. kilometre to metre, hour to minute; convert years to months"
 },
 "3-MM-3": {
 "y": "Year 4",
@@ -307,7 +307,7 @@
 "3-SF-2": {
 "y": "Year 4",
 "s": "Geometry – properties of shapes",
-"o": "Identify lines of symmetry in 2-D shapes presented in different orientations"
+"o": "Identify lines of symmetry in 2-D shapes presented in different orientations; complete a simple symmetric figure with respect to a line of symmetry"
 },
 "3-SF-3": {
 "y": "Year 4",
@@ -322,7 +322,7 @@
 "4-NI-1": {
 "y": "Year 5",
 "s": "Number – place value",
-"o": "Read, write, order and compare numbers to at least 1 000 000; interpret negative numbers in context; round any number up to 1 000 000"
+"o": "Read, write, order and compare numbers to at least 1 000 000; interpret negative numbers in context; round any number up to 1 000 000; count forwards or backwards in steps of powers of 10; recognise years written in Roman numerals"
 },
 "4-NI-2": {
 "y": "Year 5",
@@ -332,7 +332,7 @@
 "4-TT-1": {
 "y": "Year 5",
 "s": "Number – multiplication and division",
-"o": "Identify multiples and factors, including all factor pairs and common factors; know and use prime numbers"
+"o": "Identify multiples and factors, including all factor pairs and common factors; know and use prime numbers; know and use the vocabulary of prime factors and composite numbers"
 },
 "4-TT-2": {
 "y": "Year 5",
@@ -347,7 +347,7 @@
 "4-TT-4": {
 "y": "Year 5",
 "s": "Number – multiplication and division",
-"o": "Multiply numbers up to 4 digits by a one- or two-digit number using a formal written method; divide numbers up to 4 digits by a one-digit number"
+"o": "Multiply numbers up to 4 digits by a one- or two-digit number using a formal written method; divide numbers up to 4 digits by a one-digit number; interpret remainders appropriately for the context"
 },
 "4-FF-1": {
 "y": "Year 5",
@@ -362,7 +362,7 @@
 "4-FF-3": {
 "y": "Year 5",
 "s": "Number – fractions (including decimals and percentages)",
-"o": "Read, write, order and compare numbers with up to three decimal places; round decimals with two decimal places"
+"o": "Read, write, order and compare numbers with up to three decimal places; round decimals with two decimal places; recognise and use thousandths and relate them to tenths, hundredths and decimal equivalents"
 },
 "4-FF-4": {
 "y": "Year 5",
@@ -372,12 +372,12 @@
 "4-MM-1": {
 "y": "Year 5",
 "s": "Measurement",
-"o": "Convert between different units of metric measure"
+"o": "Convert between different units of metric measure; approximate equivalences between metric and imperial units; use all four operations to solve measure problems with decimals"
 },
 "4-MM-2": {
 "y": "Year 5",
 "s": "Measurement",
-"o": "Measure and calculate the perimeter of composite rectilinear shapes; calculate and compare the area of rectangles"
+"o": "Measure and calculate the perimeter of composite rectilinear shapes; calculate and compare the area of rectangles; perimeter of composite rectilinear shapes; estimate the area of irregular shapes"
 },
 "4-MM-3": {
 "y": "Year 5",
@@ -392,7 +392,7 @@
 "4-SF-1": {
 "y": "Year 5",
 "s": "Geometry – properties of shapes",
-"o": "Know angles are measured in degrees; estimate and compare acute, obtuse and reflex angles; angles at a point and on a straight line"
+"o": "Know angles are measured in degrees; estimate and compare acute, obtuse and reflex angles; angles at a point and on a straight line; draw given angles, and measure them in degrees"
 },
 "4-SF-2": {
 "y": "Year 5",
@@ -422,7 +422,7 @@
 "5-TT-1": {
 "y": "Year 6",
 "s": "Number – multiplication and division",
-"o": "Multiply multi-digit numbers up to 4 digits by a two-digit number using long multiplication; divide using long division"
+"o": "Multiply multi-digit numbers up to 4 digits by a two-digit number using long multiplication; divide using long division; interpret remainders as whole number remainders, fractions, or by rounding"
 },
 "5-TT-2": {
 "y": "Year 6",
@@ -457,7 +457,7 @@
 "5-MM-1": {
 "y": "Year 6",
 "s": "Measurement",
-"o": "Use, read, write and convert between standard units; convert between miles and kilometres"
+"o": "Use, read, write and convert between standard units; convert between miles and kilometres; convert measurements of time from a smaller unit to a larger unit, and vice versa"
 },
 "5-MM-2": {
 "y": "Year 6",
@@ -467,17 +467,17 @@
 "5-MM-3": {
 "y": "Year 6",
 "s": "Measurement",
-"o": "Calculate, estimate and compare volume of cubes and cuboids using standard units"
+"o": "Calculate, estimate and compare volume of cubes and cuboids using standard units; volume in m³"
 },
 "5-SF-1": {
 "y": "Year 6",
 "s": "Geometry – properties of shapes",
-"o": "Find unknown angles in any triangles, quadrilaterals and regular polygons; recognise vertically opposite angles"
+"o": "Find unknown angles in any triangles, quadrilaterals and regular polygons; recognise vertically opposite angles; draw 2-D shapes using given dimensions and angles"
 },
 "5-SF-2": {
 "y": "Year 6",
 "s": "Geometry – properties of shapes",
-"o": "Illustrate and name parts of circles, including radius, diameter and circumference; recognise, describe and build simple 3-D shapes, including making nets"
+"o": "Illustrate and name parts of circles, including radius, diameter and circumference; recognise, describe and build simple 3-D shapes, including making nets; recognise and build simple 3-D shapes, including making nets"
 },
 "5-SF-3": {
 "y": "Year 6",
@@ -517,7 +517,7 @@
 "-1-NI-1": {
 "y": "KG1 (Reception, EYFS)",
 "s": "Number",
-"o": "Count objects up to 10 and link the number symbol (numeral) with its cardinal value"
+"o": "Count objects up to 10 and link the number symbol (numeral) with its cardinal value; count actions and sounds"
 },
 "-1-NI-2": {
 "y": "KG1 (Reception, EYFS)",
@@ -607,7 +607,7 @@
 "-1-SF-3": {
 "y": "KG1 (Reception, EYFS)",
 "s": "Shape, space and measures",
-"o": "Describe position using words such as \"on\", \"under\", \"in\" and \"next to\""
+"o": "Describe position using words such as \"on\", \"under\", \"in\" and \"next to\"; use words like 'in front of', 'behind' and 'between'"
 },
 "-1-SF-4": {
 "y": "KG1 (Reception, EYFS)",
@@ -623,5 +623,30 @@
 "y": "KG1 (Reception, EYFS)",
 "s": "Numerical patterns",
 "o": "Count and compare groups to find which has the most and the fewest"
+},
+"-1-SF-5": {
+"y": "KG1 (Reception, EYFS)",
+"s": "Shape, space and measures",
+"o": "Compose and decompose shapes; select, rotate and manipulate shapes (spatial reasoning)"
+},
+"0-MM-5": {
+"y": "Year 1",
+"s": "Measurement",
+"o": "Sequence events in order (before, after, yesterday, today, tomorrow, morning, afternoon, evening); compare time (quicker, slower, earlier, later); seconds, minutes and hours; days of the week and months of the year"
+},
+"2-SF-3": {
+"y": "Year 3",
+"s": "Geometry – properties of shapes",
+"o": "Make and describe 3-D shapes; recognise 3-D shapes in different orientations"
+},
+"4-NI-3": {
+"y": "Year 5",
+"s": "Number – addition and subtraction",
+"o": "Solve multi-step addition and subtraction problems; problems with all four operations and the meaning of the equals sign; scaling by simple fractions and simple rates"
+},
+"5-NI-3": {
+"y": "Year 6",
+"s": "Number – addition and subtraction",
+"o": "Solve multi-step addition and subtraction problems; solve problems where answers are rounded to specified degrees of accuracy"
 }
 }

@@ -118,6 +118,9 @@ function position(p,thing){thing=thing||'teddy';let o='';const T=(x,y,s)=>ico(th
  else if(p==='next')o=floor+table+T(362,180,90);
  else if(p==='in')o=floor+T(200,100)+box;
  else if(p==='box-next')o=floor+box+T(352,186,74);
+ else if(p==='behind')o=floor+T(200,96,110)+box;
+ else if(p==='front')o=floor+box+T(200,180,104);
+ else if(p==='between')o=floor+ico('ball',78,196,72)+T(200,176,100)+ico('ball',322,196,72);
  return wrapSvg(400,240,o,'Where is the '+thing+'?')}
 
 /* repeating patterns */
