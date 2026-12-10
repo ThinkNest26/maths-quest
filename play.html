@@ -354,6 +354,7 @@ input.ans:focus,textarea:focus{outline:none;border-color:var(--sea2)}
 .ttbars div{display:flex;align-items:center;gap:8px;margin:4px 0}.ttbars b{min-width:60px}.ttbar{flex:1;height:14px;background:#fff;border-radius:99px;overflow:hidden}.ttbar i{display:block;height:100%;background:#3FA06B}.ttbar.them i{background:#F2704E}
 .ttchips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.ttchips span{background:#FFF1E8;color:#8A3A14;border-radius:12px;padding:5px 10px;font-weight:700}
 .ttranks{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.ttranks span{display:inline-flex;flex-direction:column;align-items:center;background:#F1F6FC;border-radius:14px;padding:6px 10px;font-weight:700}.ttranks span small{font-weight:400;font-size:12px;color:#5B6B85}.ttranks span.on{background:#2F9BE0;color:#fff}.ttranks span.on small{color:#fff}
+.homebar{display:flex;align-items:center;gap:12px;max-width:1000px;margin:0 auto 6px}.homebar .f{font-size:22px;color:#B4381B}
 .sech{max-width:1000px;margin:18px auto 8px;font-family:Fredoka;color:#1D4E89;font-size:24px;padding:0 4px}
 .todayg{display:grid;grid-template-columns:1.15fr 1.7fr .9fr .9fr;gap:12px;max-width:1000px;margin:0 auto 6px;align-items:stretch}
 .todayg .fun{justify-content:center}
@@ -483,6 +484,9 @@ input.ans:focus,textarea:focus{outline:none;border-color:var(--sea2)}
 <div id="fx"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="kg1.js?v=2"></script>
+<script src="lab-board.js?v=1"></script>
+<script src="lab-gen.js?v=1"></script>
+<script src="lab.js?v=1"></script>
 <script>
 const SUPABASE_URL='https://xpbkdnkfufkahaszfycd.supabase.co';
 const SUPABASE_KEY='sb_publishable_QIAV_9tLUBbDCu7FHqaTEw_zYQ0teEG';
@@ -572,7 +576,7 @@ async function signIn(code){const {data,error}=await rpc('mq_login',{p_code:code
  if(data.error==='wait')return 'Too many wrong codes. Please wait 10 minutes, then try again (ask your teacher to check your code).';
  if(data.error==='sbcode')return 'That is a Spelling Bee code! Maths Quest has its own code — ask your teacher.';
  if(data.error==='paused')return 'Maths Quest is paused for your school. Please ask your teacher.';
- ME=Object.assign({code:code.toUpperCase().replace(/[^A-Z0-9]/g,'')},data);ME.home_grade=data.grade;SUP=data.support||{};if(SUP.play_grade!=null&&SUP.play_grade!==''&&GRADE[+SUP.play_grade])ME.grade=+SUP.play_grade;applySupport();save();await loadContent();if(hasAvatar()){V={s:'map'}}else{AVS.first=true;AVS.tab='char';V={s:'avatar'}}render();afterSignin();return null}
+ ME=Object.assign({code:code.toUpperCase().replace(/[^A-Z0-9]/g,'')},data);ME.home_grade=data.grade;SUP=data.support||{};if(SUP.play_grade!=null&&SUP.play_grade!==''&&GRADE[+SUP.play_grade])ME.grade=+SUP.play_grade;applySupport();save();await loadContent();if(hasAvatar()){V={s:'home'}}else{AVS.first=true;AVS.tab='char';V={s:'avatar'}}render();afterSignin();return null}
 /* ================= AVATARS & EXPLORER SHOP (from the Spelling Bee) ================= */
 const SKINS={s1:'#FFE3C8',s2:'#F7CBA2',s3:'#E3AB7A',s4:'#C68A5A',s5:'#99623B',s6:'#6B4428'};
 const HAIRC={black:'#2A2230',dbrown:'#4A2E1F',brown:'#7A4A2A',blonde:'#EBC76E',auburn:'#9C4A2A','hc-blue':'#4F8DF5','hc-purple':'#9B6BE0','hc-pink':'#F28DBB','hc-green':'#45BF7E','hc-silver':'#CBD2DC'};
@@ -2406,9 +2410,9 @@ function showHow(it){const H=HOW.steps(it),S=H.steps;let n=1;const ov=document.c
 /* ================= 📋 Maths checks (start of year / end of term) ================= */
 let WANTRACE=/[?&]race\b/.test(location.search);let MYCHECKS=null,CK=null,WANTCK=/[?&]check\b/.test(location.search);
 function openCheck(c){const qs=checkQs(c);CK={c,qs,i:qs.findIndex(q=>!(c.answers||{})[q.id]),intro:!c.answered};if(CK.i<0)CK.i=qs.length;V={s:'check'};render()}
-async function afterSignin(){if(WANTTASK){const id=WANTTASK;WANTTASK=null;if(await openTaskId(id))return}if(WANTRACE&&V.s==='map'){WANTRACE=false;try{history.replaceState(null,'',location.pathname)}catch(e){}SP={stage:'menu',scope:'class',period:'today',race:{stage:'menu'}};V={s:'speed'};render();setTimeout(()=>{const i=$('#rjoin');if(i)i.focus()},300);return}await loadChecks();const c=(MYCHECKS||[]).find(x=>!x.done);
+async function afterSignin(){if(WANTTASK){const id=WANTTASK;WANTTASK=null;if(await openTaskId(id))return}if(WANTRACE&&(V.s==='map'||V.s==='home')){WANTRACE=false;try{history.replaceState(null,'',location.pathname)}catch(e){}SP={stage:'menu',scope:'class',period:'today',race:{stage:'menu'}};V={s:'speed'};render();setTimeout(()=>{const i=$('#rjoin');if(i)i.focus()},300);return}await loadChecks();const c=(MYCHECKS||[]).find(x=>!x.done);
  if(WANTCK){WANTCK=false;try{history.replaceState(null,'',location.pathname)}catch(e){}if(c&&V.s!=='avatar'){openCheck(c);return}if(!c){cheer('No maths check is open right now 🙂');return}}
- if(c&&V.s==='map'){let seen=null;try{seen=sessionStorage.getItem('mq-ckpop-'+c.id)}catch(e){}if(seen)return;try{sessionStorage.setItem('mq-ckpop-'+c.id,'1')}catch(e){}
+ if(c&&(V.s==='map'||V.s==='home')){let seen=null;try{seen=sessionStorage.getItem('mq-ckpop-'+c.id)}catch(e){}if(seen)return;try{sessionStorage.setItem('mq-ckpop-'+c.id,'1')}catch(e){}
   const ov=document.createElement('div');ov.className='howov';ov.innerHTML=`<div class="howcard center" style="border-color:#2F9BE0"><div style="font-size:64px;line-height:1">📋</div><h2 style="color:var(--sea);font-size:28px;margin:8px 0">Your teacher has a maths check for you!</h2><p style="font-size:18px"><b>${esc(c.name)}</b>${c.answered?` · you have done ${c.answered} questions`:''}</p><div class="row" style="justify-content:center;gap:10px"><button class="b1" id="ckpGo" style="font-size:22px">${c.answered?'Carry on →':'Start now →'}</button><button class="b2" id="ckpLater">Later</button></div></div>`;
   document.body.appendChild(ov);ov.querySelector('#ckpGo').onclick=()=>{ov.remove();openCheck(c)};ov.querySelector('#ckpLater').onclick=()=>ov.remove();say('Your teacher has a maths check for you!','ck-pop')}}
 async function loadChecks(){const {data}=await rpc('mq_my_checks',{p_code:ME.code});MYCHECKS=Array.isArray(data)?data:[];const b=$('#checkBox');if(b&&V.s==='map'){b.innerHTML=checkPanel();bindCheckPanel()}}
@@ -2689,9 +2693,11 @@ function render(){clearInterval(TIMER);header();setTimeout(()=>musicFor(V.s),0);
  if(!ME){a.innerHTML=signinView();bindSignin();return}
  if(!C){a.innerHTML='<p class="center muted">Loading your map…</p>';return}
  if(V.s==='avatar'){a.innerHTML=avatarView();bindAv();if(!V.keep)window.scrollTo(0,0);V.keep=false;return}
+ if(window.LabStudent&&LabStudent.isLab(V.s)){raceStop();LabStudent.render();window.scrollTo(0,0);return}
  if(V.s!=='speed')raceStop();
- ({map:mapView,land:landView,learn:learnView,practise:practiseView,listen:listenView,play:playView,think:thinkView,use:useView,speed:speedView,tt:ttView,cup:cupView,boss:bossView,cards:cardsView,champ:mixView,daily:mixView,finale:finaleView,check:checkView,gl:glView,adv:(typeof advView==='function'?advView:mapView)}[V.s]||mapView)();window.scrollTo(0,0)}
-function bindAv(){const b=$('#bk');if(b)b.onclick=()=>{V={s:'map'};render()};const d=$('#avdone');if(d)d.onclick=()=>{if(!hasAvatar()){ME.avatar=myAv();avSave()}AVS.first=false;V={s:'map'};render()}}
+ ({map:mapView,land:landView,learn:learnView,practise:practiseView,listen:listenView,play:playView,think:thinkView,use:useView,speed:speedView,tt:ttView,cup:cupView,boss:bossView,cards:cardsView,champ:mixView,daily:mixView,finale:finaleView,check:checkView,gl:glView,adv:(typeof advView==='function'?advView:mapView)}[V.s]||mapView)();if(V.s==='map'||!V.s)homeBar();window.scrollTo(0,0)}
+function homeBar(){const a=$('#app');if(!a||a.querySelector('#tohome'))return;a.insertAdjacentHTML('afterbegin','<div class="homebar"><button class="back" id="tohome">← Home</button><span class="f">Quest World</span></div>');$('#tohome').onclick=()=>{V={s:'home'};render()}}
+function bindAv(){const b=$('#bk');if(b)b.onclick=()=>{V={s:'map'};render()};const d=$('#avdone');if(d)d.onclick=()=>{const wasFirst=AVS.first;if(!hasAvatar()){ME.avatar=myAv();avSave()}AVS.first=false;V={s:wasFirst?'home':'map'};render()}}
 function signinView(){return `<div class="signin card center"><svg class="z bob" viewBox="0 0 220 220"><use href="#zaza"/></svg>
  <h1 style="font-size:34px;color:var(--sea)">Ready for your quest?</h1><p class="muted">Type your secret Maths Quest code.</p>
  <form id="cf"><input class="ans" id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. 7KQ-2MP" maxlength="9" style="text-transform:uppercase"><div class="msg bad" id="cm"></div>
@@ -3028,6 +3034,7 @@ function useView(){const st=stopObj();if(!Q){const p=usePick(st);Q={kind:'use',p
    else{$('#fb').innerHTML=`<span class="bad">The answer is <b>${esc(p.a)}</b>.</span> ${howBtn(p)}`;bindHow(p);$('#af').querySelector('button').disabled=true;$('#ans2').innerHTML='<div style="margin-top:12px"><button class="b2" id="another">Try another problem</button></div>';$('#another').onclick=()=>{Q=null;render()}}}}
  else $('#rev').onclick=()=>{$('#ans2').innerHTML=`<div class="hint">${friendSvg()}<div><b>${fname()} says:</b> ${esc(p.a)}</div></div>`;fin()}}
 /* ---------- start ---------- */
+{const lg=document.querySelector('header .logo');if(lg)lg.addEventListener('click',e=>{if(ME&&C){e.preventDefault();V={s:'home'};render()}})}
 (async()=>{const NEST=new URLSearchParams(location.search).get('nest');
  if(NEST){try{history.replaceState(null,'',location.pathname)}catch(e){}$('#app').innerHTML='<p class="center muted">Opening your homework…</p>';
   const {data,error}=await rpc0('nest_mq_ticket',{p_ticket:NEST});
