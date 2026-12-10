@@ -486,7 +486,7 @@ input.ans:focus,textarea:focus{outline:none;border-color:var(--sea2)}
 <script src="kg1.js?v=2"></script>
 <script src="lab-board.js?v=1"></script>
 <script src="lab-gen.js?v=1"></script>
-<script src="lab.js?v=2"></script>
+<script src="lab.js?v=3"></script>
 <script>
 const SUPABASE_URL='https://xpbkdnkfufkahaszfycd.supabase.co';
 const SUPABASE_KEY='sb_publishable_QIAV_9tLUBbDCu7FHqaTEw_zYQ0teEG';
@@ -519,13 +519,17 @@ function key(st,kind){return `G${ME.grade}-${V.land}-${st.n}-${kind}`}
 function isDone(st,kind){return ME&&ME.done&&ME.done[key(st,kind)]}
 function stopDone(st){return QUESTS.filter(q=>q[0]!=='listen'||st.listen.length).every(q=>isDone(st,q[0])||(q[0]==='listen'&&!st.listen.length))}
 /* ---------- voice (Kate, UK) ---------- */
-let VOICE=null;function pickVoice(){const vs=speechSynthesis.getVoices();VOICE=vs.find(v=>/kate/i.test(v.name))||vs.find(v=>/serena|libby|sonia|female/i.test(v.name)&&/en-GB/i.test(v.lang))||vs.find(v=>/en-GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null}
+let VOICE=null;function pickVoice(){const vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));if(!vs.length){VOICE=null;return}
+ const sc=v=>{const n=v.name;let s=0;if(/en[-_]GB/i.test(v.lang))s+=40;if(/premium/i.test(n))s+=60;else if(/enhanced|natural|neural|online/i.test(n))s+=50;if(/siri/i.test(n))s+=45;
+  if(/serena|kate|stephanie|martha|libby|sonia|maisie|hazel|susan|google uk english female/i.test(n))s+=30;if(/female/i.test(n))s+=15;
+  if(/\bmale\b|daniel|arthur|oliver|george|ryan|thomas|fred|albert|bad news|bells|boing|bubbles|cellos|jester|organ|trinoids|whisper|zarvox|superstar|wobble|grandpa|grandma|eddy|reed|rocko|sandy|shelley|\bflo\b|junior|ralph|kathy|good news/i.test(n))s-=80;return s};
+ VOICE=vs.slice().sort((a,b)=>sc(b)-sc(a))[0]}
 if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
 let HAVE=new Set(),KATE=null,PLAYTOK=0;
 fetch('audio/manifest.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).then(a=>{if(Array.isArray(a))HAVE=new Set(a)}).catch(()=>{});
 function unlockAudio(){if(KATE)return;KATE=new Audio();KATE.preload='auto';try{KATE.src='data:audio/mp4;base64,';KATE.play().catch(()=>{})}catch(e){}}
 document.addEventListener('pointerdown',unlockAudio,{once:true});document.addEventListener('keydown',unlockAudio,{once:true});
-function robot(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t).replace(/−/g,' minus ').replace(/×/g,' times ').replace(/÷/g,' divided by ').replace(/__/g,' blank ').replace(/…/g,' blank '));if(VOICE)u.voice=VOICE;u.lang='en-GB';u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+function robot(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t).replace(/−/g,' minus ').replace(/×/g,' times ').replace(/÷/g,' divided by ').replace(/__/g,' blank ').replace(/…/g,' blank '));if(VOICE){u.voice=VOICE;u.lang=VOICE.lang}else u.lang='en-GB';u.rate=.88;u.pitch=1.08;u.volume=typeof SND!=='undefined'&&SND.vol!=null?SND.vol:1;speechSynthesis.speak(u)}catch(e){}}
 /* say(text, clipName): plays Kate's recording if we have it, otherwise the device voice */
 function say(t,k){if(!t&&!k)return;try{speechSynthesis.cancel()}catch(e){}if(typeof SND!=='undefined'&&!SND.voice)return;
  if(k&&HAVE.has(k)){if(!KATE)unlockAudio();const tok=++PLAYTOK;try{KATE.pause()}catch(e){}
