@@ -30,6 +30,10 @@ function css(){if(cssDone)return;cssDone=true;const st=document.createElement('s
 .lab-side:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(14,94,111,.16)}
 .lab-side:focus-visible{outline:4px solid #14A9D6;outline-offset:3px}
 .lab-side .lpic{width:100%;flex:1;min-height:190px;background-size:cover;background-position:center;position:relative}
+.lab-side .lqw{background:linear-gradient(0deg,#52AF79 0 10px,transparent 10px),linear-gradient(180deg,#7FCDEF 0%,#B9E2F4 70%,#D6EFF8 100%);overflow:hidden}
+.lab-side .lqwin{position:absolute;right:0;bottom:8px;height:100%;aspect-ratio:2600/1100}
+.lab-side .lqwin img{position:absolute;left:0;top:0;width:100%;height:auto;display:block}
+.lab-side .lqwin img.fr{height:auto}
 .lab-side .txt{padding:16px 20px 20px}
 .lab-side h2{font-size:30px}
 .lab-side p{margin:4px 0 0;color:var(--labmut);font:700 16px Nunito,sans-serif}
@@ -129,7 +133,7 @@ const LABPIC=`<svg viewBox="0 0 480 220" preserveAspectRatio="xMidYMid slice" st
 
 /* ---------- the two sides ---------- */
 function sidesHTML(o){o=o||{};css();return `<div class="lab"><div class="lab-sides">
- <button class="lab-side qw" id="goQuest" aria-label="Quest World: games and adventures"><div class="lpic" style="background-image:url(img/hero-quest.webp)"></div><div class="txt"><h2>Quest World</h2><p>${E(o.qwText||'Quests, adventures, times tables and the explorer shop.')}</p><span class="go">Play</span></div></button>
+ <button class="lab-side qw" id="goQuest" aria-label="Quest World: games and adventures"><div class="lpic lqw"><div class="lqwin"><img src="img/hero-wide.webp" alt=""><img class="fr" src="img/friend-square.svg" alt="" style="left:53.077%;top:69.636%;width:10.577%"><img class="fr" src="img/friend-circle.svg" alt="" style="left:61.538%;top:66.091%;width:10.923%"><img class="fr" src="img/friend-triangle.svg" alt="" style="left:69.231%;top:62.636%;width:12.154%"></div></div><div class="txt"><h2>Quest World</h2><p>${E(o.qwText||'Quests, adventures, times tables and the explorer shop.')}</p><span class="go">Play</span></div></button>
  <button class="lab-side ml" id="goLab" aria-label="Maths Lab: practise, whiteboard and maths paper"><div class="lpic">${LABPIC}</div><div class="txt"><h2>Maths Lab</h2><p>${E(o.mlText||'Practise every objective, work it out on the whiteboard or squared paper.')}</p><span class="go">Open the lab</span></div></button>
 </div></div>`}
 
