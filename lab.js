@@ -160,7 +160,7 @@ function practice(el,o){css();const obj=G.BYCODE[o.code];let rec=Object.assign({
   <div class="lqt">${E(q.q)}</div>${q.v?`<div class="vis">${q.v}</div>`:''}
   ${q.t==='choice'?`<div class="chs">${q.c.map((c,i)=>`<button data-ch="${i}">${E(c)}</button>`).join('')}</div>`:`<form class="lans" id="laf" autocomplete="off"><input class="la" id="la" inputmode="${q.t==='number'?'decimal':'text'}" aria-label="Your answer" placeholder="Answer">${q.unit?`<span class="unit">${E(q.unit)}</span>`:''}<button class="lbtn pri" type="submit">Check</button></form><div class="lerr" id="lae"></div>`}
   <div id="lafb"></div>
-  <div class="row2">${o.noWork?'':`<button class="lbtn" id="lwk">${ICON.work}${open?'Hide working':'Work it out'}</button>`}${q.h?`<button class="lbtn sm" id="lhint">Hint</button>`:''}${o.say?`<button class="lbtn sm" id="lsay" aria-label="Read the question aloud">${ICON.sound}Read aloud</button>`:''}</div>
+  <div class="row2">${o.noWork?'':`<button class="lbtn" id="lwk">${ICON.work}${open?'Hide working':'Work it out'}</button>`}${q.h?`<button class="lbtn sm" id="lhint">Hint</button>`:''}${o.say?`<button class="lbtn sm" id="lsay" aria-label="Read the question to me">${ICON.sound}Read to me</button>`:''}</div>
   <div id="lhb">${hintOn&&q.h?`<div class="lhnt">${E(q.h)}</div>`:''}</div>
   </div>${open?`<div class="lab-work"><div class="wh"><div class="tg"><button data-wm="board" class="${mode==='board'?'on':''}">Whiteboard</button> <button data-wm="paper" class="${mode==='paper'?'on':''}">Squared paper</button></div><span style="flex:1"></span><button class="lbtn sm" id="lwx" aria-label="Close the working">✕</button></div><div class="wb" id="lwb"></div></div>`:''}</div></div>`;
   el.querySelector('#lqb').onclick=()=>{keepWork();o.onBack&&o.onBack()};
@@ -236,7 +236,7 @@ async function labHome(){const y=myYear(),st=yearStats(y,LS.rec),T=labTasks();
 function bindPrac(){document.querySelectorAll('[data-prac]').forEach(b=>b.onclick=()=>{V={s:'labq',code:b.dataset.prac,from:V.s};render()})}
 function labObj(){const y=LS.year||myYear();$('#app').innerHTML=shell(`<div class="lab-head"><button class="lbk" id="lo0">← Maths Lab</button></div><div class="lab-head" style="margin-top:-6px"><h1>Practise objectives</h1></div>${yearsBar(y)}<div id="lol">${objList(y,LS.rec)}</div>`);
  $('#lo0').onclick=()=>{V={s:'lab'};render()};document.querySelectorAll('[data-yr]').forEach(b=>b.onclick=()=>{LS.year=b.dataset.yr;labObj()});bindPrac()}
-function labQ(){const el=$('#app');practice(el,{code:V.code,rec:(LS.rec||{})[V.code],backLabel:V.from==='lab'?'Maths Lab':'Objectives',readAloud:(typeof SUP!=='undefined'&&!!SUP.read)||(typeof KG!=='undefined'&&!!KG.on),
+function labQ(){const el=$('#app');practice(el,{code:V.code,rec:(LS.rec||{})[V.code],backLabel:V.from==='lab'?'Maths Lab':'Objectives',readAloud:false,
  say:typeof say==='function'?(t=>say(t)):null,onBack:()=>{V={s:V.from==='lab'?'lab':'labobj'};render()},
  onAnswer:(ok,q,r)=>{pushRec(V.code,r);try{if(typeof praise==='function')praise(ok)}catch(e){}}})}
 function labBoard(mode){fullBoard($('#app'),{mode,grid:'big',onBack:()=>{V={s:'lab'};render()},load:m=>{try{return JSON.parse(localStorage.getItem('mq-lab-wb-'+m+'-'+ME.code)||'null')}catch(e){return null}},store:(m,s)=>{try{localStorage.setItem('mq-lab-wb-'+m+'-'+ME.code,JSON.stringify(s))}catch(e){}}})}
