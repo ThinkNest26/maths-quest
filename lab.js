@@ -252,5 +252,5 @@ async function render2(){css();if(V.s==='home'){homeView();return}
  if(window.LQKid&&LQKid.owns(V.s))return LQKid.render();
  if(V.s==='lab')return labHome();if(V.s==='labobj')return labObj();if(V.s==='labq')return labQ();if(V.s==='labboard')return labBoard('board');if(V.s==='labpaper')return labBoard('paper');labHome()}
 function feed(code,ok){if(!G.BYCODE[code])return;const r=Object.assign({s:0,n:0,c:0},(LS.rec||{})[code]);r.s=G.score(r.s,ok);r.n++;r.c+=ok?1:0;r.t=Math.floor(Date.now()/1000);r.b=Math.max(r.b||0,r.s);pushRec(code,r)}
-window.LabStudent={feed,render:render2,isLab:s=>s==='home'||/^lab/.test(s||'')};
+window.LabStudent={feed,recOf:c=>(LS.rec||{})[c],render:render2,isLab:s=>s==='home'||/^lab/.test(s||'')};
 })();

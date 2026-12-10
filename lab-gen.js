@@ -429,7 +429,7 @@ O('Y6-S-2','Calculate and interpret the mean as an average',()=>{const n=r(3,6),
 const BYCODE={};OBJ.forEach(o=>BYCODE[o.code]=o);
 const YEARS=[['EY','KG1'],['Y1','KG2'],['Y2','Grade 1'],['Y3','Grade 2'],['Y4','Grade 3'],['Y5','Grade 4'],['Y6','Grade 5']];
 const gradeYear=g=>({'-1':'EY','0':'Y1','1':'Y2','2':'Y3','3':'Y4','4':'Y5','5':'Y6'})[String(g)];
-function make(code){const o=BYCODE[code];if(!o)return null;for(let i=0;i<8;i++){try{const q=o.gen();if(q&&q.q&&q.a!=null&&q.a!==''&&q.a!=='NaN'&&q.a!=='undefined'){if(o.paper&&q.paper==null)q.paper=true;q.code=code;q.id=code+'-'+Math.random().toString(36).slice(2,8);return q}}catch(e){if(i===7)console.warn('Maths Lab question',code,e)}}return {q:'What is 2 + 3?',a:'5',t:'number',code,id:code+'-x'}}
+function make(code){const o=BYCODE[code];if(!o)return null;for(let i=0;i<8;i++){try{const q=o.gen();if(q&&q.q&&q.a!=null&&q.a!==''&&q.a!=='NaN'&&q.a!=='undefined'){if(o.paper&&q.paper==null)q.paper=true;q.code=code;q.id=code+'-'+Math.random().toString(36).slice(2,8);return tagLevels(q,o)}}catch(e){if(i===7)console.warn('Maths Lab question',code,e)}}return {q:'What is 2 + 3?',a:'5',t:'number',code,id:code+'-x'}}
 /* ---------------- marking ---------------- */
 function nrm(s){return String(s??'').toLowerCase().replace(/−|–/g,'-').replace(/[’']/g,"'").replace(/\s+/g,' ').trim()}
 function fval(s){s=nrm(s).replace(/,(?=\d{3})/g,'');let m=s.match(/^(-?\d+) (\d+)\/(\d+)$/);if(m)return (+m[1])+(+m[2])/(+m[3])*(m[1].startsWith('-')?-1:1);m=s.match(/^(-?\d+)\/(\d+)$/);if(m&&+m[2])return (+m[1])/(+m[2]);if(/^-?\d*\.?\d+$/.test(s))return parseFloat(s);return null}
@@ -449,5 +449,37 @@ function check(item,given){const a=String(item.a),g=String(given??'');if(!g.trim
  return Math.abs(x-y)<=(item.tol||1e-9)}
 /* ---------------- Lab score (0 to 100) ---------------- */
 function score(prev,ok){prev=prev||0;if(ok)return Math.min(100,prev+(prev<50?10:prev<80?7:prev<90?4:2));return Math.max(0,prev-(prev<50?4:prev<80?7:9))}
-window.LabGen={OBJ,BYCODE,SN,YEARS,gradeYear,make,check,score,V,words,roman};
+
+/* ---------------- thinking levels: DOK and Bloom's taxonomy ---------------- */
+const LEVELS={dok:['Recall and reproduction','Skills and concepts','Strategic thinking','Extended thinking'],bloom:['Remember','Understand','Apply','Analyse','Evaluate','Create']};
+const LEVELSHORT={dok:n=>'DOK '+n,bloom:n=>LEVELS.bloom[n-1]};
+/* give every made question a DOK and a Bloom's level */
+function tagLevels(q,o){if(q.dok&&q.bl)return q;const t=String(q.q),txt=o.text.toLowerCase(),word=NAMES.some(n=>t.includes(n))||/altogether|how many more|how much|left\b|change|costs?/i.test(t),multi=/multi-step|two-step|problems?/.test(txt);
+ let dok=1,bl=3;if(/recall|know |read and write|count|days of the week|name /.test(txt)&&!word){bl=1}
+ if(q.v){dok=2;bl=bl===1?2:2}
+ if(word){dok=2;bl=3}if(multi&&word){dok=2;bl=4}
+ if(/which type|what type|is this|regular or irregular|odd or even|prime/i.test(t)&&q.t==='choice'){dok=Math.max(dok,1);bl=2}
+ q.dok=q.dok||dok;q.bl=q.bl||bl;return q}
+const cleanQ=t=>String(t).replace(/\s*=\s*\?\s*$/,'').replace(/\s*\([^)]*\)\s*$/,'').replace(/[.?]\s*$/,'');
+const SAYERS=['Sam','Zara','Ben','Aya','Max','Rania','Tom','Dana'];
+function numWrong(a){const s=String(a);const m=s.replace(/,/g,'').match(/^(−|-)?(\d+(?:\.\d+)?)(.*)$/);if(!m)return null;const v=parseFloat(m[2])*(m[1]?-1:1),dp=(m[2].split('.')[1]||'').length,step=dp?Math.pow(10,-dp):Math.abs(v)>=1000?pk([1,10,100]):Math.abs(v)>=100?pk([1,10]):1;let w=rd(v+pk([-1,1])*step*pk([1,2]),dp);if(w<0&&v>=0)w=rd(v+step,dp);const out=(dp?w.toFixed(dp):(Math.abs(w)>=1000&&/,/.test(s)?cm(w):String(w))).replace('-','−');return out+(m[3]||'')}
+function wrongFor(q){if(q.t==='choice'){const o=q.c.filter(c=>c!==q.a);return o.length?pk(o):null}return numWrong(q.a)}
+const base=code=>{const o=BYCODE[code];for(let i=0;i<8;i++){try{const q=o.gen();if(q&&q.q&&q.a!=null){if(o.paper&&q.paper==null)q.paper=true;q.code=code;return tagLevels(q,o)}}catch(e){}}return null};
+const higher={
+ wrongone(code){const qs=[];for(let i=0;i<20&&qs.length<3;i++){const q=base(code);if(q&&wrongFor(q)!=null&&!qs.some(x=>x.q===q.q))qs.push(q)}if(qs.length<3)return null;const bad=r(0,2),L=['A','B','C'];
+  const rows=qs.map((q,i)=>`<div style="border:2px solid #D3E2E6;border-radius:12px;padding:8px 12px;margin:6px 0;font:700 17px Nunito,sans-serif"><b>${L[i]}.</b> ${q.q.replace(/</g,'&lt;')} <span style="white-space:nowrap">→ <b>${String(i===bad?wrongFor(q):q.a).replace(/</g,'&lt;')}</b></span></div>`).join('');
+  return {q:'One of these answers is wrong. Which one?',a:L[bad],t:'choice',c:['A','B','C'],v:`<div style="max-width:620px;margin:0 auto">${rows}</div>`,h:`Check each one. ${L[bad]} should be ${qs[bad].a}.`,dok:2,bl:4,code,kind:'wrongone'}},
+ evaluate(code){const q=base(code);if(!q)return null;const w=Math.random()<.55?wrongFor(q):null,who=pk(SAYERS),shown=w!=null?w:q.a;
+  const qt=String(q.q).replace(/\s*=\s*\?\s*$/,'').replace(/\s*\([^)]*\)\s*$/,'').replace(/[.?]\s*$/,'');return {q:`${who} says the answer to "${qt}" is ${shown}${q.unit&&!/[a-z%°²³]$/i.test(shown)?' '+q.unit:''}. Is ${who} right?`,a:w!=null?`No, ${who} is wrong`:`Yes, ${who} is right`,t:'choice',c:[`Yes, ${who} is right`,`No, ${who} is wrong`],v:q.v||'',h:`The answer is ${q.a}.`,dok:3,bl:5,code,kind:'evaluate',paper:q.paper}},
+ explain(code){const q=base(code);if(!q)return null;return {q:`Explain how you would work out: ${cleanQ(q.q)}`,a:`Answer: ${q.a}.${q.h?' '+q.h:''}`,t:'open',v:q.v||'',dok:3,bl:2,code,kind:'explain',paper:q.paper}},
+ twoways(code){const q=base(code);if(!q)return null;return {q:`Show two different ways to work out: ${cleanQ(q.q)}`,a:`Answer: ${q.a}.${q.h?' One way: '+q.h:''}`,t:'open',v:q.v||'',dok:3,bl:4,code,kind:'twoways',paper:true}},
+ create(code){const o=BYCODE[code],q=base(code);if(Math.random()<.5&&q&&q.t!=='choice'&&/\d/.test(q.a))return {q:`Make up your own maths question that has the answer ${q.a}. Then show how to solve it.`,a:`Any correct question with the answer ${q.a}. For example: ${q.q}`,t:'open',dok:4,bl:6,code,kind:'create',paper:true};
+  return {q:`Write your own question about this: ${o.text.charAt(0).toLowerCase()+o.text.slice(1)}. Then answer it and explain your thinking.`,a:'A correct question for this objective, answered with clear working.',t:'open',dok:4,bl:6,code,kind:'create',paper:true}}};
+/* a question for an objective at a chosen level (fw 'dok' 1-4, or 'bloom' 1-6) */
+function makeAt(code,fw,level){const want=q=>fw==='bloom'?q.bl===level:q.dok===level;let q=null;
+ const tryBase=()=>{for(let i=0;i<12;i++){const b=base(code);if(b&&want(b))return b}return null};
+ if(fw==='bloom'){q=level===1||level===2||level===3?tryBase():null;if(!q&&level===2)q=higher.explain(code);if(!q&&level===4)q=Math.random()<.5?higher.wrongone(code):higher.twoways(code);if(!q&&level===5)q=higher.evaluate(code);if(!q&&level===6)q=higher.create(code)}
+ else{q=level<=2?tryBase():null;if(!q&&level===2)q=higher.wrongone(code);if(!q&&level===3)q=pk([higher.evaluate,higher.explain,higher.twoways])(code);if(!q&&level===4)q=higher.create(code)}
+ if(!q)q=base(code)||make(code);q.id=code+'-'+Math.random().toString(36).slice(2,8);return q}
+window.LabGen={OBJ,BYCODE,SN,YEARS,gradeYear,make,makeAt,LEVELS,LEVELSHORT,check,score,V,words,roman};
 })();

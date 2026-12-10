@@ -35,47 +35,55 @@ function css(){U.css();if(cssDone)return;cssDone=true;const st=document.createEl
 .lq-code{font:600 clamp(48px,9vw,96px) Fredoka,sans-serif;letter-spacing:8px;color:var(--lab);text-align:center}
 .lq-names{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}.lq-names span{background:var(--labl);color:var(--lab);border-radius:999px;padding:6px 14px;font:800 16px Nunito,sans-serif}
 .lq-res{width:100%;border-collapse:collapse;font:700 14px Nunito,sans-serif}.lq-res th,.lq-res td{border-bottom:1px solid #E6EEF0;padding:6px 8px;text-align:center}.lq-res td:first-child,.lq-res th:first-child{text-align:left}
+.lq-lv{display:inline-block;margin-left:6px;font:800 11px Nunito,sans-serif;background:#EEEAFB;color:#4B3A8C;border-radius:999px;padding:2px 8px}
 .lq-ok{color:#1F6B42}.lq-no{color:#B4381B}
 .lq-bars{display:flex;gap:10px;align-items:flex-end;height:160px;margin:12px 0}.lq-bars div{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font:800 14px Nunito,sans-serif}.lq-bars b{display:block;width:100%;border-radius:10px 10px 0 0;background:#9FCBD3}.lq-bars b.ok{background:#2DBE6C}
 `;document.head.appendChild(st)}
 
+/* ---------- thinking levels ---------- */
+const TIERS=['support','core','challenge'],TIERN={support:'Support',core:'Core',challenge:'Challenge'};
+const lvl=(q,fw)=>fw==='bloom'?q.bl:q.dok;
+function lvName(fw,n,names){if(!n)return '';const L=(names&&names[fw])||G.LEVELS[fw];const nm=L[n-1]||G.LEVELS[fw][n-1]||'';return fw==='bloom'?nm:`DOK ${n} · ${nm}`}
+function defTiers(q){const d=q.dok||1;return d<=1?['support','core']:d===2?['support','core','challenge']:d===3?['core','challenge']:['challenge']}
+const LEVELSET={dok:{prac:[1,2,2,3],exit:[1,2,3],further:[3,4]},bloom:{prac:[2,3,3,4],exit:[3,4,5],further:[5,6]}};
+function qsAt(code,fw,levels){return levels.map(l=>slim(G.makeAt(code,fw,l)))}
 /* ---------- lesson structures ---------- */
 const STRUCT={
  maths:{name:'Maths lesson',steps:['Learning intention','Warm-up','Teach','Practise together','Independent work','Exit ticket']},
  inquiry:{name:'Inquiry cycle',steps:['Learning intention','Tuning in','Finding out','Sorting out','Going further','Making connections','Taking action']}};
 function qs(code,n){const a=[];for(let i=0;i<n;i++)a.push(slim(G.make(code)));return a}
-function slim(q){const o={};['q','a','t','c','v','h','fmt','form','tol','unit','code','paper'].forEach(k=>{if(q[k]!=null&&q[k]!=='')o[k]=q[k]});return o}
+function slim(q){const o={};['q','a','t','c','v','h','fmt','form','tol','unit','code','paper','dok','bl','kind','tiers'].forEach(k=>{if(q[k]!=null&&q[k]!=='')o[k]=q[k]});return o}
 function nextCode(code){const o=G.BYCODE[code];const same=G.OBJ.filter(x=>x.y===o.y&&x.s===o.s);const i=same.indexOf(o);return (same[i+1]||same[i]||o).code}
 function warmCodes(code){const o=G.BYCODE[code];const pool=G.OBJ.filter(x=>x.y===o.y&&/^(N|NP|NPV|AS|MD|FO)$/.test(x.s)&&x.code!==code);return pool.length?pool:[o]}
 const pk=a=>a[Math.floor(Math.random()*a.length)];
-function makeLesson(o){const code=o.code,ob=G.BYCODE[code],paper=!!ob.paper,yr=(G.YEARS.find(a=>a[0]===ob.y)||[])[1];const strand=G.SN[ob.s].toLowerCase();
+function makeLesson(o){const fw=o.fw==='bloom'?'bloom':'dok',LS2=LEVELSET[fw];const code=o.code,ob=G.BYCODE[code],paper=!!ob.paper,yr=(G.YEARS.find(a=>a[0]===ob.y)||[])[1];const strand=G.SN[ob.s].toLowerCase();
  const li={t:'text',step:'Learning intention',h:o.title||ob.text,b:`We are learning to: ${lc(ob.text)}.\n\nSuccess criteria:\n- I can ${lc(ob.text)}\n- I can explain my method\n- I can check my answer`,notes:`${ob.code} · ${yr}`};
  const teach=()=>{const q=slim(G.make(code));return {t:'board',step:'',h:'Let’s learn',b:`Worked example:\n${q.q}\nAnswer: ${q.a}${q.unit&&!/[a-z%°²³]$/i.test(q.a)?' '+q.unit:''}${q.h?'\nHow: '+q.h:''}`,v:q.v||'',paper,notes:'Model the method on the board. Think aloud and ask children to explain each step.'}};
  let s;
  if(o.structure==='inquiry'){const wq=slim(G.make(code));s=[li,
   {t:'qs',step:'Tuning in',h:'What do you notice? What do you wonder?',b:`What do we already know about ${strand}?\nLook at this problem. Talk to your partner.`,qs:[wq],noAns:1},
   Object.assign(teach(),{step:'Finding out',h:'Finding out'}),
-  {t:'qs',step:'Sorting out',h:'Sorting out',b:'Work with a partner. Explain your method.',qs:qs(code,4)},
-  {t:'qs',step:'Going further',h:'Going further: challenge',b:'Try these challenge questions.',qs:qs(nextCode(code),3)},
+  {t:'qs',step:'Sorting out',h:'Sorting out',b:'Work with a partner. Explain your method.',qs:qsAt(code,fw,LS2.prac)},
+  {t:'qs',step:'Going further',h:'Going further: challenge',b:'Try these challenge questions.',qs:qsAt(nextCode(code),fw,LS2.further)},
   {t:'text',step:'Making connections',h:'Making connections',b:`- Where do we use ${strand} in real life?\n- How does this connect to what we learnt before?\n- How does it connect to our unit of inquiry?`},
-  {t:'task',step:'Taking action',h:'Taking action',b:`Practise ${ob.code} in the Maths Lab. Aim for a Lab score of 80.\n\nReflect: What can I do now? What will I practise next?`,code,qs:qs(code,3)}]}
+  {t:'task',step:'Taking action',h:'Taking action',b:`Practise ${ob.code} in the Maths Lab. Aim for a Lab score of 80.\n\nReflect: What can I do now? What will I practise next?`,code,qs:qsAt(code,fw,LS2.exit)}]}
  else{s=[li,
   {t:'qs',step:'Warm-up',h:'Warm-up',b:'Quick questions: write your answers.',qs:[0,1,2,3].map(()=>slim(G.make(pk(warmCodes(code)).code)))},
   Object.assign(teach(),{step:'Teach'}),
-  {t:'qs',step:'Practise together',h:'Practise together',b:'Try these together. Show your working.',qs:qs(code,4)},
+  {t:'qs',step:'Practise together',h:'Practise together',b:'Try these together. Show your working.',qs:qsAt(code,fw,LS2.prac)},
   {t:'task',step:'Independent work',h:'Independent work',b:`Open the Maths Lab and practise ${ob.code}. Aim for a Lab score of 80.`,code},
-  {t:'qs',step:'Exit ticket',h:'Exit ticket',b:'Answer these on your own.',qs:qs(code,3)}]}
+  {t:'qs',step:'Exit ticket',h:'Exit ticket',b:'Answer these on your own.',qs:qsAt(code,fw,LS2.exit)}]}
  s.forEach(x=>{if(!x.step&&x.t!=='text')x.step=''});
- return {title:o.title||ob.text,grade:o.grade,structure:o.structure,objectives:[code],slides:s}}
+ return {title:o.title||ob.text,grade:o.grade,structure:o.structure,objectives:[code],slides:s,opts:{fw,names:o.names||null}}}
 const lc=s=>s.charAt(0).toLowerCase()+s.slice(1);
 function bodyHTML(b){const L=String(b||'').split('\n');let h='',ul=false;for(const l of L){if(/^- /.test(l)){if(!ul){h+='<ul>';ul=true}h+=`<li>${E(l.slice(2))}</li>`}else{if(ul){h+='</ul>';ul=false}if(l.trim())h+=`<p>${E(l)}</p>`}}if(ul)h+='</ul>';return h}
-function qCard(q,i,o){o=o||{};return `<div class="lq-qc"><div class="n">Question ${i+1}${q.code?` · ${E(q.code)}`:''}</div><div class="q">${E(q.q)}</div>${q.v?`<div class="v">${q.v}</div>`:''}${q.t==='choice'&&q.c?`<div class="chs">${q.c.map(E).join(' · ')}</div>`:''}
- ${o.noAns?'':`<div style="margin-top:8px" data-ans="${i}">${o.showAll?`<span class="a">${E(q.a)}${q.unit&&!/[a-z%°²³]$/i.test(q.a)?' '+E(q.unit):''}</span>`:`<button class="lbtn sm" data-rev="${i}">Show answer</button>`}</div>`}</div>`}
-function slideHTML(sl,o){o=o||{};let h=`<div class="lq-slide">${sl.step?`<span class="step">${E(sl.step)}</span>`:''}<h2>${E(sl.h||'')}</h2>`;
+function qCard(q,i,o){o=o||{};const lv=o.fw?lvl(q,o.fw):0;return `<div class="lq-qc"><div class="n">Question ${i+1}${q.code?` · ${E(q.code)}`:''}${lv?` <span class="lq-lv">${E(lvName(o.fw,lv,o.names))}</span>`:''}</div><div class="q">${E(q.q)}</div>${q.v?`<div class="v">${q.v}</div>`:''}${q.t==='choice'&&q.c?`<div class="chs">${q.c.map(E).join(' · ')}</div>`:''}
+ ${o.noAns?'':`<div style="margin-top:8px" data-ans="${i}">${o.showAll?`<span class="a">${q.t==='open'?'Example: ':''}${E(q.a)}${q.unit&&!/[a-z%°²³]$/i.test(q.a)?' '+E(q.unit):''}</span>`:`<button class="lbtn sm" data-rev="${i}">Show answer</button>`}</div>`}</div>`}
+function slideHTML(sl,o){o=o||{};const fw=o.fw,names=o.names;let h=`<div class="lq-slide">${sl.step?`<span class="step">${E(sl.step)}</span>`:''}<h2>${E(sl.h||'')}</h2>`;
  if(sl.t==='text')h+=`<div class="body">${bodyHTML(sl.b)}</div>`;
  if(sl.t==='board')h+=`<div class="body">${bodyHTML(sl.b)}</div>${sl.v?`<div style="margin:10px 0">${sl.v}</div>`:''}<p style="font:800 15px Nunito;color:#5B7177">Open the ${sl.paper?'squared paper':'whiteboard'} to model it.</p>`;
- if(sl.t==='qs')h+=`<div class="body">${bodyHTML(sl.b)}</div><div class="lq-qs">${(sl.qs||[]).map((q,i)=>qCard(q,i,{noAns:sl.noAns,showAll:o.showAll})).join('')}</div>`;
- if(sl.t==='task')h+=`<div class="body">${bodyHTML(sl.b)}</div>${o.taskBtn?o.taskBtn(sl):''}${sl.qs&&sl.qs.length?`<div class="lq-qs">${sl.qs.map((q,i)=>qCard(q,i,{showAll:o.showAll})).join('')}</div>`:''}`;
+ if(sl.t==='qs')h+=`<div class="body">${bodyHTML(sl.b)}</div><div class="lq-qs">${(sl.qs||[]).map((q,i)=>qCard(q,i,{noAns:sl.noAns,showAll:o.showAll,fw,names})).join('')}</div>`;
+ if(sl.t==='task')h+=`<div class="body">${bodyHTML(sl.b)}</div>${o.taskBtn?o.taskBtn(sl):''}${sl.qs&&sl.qs.length?`<div class="lq-qs">${sl.qs.map((q,i)=>qCard(q,i,{showAll:o.showAll,fw,names})).join('')}</div>`:''}`;
  if(o.notes&&sl.notes)h+=`<div class="lq-notes">Teacher notes: ${E(sl.notes)}</div>`;
  return h+'</div>'}
 
@@ -83,12 +91,12 @@ function slideHTML(sl,o){o=o||{};let h=`<div class="lq-slide">${sl.step?`<span c
 function present(el,o){css();const L=o.lesson;let i=0,open=false,mode=null,board=null;const keep={};
  function draw(){const sl=L.slides[i];el.innerHTML=`<div class="lab lq${o.full?' lq-full':''}" id="lqp"><div class="lq-bar"><button class="lbk" id="lqx">← ${E(o.backLabel||'Back')}</button><span class="ttl">${E(L.title)}</span><span class="cnt">${i+1} / ${L.slides.length}</span><span style="flex:1"></span>
   <button class="lbtn sm" id="lqw">${open?'Hide board':'Whiteboard'}</button>${o.teacher?`<button class="lbtn sm" id="lqf">Full screen</button>`:''}<button class="lbtn sm" id="lqprev" ${i?'':'disabled'} aria-label="Previous slide">←</button><button class="lbtn sm pri" id="lqnext" ${i<L.slides.length-1?'':'disabled'} aria-label="Next slide">→</button></div>
-  <div class="lq-pres${open?' open':''}"><div>${slideHTML(sl,{notes:o.teacher,taskBtn:o.taskBtn})}</div>${open?`<div class="lab-work"><div class="wh"><div class="tg"><button data-wm="board" class="${mode==='board'?'on':''}">Whiteboard</button> <button data-wm="paper" class="${mode==='paper'?'on':''}">Squared paper</button></div><span style="flex:1"></span><button class="lbtn sm" id="lqwx" aria-label="Close the board">✕</button></div><div class="wb" id="lqwb"></div></div>`:''}</div></div>`;
+  <div class="lq-pres${open?' open':''}"><div>${slideHTML(sl,{notes:o.teacher,taskBtn:o.taskBtn,fw:(L.opts||{}).fw,names:(L.opts||{}).names})}</div>${open?`<div class="lab-work"><div class="wh"><div class="tg"><button data-wm="board" class="${mode==='board'?'on':''}">Whiteboard</button> <button data-wm="paper" class="${mode==='paper'?'on':''}">Squared paper</button></div><span style="flex:1"></span><button class="lbtn sm" id="lqwx" aria-label="Close the board">✕</button></div><div class="wb" id="lqwb"></div></div>`:''}</div></div>`;
   el.querySelector('#lqx').onclick=()=>{save();o.onClose&&o.onClose()};
   el.querySelector('#lqprev').onclick=()=>{if(i>0){save();i--;draw()}};el.querySelector('#lqnext').onclick=()=>{if(i<L.slides.length-1){save();i++;draw()}};
   el.querySelector('#lqw').onclick=()=>{save();open=!open;if(open&&!mode)mode=sl.paper?'paper':'board';draw()};
   const f=el.querySelector('#lqf');if(f)f.onclick=()=>{const n=el.querySelector('#lqp');const d=document;if(d.fullscreenElement){d.exitFullscreen()}else if(n.requestFullscreen){n.requestFullscreen();n.style.background='#FFF9E6';n.style.padding='16px';n.style.overflow='auto'}};
-  el.querySelectorAll('[data-rev]').forEach(b=>b.onclick=()=>{const q=(sl.qs||[])[+b.dataset.rev];b.parentNode.innerHTML=`<span class="a">${E(q.a)}${q.unit&&!/[a-z%°²³]$/i.test(q.a)?' '+E(q.unit):''}</span>`});
+  el.querySelectorAll('[data-rev]').forEach(b=>b.onclick=()=>{const q=(sl.qs||[])[+b.dataset.rev];b.parentNode.innerHTML=`<span class="a">${q.t==='open'?'Example: ':''}${E(q.a)}${q.unit&&!/[a-z%°²³]$/i.test(q.a)?' '+E(q.unit):''}</span>`});
   if(o.bindTask)o.bindTask(el,sl);
   if(open){el.querySelector('#lqwx').onclick=()=>{save();open=false;draw()};el.querySelectorAll('[data-wm]').forEach(b=>b.onclick=()=>{save();mode=b.dataset.wm;draw()});board=LabBoard.mount(el.querySelector('#lqwb'),{mode,grid:'big',compact:true,state:keep[i+mode]})}else board=null}
  function save(){if(board&&mode)keep[i+mode]=board.getState()}
@@ -96,26 +104,29 @@ function present(el,o){css();const L=o.lesson;let i=0,open=false,mode=null,board
  draw()}
 
 /* ---------- take a quiz (one question at a time) ---------- */
-function takeQuiz(el,o){css();const Q=o.quiz.questions||[];let i=0;const ans=[];let open=false,mode=null,board=null;const keep={};
- function draw(){if(i>=Q.length)return finish();const q=Q[i];el.innerHTML=`<div class="lab lq lq-quiz"><div class="lq-bar"><button class="lbk" id="lzx">← ${E(o.backLabel||'Quizzes')}</button><span class="ttl">${E(o.quiz.title)}</span><span class="cnt">Question ${i+1} of ${Q.length}</span></div>
-  <div class="prog">${Q.map((_,k)=>`<i class="${k<i?'d':k===i?'c':''}"></i>`).join('')}</div>
+function takeQuiz(el,o){css();const ALL=o.quiz.questions||[];const tier=o.tier||null;
+ const IDX=ALL.map((q,k)=>k).filter(k=>!tier||!o.quiz.tiered||(ALL[k].tiers||defTiers(ALL[k])).includes(tier));
+ let p=0;const ans=ALL.map(()=>null);let open=false,mode=null,board=null;const keep={};
+ function draw(){if(p>=IDX.length)return finish();const i=IDX[p],q=ALL[i];el.innerHTML=`<div class="lab lq lq-quiz"><div class="lq-bar"><button class="lbk" id="lzx">← ${E(o.backLabel||'Quizzes')}</button><span class="ttl">${E(o.quiz.title)}</span><span class="cnt">Question ${p+1} of ${IDX.length}</span></div>
+  <div class="prog">${IDX.map((_,k)=>`<i class="${k<p?'d':k===p?'c':''}"></i>`).join('')}</div>
   <div class="lab-prac${open?' open':''}"><div class="lab-q"><div class="lqt">${E(q.q)}</div>${q.v?`<div class="vis">${q.v}</div>`:''}
-  ${q.t==='choice'?`<div class="chs">${q.c.map((c,k)=>`<button data-ch="${k}">${E(c)}</button>`).join('')}</div>`:`<form class="lans" id="lzf" autocomplete="off"><input class="la" id="lza" inputmode="${q.t==='number'?'decimal':'text'}" aria-label="Your answer" placeholder="Answer">${q.unit?`<span class="unit">${E(q.unit)}</span>`:''}<button class="lbtn pri" type="submit">${i<Q.length-1?'Next':'Finish'}</button></form><div class="lerr" id="lze"></div>`}
+  ${q.t==='choice'?`<div class="chs">${q.c.map((c,k)=>`<button data-ch="${k}">${E(c)}</button>`).join('')}</div>`:q.t==='open'?`<form id="lzf" autocomplete="off"><textarea id="lza" rows="4" style="width:100%;font:700 18px Nunito,sans-serif;border:3px solid var(--labline);border-radius:16px;padding:10px 14px" aria-label="Your answer" placeholder="Write your answer. You can also use Work it out."></textarea><div class="lerr" id="lze"></div><button class="lbtn pri" type="submit" style="margin-top:8px">${p<IDX.length-1?'Next':'Finish'}</button></form>`:`<form class="lans" id="lzf" autocomplete="off"><input class="la" id="lza" inputmode="${q.t==='number'?'decimal':'text'}" aria-label="Your answer" placeholder="Answer">${q.unit?`<span class="unit">${E(q.unit)}</span>`:''}<button class="lbtn pri" type="submit">${p<IDX.length-1?'Next':'Finish'}</button></form><div class="lerr" id="lze"></div>`}
   <div class="row2">${o.say?`<button class="lbtn sm" id="lzs">${U.ICON.sound}Read to me</button>`:''}<button class="lbtn sm" id="lzw">${U.ICON.work}${open?'Hide working':'Work it out'}</button></div></div>
   ${open?`<div class="lab-work"><div class="wh"><div class="tg"><button data-wm="board" class="${mode==='board'?'on':''}">Whiteboard</button> <button data-wm="paper" class="${mode==='paper'?'on':''}">Squared paper</button></div><span style="flex:1"></span><button class="lbtn sm" id="lzwx">✕</button></div><div class="wb" id="lzwb"></div></div>`:''}</div></div>`;
-  el.querySelector('#lzx').onclick=()=>{if(i===0||confirm('Leave this quiz? Your answers so far will not be saved.'))o.onBack&&o.onBack()};
-  const go=v=>{save();ans[i]={a:String(v),ok:G.check(q,v)};i++;work={};draw()};
+  el.querySelector('#lzx').onclick=()=>{if(p===0||confirm('Leave this quiz? Your answers so far will not be saved.'))o.onBack&&o.onBack()};
+  const go=v=>{save();ans[i]=q.t==='open'?{a:String(v).slice(0,600),ok:null,open:1}:{a:String(v),ok:G.check(q,v)};p++;draw()};
   el.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>go(q.c[+b.dataset.ch]));
-  const f=el.querySelector('#lzf');if(f){f.onsubmit=e=>{e.preventDefault();const v=el.querySelector('#lza').value;if(!v.trim()){el.querySelector('#lze').textContent='Type your answer first.';return}go(v)};el.querySelector('#lza').oninput=()=>{el.querySelector('#lze').textContent=''}}
+  const f=el.querySelector('#lzf');if(f){f.onsubmit=e=>{e.preventDefault();const v=el.querySelector('#lza').value;if(!v.trim()){el.querySelector('#lze').textContent='Write your answer first.';return}go(v)};el.querySelector('#lza').oninput=()=>{el.querySelector('#lze').textContent=''}}
   const s=el.querySelector('#lzs');if(s)s.onclick=()=>o.say(String(q.q).replace(/__/g,' blank ').replace(/×/g,' times ').replace(/÷/g,' divided by ').replace(/−/g,' minus '));
   el.querySelector('#lzw').onclick=()=>{save();open=!open;if(open&&!mode)mode=q.paper?'paper':'board';draw()};
   if(open){el.querySelector('#lzwx').onclick=()=>{save();open=false;draw()};el.querySelectorAll('[data-wm]').forEach(b=>b.onclick=()=>{save();mode=b.dataset.wm;draw()});board=LabBoard.mount(el.querySelector('#lzwb'),{mode,grid:'big',compact:true,state:keep[i+mode]})}else board=null}
- let work={};function save(){if(board&&mode)keep[i+mode]=board.getState()}
- function finish(){const sc=ans.filter(a=>a.ok).length;if(o.onDone)o.onDone(ans,sc,Q.length);review(el,{quiz:o.quiz,answers:ans,score:sc,onBack:o.onBack,backLabel:o.backLabel})}
+ function save(){if(board&&mode)keep[IDX[p]+mode]=board.getState()}
+ function finish(){const sc=ans.filter(a=>a&&a.ok===true).length;if(o.onDone)o.onDone(ans,sc,IDX.length);review(el,{quiz:o.quiz,answers:ans,score:sc,total:IDX.length,onBack:o.onBack,backLabel:o.backLabel})}
  draw()}
-function review(el,o){css();const Q=o.quiz.questions||[],A=o.answers||[];el.innerHTML=`<div class="lab lq"><div class="lq-bar"><button class="lbk" id="lrx">← ${E(o.backLabel||'Quizzes')}</button><span class="ttl">${E(o.quiz.title)}</span></div>
- <div class="lcard" style="text-align:center;margin-bottom:14px"><div style="font:600 44px Fredoka;color:var(--lab)">${o.score} / ${Q.length}</div><div style="font:700 17px Nunito;color:var(--labmut)">${o.score===Q.length?'Perfect score. Brilliant!':o.score>=Q.length*.7?'Great work!':'Good try. Look at the answers below, then practise in the Maths Lab.'}</div></div>
- <div class="lq-qs">${Q.map((q,k)=>{const a=A[k]||{};return `<div class="lq-qc"><div class="n">Question ${k+1} · <span class="${a.ok?'lq-ok':'lq-no'}">${a.ok?'✓ correct':'✗ not quite'}</span></div><div class="q">${E(q.q)}</div>${q.v?`<div class="v">${q.v}</div>`:''}${a.ok?'':`<div style="font:700 15px Nunito;color:#5B7177">Your answer: ${E(a.a||'—')}</div>`}<span class="a">${E(q.a)}</span></div>`}).join('')}</div></div>`;
+function review(el,o){css();const Q=o.quiz.questions||[],A=o.answers||[];const shown=Q.map((q,k)=>k).filter(k=>A[k]!=null);const tot=o.total||shown.length||Q.length,pend=shown.filter(k=>A[k]&&A[k].ok==null).length;
+ el.innerHTML=`<div class="lab lq"><div class="lq-bar"><button class="lbk" id="lrx">← ${E(o.backLabel||'Quizzes')}</button><span class="ttl">${E(o.quiz.title)}</span></div>
+ <div class="lcard" style="text-align:center;margin-bottom:14px"><div style="font:600 44px Fredoka;color:var(--lab)">${o.score} / ${tot}</div><div style="font:700 17px Nunito;color:var(--labmut)">${pend?`Your teacher will mark ${pend} answer${pend>1?'s':''}. `:''}${o.score===tot?'Perfect score. Brilliant!':o.score>=tot*.7?'Great work!':'Good try. Look at the answers below, then practise in the Maths Lab.'}</div></div>
+ <div class="lq-qs">${shown.map((k,n)=>{const q=Q[k],a=A[k]||{};const st=a.ok==null?'<span style="color:#8A6100">✎ your teacher will mark this</span>':a.ok?'<span class="lq-ok">✓ correct</span>':'<span class="lq-no">✗ not quite</span>';return `<div class="lq-qc"><div class="n">Question ${n+1} · ${st}</div><div class="q">${E(q.q)}</div>${q.v?`<div class="v">${q.v}</div>`:''}${a.ok===true?'':`<div style="font:700 15px Nunito;color:#5B7177">Your answer: ${E(a.a||'—')}</div>`}${a.ok==null?'':`<span class="a">${E(q.a)}</span>`}</div>`}).join('')}</div></div>`;
  el.querySelector('#lrx').onclick=()=>o.onBack&&o.onBack()}
 
 /* ---------- live quiz: child ---------- */
@@ -129,16 +140,16 @@ function liveKid(el,o){css();let st=null,J=null,timer=null,myI=-1,last={},score=
   const head=`<div class="lq-bar"><button class="lbk" id="llx">← Leave</button><span class="ttl">${E(J.title||'Live quiz')}</span>${st.i>=0?`<span class="cnt">Question ${st.i+1} of ${Q.length}</span>`:''}</div>`;
   if(st.phase==='wait'){el.innerHTML=`<div class="lab lq">${head}<div class="lcard" style="text-align:center;padding:40px"><h2 style="font-size:30px;color:var(--lab)">You’re in!</h2><p style="font:700 18px Nunito;color:var(--labmut)">Waiting for your teacher to start…</p></div></div>`}
   else if(st.phase==='q'){const q=Q[st.i];if(!q)return;if(A[st.i]){el.innerHTML=`<div class="lab lq">${head}<div class="lcard" style="text-align:center;padding:40px"><h2 style="font-size:28px;color:var(--lab)">Answer sent</h2><p style="font:700 18px Nunito;color:var(--labmut)">Wait for the next question.</p></div></div>`}
-   else{el.innerHTML=`<div class="lab lq">${head}<div class="lab-q"><div class="lqt">${E(q.q)}</div>${q.v?`<div class="vis">${q.v}</div>`:''}${q.t==='choice'?`<div class="chs">${q.c.map((c,k)=>`<button data-ch="${k}">${E(c)}</button>`).join('')}</div>`:`<form class="lans" id="llf" autocomplete="off"><input class="la" id="lla" inputmode="${q.t==='number'?'decimal':'text'}" aria-label="Your answer" placeholder="Answer"><button class="lbtn pri">Send</button></form><div class="lerr" id="lle"></div>`}</div></div>`;
-    const send=async v=>{const ok=G.check(q,v);A[st.i]={a:String(v),ok};if(ok)score++;last.key='';show();await o.api('mq_lq_live_answer',{p_code:o.kid,p_join:J.code,p_i:st.i,p_ans:String(v).slice(0,60),p_ok:ok})};
+   else{el.innerHTML=`<div class="lab lq">${head}<div class="lab-q"><div class="lqt">${E(q.q)}</div>${q.v?`<div class="vis">${q.v}</div>`:''}${q.t==='choice'?`<div class="chs">${q.c.map((c,k)=>`<button data-ch="${k}">${E(c)}</button>`).join('')}</div>`:q.t==='open'?`<form id="llf" autocomplete="off"><textarea id="lla" rows="3" style="width:100%;font:700 18px Nunito;border:3px solid var(--labline);border-radius:16px;padding:10px" aria-label="Your answer"></textarea><button class="lbtn pri" style="margin-top:8px">Send</button></form><div class="lerr" id="lle"></div>`:`<form class="lans" id="llf" autocomplete="off"><input class="la" id="lla" inputmode="${q.t==='number'?'decimal':'text'}" aria-label="Your answer" placeholder="Answer"><button class="lbtn pri">Send</button></form><div class="lerr" id="lle"></div>`}</div></div>`;
+    const send=async v=>{const ok=q.t==='open'?null:G.check(q,v);A[st.i]={a:String(v),ok,open:q.t==='open'?1:undefined};if(ok)score++;last.key='';show();await o.api('mq_lq_live_answer',{p_code:o.kid,p_join:J.code,p_i:st.i,p_ans:String(v).slice(0,60),p_ok:!!ok})};
     el.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>send(q.c[+b.dataset.ch]));const f=el.querySelector('#llf');if(f){f.onsubmit=e=>{e.preventDefault();const v=el.querySelector('#lla').value;if(!v.trim()){el.querySelector('#lle').textContent='Type your answer first.';return}send(v)};setTimeout(()=>{const i=el.querySelector('#lla');if(i)i.focus()},50)}}}
-  else if(st.phase==='reveal'){const q=Q[st.i],a=A[st.i];el.innerHTML=`<div class="lab lq">${head}<div class="lcard" style="text-align:center;padding:30px"><h2 style="font-size:34px;color:${a&&a.ok?'#1F6B42':'#B4381B'}">${a?a.ok?'Correct!':'Not quite':'Time’s up'}</h2><p style="font:700 18px Nunito;color:var(--labmut)">The answer is <b>${E(q.a)}</b>.</p><p style="font:800 16px Nunito;color:var(--lab)">Your score: ${score}</p></div></div>`}
+  else if(st.phase==='reveal'){const q=Q[st.i],a=A[st.i];el.innerHTML=`<div class="lab lq">${head}<div class="lcard" style="text-align:center;padding:30px">${q.t==='open'?`<h2 style="font-size:30px;color:var(--lab)">Your teacher will look at the answers</h2>`:`<h2 style="font-size:34px;color:${a&&a.ok?'#1F6B42':'#B4381B'}">${a?a.ok?'Correct!':'Not quite':'Time’s up'}</h2><p style="font:700 18px Nunito;color:var(--labmut)">The answer is <b>${E(q.a)}</b>.</p>`}<p style="font:800 16px Nunito;color:var(--lab)">Your score: ${score}</p></div></div>`}
   else if(st.phase==='end'){stop();const tot=Q.length;el.innerHTML=`<div class="lab lq">${head}<div class="lcard" style="text-align:center;padding:30px"><h2 style="font-size:34px;color:var(--lab)">Quiz finished</h2><div style="font:600 46px Fredoka;color:var(--lab)">${score} / ${tot}</div></div></div>`;
    if(!J.sent){J.sent=1;o.onEnd&&o.onEnd(J,A.map(x=>x||{a:'',ok:false}),score,tot)}}
   const lx=el.querySelector('#llx');if(lx)lx.onclick=()=>{stop();o.onBack&&o.onBack()}}
  askCode()}
 
-window.LQ={css,STRUCT,makeLesson,slideHTML,present,takeQuiz,review,liveKid,qs,slim,nextCode};
+window.LQ={TIERS,TIERN,lvl,lvName,defTiers,LEVELSET,qsAt,css,STRUCT,makeLesson,slideHTML,present,takeQuiz,review,liveKid,qs,slim,nextCode};
 
 /* =====================================================================
    Children (play.html): Lessons, Quizzes and live quizzes in the Maths Lab
@@ -157,11 +168,12 @@ async function quizzesView(){css();$('#app').innerHTML=`<div class="lab lq">${he
  $('#app').innerHTML=`<div class="lab lq">${head('Quizzes')}<div style="margin:-4px 0 14px"><button class="lbtn pri" id="kjl">Join a live quiz</button></div><div class="lq-list">${K.quizzes.length?K.quizzes.map(z=>{const r=z.result;return `<div class="item"><div style="flex:1;min-width:200px"><div class="t">${E(z.title)}</div><div class="s">${(z.questions||[]).length} questions${z.due?` · by ${E(new Date(z.due+'T12:00:00Z').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}))}`:''}</div></div>${r?`<span class="lst lexc">Done: ${r.score}/${r.total}</span><button class="lbtn sm" data-zr="${E(z.id)}">See answers</button>`:`<button class="lbtn sm pri" data-zt="${E(z.id)}">Start</button>`}</div>`}).join(''):'<p class="muted">No quizzes to do right now.</p>'}</div></div>`;
  $('#kb').onclick=()=>{V={s:'lab'};render()};$('#kjl').onclick=()=>{V={s:'lablive'};render()};
  document.querySelectorAll('[data-zt]').forEach(b=>b.onclick=()=>{V={s:'labquiz',id:b.dataset.zt};render()});
- document.querySelectorAll('[data-zr]').forEach(b=>b.onclick=()=>{const z=K.quizzes.find(x=>String(x.id)===b.dataset.zr);review($('#app'),{quiz:z,answers:z.result.answers||[],score:z.result.score,onBack:()=>{V={s:'labquizzes'};render()}})})}
+ document.querySelectorAll('[data-zr]').forEach(b=>b.onclick=()=>{const z=K.quizzes.find(x=>String(x.id)===b.dataset.zr);review($('#app'),{quiz:z,answers:z.result.answers||[],score:z.result.score,total:z.result.total,onBack:()=>{V={s:'labquizzes'};render()}})})}
 async function quizView(){if(!K.quizzes)await loadQuizzes();const z=(K.quizzes||[]).find(x=>String(x.id)===String(V.id));if(!z){V={s:'labquizzes'};return render()}
- takeQuiz($('#app'),{quiz:z,say:kidSay(),onBack:()=>{V={s:'labquizzes'};render()},onDone:async(ans,sc,tot)=>{z.result={score:sc,total:tot,answers:ans};await rpc('mq_lq_submit',{p_code:ME.code,p_quiz:z.id,p_answers:ans,p_score:sc,p_total:tot,p_mode:'homework'});labFeed(z.questions,ans)}})}
+ takeQuiz($('#app'),{quiz:z,tier:kidTier(z),say:kidSay(),onBack:()=>{V={s:'labquizzes'};render()},onDone:async(ans,sc,tot)=>{z.result={score:sc,total:tot,answers:ans};await rpc('mq_lq_submit',{p_code:ME.code,p_quiz:z.id,p_answers:ans,p_score:sc,p_total:tot,p_mode:'homework'});labFeed(z.questions,ans)}})}
+function kidTier(z){if(!z.tiered)return null;if(z.tier&&TIERS.includes(z.tier))return z.tier;const codes=[...new Set((z.questions||[]).map(q=>q.code).filter(Boolean))];if(!codes.length||!window.LabStudent||!LabStudent.recOf)return 'core';const avg=codes.reduce((t,c)=>t+((LabStudent.recOf(c)||{}).s||0),0)/codes.length;return avg>=90?'challenge':avg>=50?'core':'support'}
 function liveView(){liveKid($('#app'),{kid:ME.code,active:()=>V.s==='lablive',api:(f,a)=>rpc(f,a),onBack:()=>{V={s:'lab'};render()},onEnd:async(J,ans,sc,tot)=>{await rpc('mq_lq_submit',{p_code:ME.code,p_quiz:J.quiz_id,p_answers:ans,p_score:sc,p_total:tot,p_mode:'live'});labFeed(J.questions,ans)}})}
 /* quiz answers also count towards the child's Maths Lab scores */
-function labFeed(Q,A){try{if(!window.LabStudent||!LabStudent.feed)return;(Q||[]).forEach((q,i)=>{if(q.code&&A[i])LabStudent.feed(q.code,!!A[i].ok)})}catch(e){}}
+function labFeed(Q,A){try{if(!window.LabStudent||!LabStudent.feed)return;(Q||[]).forEach((q,i)=>{if(q.code&&A[i]&&A[i].ok!=null)LabStudent.feed(q.code,!!A[i].ok)})}catch(e){}}
 window.LQKid={render(){if(V.s==='lablessons')return lessonsView();if(V.s==='lablesson')return lessonView();if(V.s==='labquizzes')return quizzesView();if(V.s==='labquiz')return quizView();if(V.s==='lablive')return liveView()},owns:s=>/^lab(lessons|lesson|quizzes|quiz|live)$/.test(s||'')};
 })();
