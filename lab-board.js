@@ -64,6 +64,7 @@ function css(){if(cssDone)return;cssDone=true;const s=document.createElement('st
 .mlbmenu button:hover{background:#F0F6F8}
 .mlbbadge{position:absolute;left:10px;bottom:10px;background:#16323A;color:#fff;border-radius:10px;padding:4px 10px;font:800 14px Nunito,sans-serif;pointer-events:none;z-index:4}
 .mlbtxt{position:absolute;z-index:6;font:700 22px Nunito,sans-serif;border:2px solid #14A9D6;border-radius:6px;padding:2px 6px;min-width:90px;background:#fff;outline:none}
+.mlbtxt.mlbgt{border:0;border-radius:0;padding:0;min-width:0;box-sizing:border-box;background:rgba(20,169,214,.10);outline:2px dashed #14A9D6;outline-offset:0}
 .mlbform{position:absolute;z-index:31;background:#fff;border:1px solid #D3DEE2;border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.18);padding:12px;font:700 14px Nunito,sans-serif}
 .mlbform label{display:block;margin:4px 0 2px;color:#5B7177}
 .mlbform input,.mlbform select{font:700 16px Nunito,sans-serif;width:120px;padding:5px 8px;border:1px solid #C3D1D6;border-radius:8px}
@@ -189,6 +190,7 @@ function mount(host,opts){css();opts=opts||{};const mode=opts.mode==='paper'?'pa
   else if(it.k==='p'){ctx.strokeStyle=it.c;ctx.lineWidth=it.w;ctx.beginPath();it.pts.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));if(it.closed){ctx.closePath();ctx.fillStyle=it.fill||'rgba(20,169,214,.12)';ctx.fill()}ctx.stroke();ctx.fillStyle=it.c;for(const q of it.pts){ctx.beginPath();ctx.arc(q[0],q[1],3.5,0,7);ctx.fill()}
    if(st.axes&&it.closed){ctx.font='800 12px Nunito,Arial';ctx.fillStyle=it.c;for(const q of it.pts){const [x,y]=coordOf(q);ctx.fillText(`(${x}, ${y})`,q[0]+6,q[1]-6)}}}
   else if(it.k==='c'){ctx.strokeStyle=it.c;ctx.lineWidth=it.w;ctx.beginPath();ctx.arc(it.o[0],it.o[1],it.r,0,Math.PI*2);ctx.stroke();ctx.fillStyle=it.c;ctx.beginPath();ctx.arc(it.o[0],it.o[1],3,0,7);ctx.fill()}
+  else if(it.k==='t'&&it.g){ctx.fillStyle=it.c;ctx.font=`700 ${Math.round(it.cs*.66)}px Nunito,Arial`;ctx.textAlign='center';ctx.textBaseline='middle';[...it.s].forEach((ch,k)=>{if(ch!==' ')ctx.fillText(ch,it.x+k*it.cs+it.cs/2,it.y+it.cs/2+1)})}
   else if(it.k==='t'){ctx.fillStyle=it.c;ctx.font=`700 ${it.z||24}px Nunito,Arial`;ctx.textBaseline='middle';ctx.fillText(it.s,it.x,it.y)}
   ctx.restore()}
  function redraw(){ix.clearRect(0,0,SW,SH);if(mode==='paper'){const c=cell();for(const k in st.shade){const [i,j]=k.split(',').map(Number);ix.fillStyle=FILLS[st.shade[k]||0];ix.fillRect(i*c+1,j*c+1,c-1,c-1)}}
@@ -301,6 +303,7 @@ function mount(host,opts){css();opts=opts||{};const mode=opts.mode==='paper'?'pa
    else if(it.k==='l'||it.k==='m')d=segD(p,it.a,it.b);
    else if(it.k==='p'){const q=it.closed?it.pts.concat([it.pts[0]]):it.pts;for(let j=1;j<q.length;j++)d=Math.min(d,segD(p,q[j-1],q[j]))}
    else if(it.k==='c')d=Math.abs(dist(p,it.o)-it.r);
+   else if(it.k==='t'&&it.g)d=(p[0]>=it.x&&p[0]<=it.x+[...it.s].length*it.cs&&p[1]>=it.y&&p[1]<=it.y+it.cs)?0:1e9;
    else if(it.k==='t')d=(p[0]>it.x-6&&p[0]<it.x+it.s.length*14+6&&Math.abs(p[1]-it.y)<16)?0:1e9;
    if(d<12)return i}return -1}
  ink.addEventListener('pointerdown',e=>{if(menu){menu.remove();menu=null}if(sel){sel=null;renderObjs()}stage.querySelectorAll('.mlbform').forEach(f=>f.remove());
@@ -319,8 +322,15 @@ function mount(host,opts){css();opts=opts||{};const mode=opts.mode==='paper'?'pa
   push();const it={k:'s',t:tool==='eraser'?'eraser':tool,c:col,w:tool==='eraser'?size*6+10:size,p:[p]};st.items.push(it);redraw();
   drag(e,ev=>{const evs=ev.getCoalescedEvents?ev.getCoalescedEvents():[ev];for(const q of evs){const np=pt(q),lp=it.p[it.p.length-1];if(dist(np,lp)>=1.2)it.p.push(np)}redraw()},()=>changed())});
  ink.addEventListener('pointermove',e=>{if(building&&e.pointerType==='mouse'){building.hover=snap(pt(e));redraw()}});
- function textAt(p){const i=document.createElement('input');i.className='mlbtxt';i.style.left=p[0]+'px';i.style.top=(p[1]-20)+'px';i.style.color=col;i.setAttribute('aria-label','Type here');stage.appendChild(i);setTimeout(()=>i.focus(),20);
+ function textAt(p){if(mode==='paper'){gridText(p);return}const i=document.createElement('input');i.className='mlbtxt';i.style.left=p[0]+'px';i.style.top=(p[1]-20)+'px';i.style.color=col;i.setAttribute('aria-label','Type here');stage.appendChild(i);setTimeout(()=>i.focus(),20);
   let done=false;const fin=()=>{if(done)return;done=true;const s=i.value.trim();i.remove();if(s){push();st.items.push({k:'t',x:p[0]+8,y:p[1],s,c:col,z:24});changed()}};i.onkeydown=e=>{if(e.key==='Enter')fin();if(e.key==='Escape'){i.value='';fin()}};i.onblur=fin}
+ function gridText(p){const c=cell(),x=Math.floor(p[0]/c)*c,y=Math.floor(p[1]/c)*c,fs=Math.round(c*.66),ff=`700 ${fs}px "Courier New",Courier,monospace`;
+  const m=document.createElement('canvas').getContext('2d');m.font=ff;const cw=m.measureText('0').width,gap=Math.max(0,c-cw),n=Math.max(1,Math.floor((SW-x)/c));
+  const i=document.createElement('input');i.className='mlbtxt mlbgt';i.maxLength=n;i.setAttribute('aria-label','Type here. Each number or letter goes in its own square.');
+  Object.assign(i.style,{left:x+'px',top:y+'px',height:c+'px',width:Math.min(n*c,Math.max(c*6,c))+'px',font:ff,letterSpacing:gap+'px',paddingLeft:(gap/2)+'px',color:col,lineHeight:c+'px'});
+  stage.appendChild(i);i.focus();setTimeout(()=>{if(document.activeElement!==i)i.focus()},30);i.oninput=()=>{i.style.width=Math.min(n*c,Math.max(c*6,(i.value.length+2)*c))+'px'};
+  let done=false;const fin=()=>{if(done)return;done=true;const s=i.value.replace(/\s+$/,'');i.remove();if(s.trim()){push();st.items.push({k:'t',g:1,x,y,s,c:col,cs:c});changed()}};
+  i.onkeydown=e=>{if(e.key==='Enter')fin();if(e.key==='Escape'){i.value='';fin()}};i.onblur=fin}
  function reflect(){const m=st.items.find(x=>x.k==='m');if(!m){alert('First draw a mirror line with the Mirror line tool.');return}
   const [a,b]=[m.a,m.b],dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy;const rf=q=>{const t=((q[0]-a[0])*dx+(q[1]-a[1])*dy)/L,px=a[0]+t*dx,py=a[1]+t*dy;return [Math.round((2*px-q[0])*10)/10,Math.round((2*py-q[1])*10)/10]};
   const src=st.items.filter(x=>x.k!=='m'&&x.k!=='t'&&!x.ref&&!(x.k==='s'&&x.t==='eraser'));if(!src.length){alert('Draw a shape or line first, then tap Reflect.');return}
