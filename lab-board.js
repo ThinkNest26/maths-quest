@@ -339,7 +339,7 @@ function mount(host,opts){css();opts=opts||{};const mode=opts.mode==='paper'?'pa
  function setState(s){Object.assign(st,{items:[],shade:{},objs:[]},JSON.parse(JSON.stringify(s||{})));hist=[];fut=[];drawBg();changed();buildBar()}
  const ro=window.ResizeObserver?new ResizeObserver(()=>resize()):null;if(ro)ro.observe(stage);window.addEventListener('resize',resize);
  const kd=e=>{if(!document.body.contains(W)){window.removeEventListener('keydown',kd);return}if(e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();act(e.shiftKey?'redo':'undo')}if((e.key==='Delete'||e.key==='Backspace')&&sel){push();st.objs=st.objs.filter(o=>o.id!==sel);sel=null;changed()}if(e.key==='Escape')finishPoly()};window.addEventListener('keydown',kd);
- buildBar();requestAnimationFrame(()=>{resize();renderObjs();updBadge()});
+ buildBar();if(opts.view){bar.style.display='none';stage.style.pointerEvents='none';W.classList.add('mlbview')}requestAnimationFrame(()=>{resize();renderObjs();updBadge()});
  return {el:W,getState,setState,clear(){push();st.items=[];st.objs=[];st.shade={};changed()},destroy(){if(ro)ro.disconnect();window.removeEventListener('resize',resize);window.removeEventListener('keydown',kd);host.innerHTML=''},isEmpty(){return !st.items.length&&!st.objs.length&&!Object.keys(st.shade).length}}}
 /* read the bottom line of written text (grid or typed) as the answer */
 function readAnswer(state){const it=((state||{}).items||[]).filter(x=>x&&x.k==='t'&&x.s);if(!it.length)return null;const E=[];

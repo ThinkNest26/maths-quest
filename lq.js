@@ -103,6 +103,7 @@ function present(el,o){css();const L=o.lesson;let i=0,open=false,mode=null,board
  const kd=e=>{if(!document.body.contains(el)||!el.querySelector('#lqp')){window.removeEventListener('keydown',kd);return}if(/INPUT|TEXTAREA|SELECT/.test((e.target||{}).tagName||''))return;if(e.key==='ArrowRight'&&i<L.slides.length-1){save();i++;draw()}if(e.key==='ArrowLeft'&&i>0){save();i--;draw()}};window.addEventListener('keydown',kd);
  draw()}
 
+function slimWork(x){return JSON.parse(JSON.stringify(x,(k,v)=>typeof v==='number'?Math.round(v*10)/10:v))}
 /* ---------- take a quiz (one question at a time) ---------- */
 function takeQuiz(el,o){css();const ALL=o.quiz.questions||[];const tier=o.tier||null;
  const IDX=ALL.map((q,k)=>k).filter(k=>!tier||!o.quiz.tiered||(ALL[k].tiers||defTiers(ALL[k])).includes(tier));
@@ -114,13 +115,14 @@ function takeQuiz(el,o){css();const ALL=o.quiz.questions||[];const tier=o.tier||
   <div class="row2">${o.say?`<button class="lbtn sm" id="lzs">${U.ICON.sound}Read to me</button>`:''}<button class="lbtn sm" id="lzw">${U.ICON.work}${open?'Hide working':'Work it out'}</button></div></div>
   ${open?`<div class="lab-work"><div class="wh"><div class="tg"><button data-wm="board" class="${mode==='board'?'on':''}">Whiteboard</button> <button data-wm="paper" class="${mode==='paper'?'on':''}">Squared paper</button></div><span style="flex:1"></span><button class="lbtn sm" id="lzwx">✕</button></div><div class="wb" id="lzwb"></div></div>`:''}</div></div>`;
   el.querySelector('#lzx').onclick=()=>{if(p===0||confirm('Leave this quiz? Your answers so far will not be saved.'))o.onBack&&o.onBack()};
-  const go=v=>{save();ans[i]=q.t==='open'?{a:String(v).slice(0,600),ok:null,open:1}:{a:String(v),ok:G.check(q,v)};p++;draw()};
+  const go=v=>{save();const w=workOf(i);if(w&&o.onWork)try{o.onWork(i,w)}catch(e){}ans[i]=q.t==='open'?{a:String(v).slice(0,600),ok:null,open:1}:{a:String(v),ok:G.check(q,v)};if(w)ans[i].w=1;p++;draw()};
   el.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>go(q.c[+b.dataset.ch]));
   const f=el.querySelector('#lzf');if(f){f.onsubmit=e=>{e.preventDefault();const v=el.querySelector('#lza').value;if(!v.trim()){el.querySelector('#lze').textContent='Write your answer first.';return}go(v)};el.querySelector('#lza').oninput=()=>{el.querySelector('#lze').textContent=''}}
   const s=el.querySelector('#lzs');if(s)s.onclick=()=>o.say(String(q.q).replace(/__/g,' blank ').replace(/×/g,' times ').replace(/÷/g,' divided by ').replace(/−/g,' minus '));
   el.querySelector('#lzw').onclick=()=>{save();open=!open;if(open&&!mode)mode=q.paper?'paper':'board';draw()};
   if(open){el.querySelector('#lzwx').onclick=()=>{save();open=false;draw()};el.querySelectorAll('[data-wm]').forEach(b=>b.onclick=()=>{save();mode=b.dataset.wm;draw()});board=LabBoard.mount(el.querySelector('#lzwb'),{mode,grid:'big',compact:true,state:keep[i+mode],onChange:st=>{if(q.t!=='choice'&&q.t!=='open')LabBoard.autoFill(el.querySelector('#lza'),st)}})}else board=null}
  function save(){if(board&&mode)keep[IDX[p]+mode]=board.getState()}
+ function workOf(i){const has=x=>x&&((x.items||[]).length||(x.objs||[]).length||Object.keys(x.shade||{}).length);const w={};['board','paper'].forEach(m=>{const x=keep[i+m];if(has(x))w[m]=slimWork(x)});return Object.keys(w).length?w:null}
  function finish(){const sc=ans.filter(a=>a&&a.ok===true).length;if(o.onDone)o.onDone(ans,sc,IDX.length);review(el,{quiz:o.quiz,answers:ans,score:sc,total:IDX.length,onBack:o.onBack,backLabel:o.backLabel})}
  draw()}
 function review(el,o){css();const Q=o.quiz.questions||[],A=o.answers||[];const shown=Q.map((q,k)=>k).filter(k=>A[k]!=null);const tot=o.total||shown.length||Q.length,pend=shown.filter(k=>A[k]&&A[k].ok==null).length;
@@ -170,7 +172,7 @@ async function quizzesView(){css();$('#app').innerHTML=`<div class="lab lq">${he
  document.querySelectorAll('[data-zt]').forEach(b=>b.onclick=()=>{V={s:'labquiz',id:b.dataset.zt};render()});
  document.querySelectorAll('[data-zr]').forEach(b=>b.onclick=()=>{const z=K.quizzes.find(x=>String(x.id)===b.dataset.zr);review($('#app'),{quiz:z,answers:z.result.answers||[],score:z.result.score,total:z.result.total,onBack:()=>{V={s:'labquizzes'};render()}})})}
 async function quizView(){if(!K.quizzes)await loadQuizzes();const z=(K.quizzes||[]).find(x=>String(x.id)===String(V.id));if(!z){V={s:'labquizzes'};return render()}
- takeQuiz($('#app'),{quiz:z,tier:kidTier(z),say:kidSay(),onBack:()=>{V={s:'labquizzes'};render()},onDone:async(ans,sc,tot)=>{z.result={score:sc,total:tot,answers:ans};await rpc('mq_lq_submit',{p_code:ME.code,p_quiz:z.id,p_answers:ans,p_score:sc,p_total:tot,p_mode:'homework'});labFeed(z.questions,ans)}})}
+ takeQuiz($('#app'),{quiz:z,tier:kidTier(z),say:kidSay(),onWork:(qi,w)=>{rpc('mq_lq_save_work',{p_code:ME.code,p_quiz:z.id,p_q:qi,p_work:w})},onBack:()=>{V={s:'labquizzes'};render()},onDone:async(ans,sc,tot)=>{z.result={score:sc,total:tot,answers:ans};await rpc('mq_lq_submit',{p_code:ME.code,p_quiz:z.id,p_answers:ans,p_score:sc,p_total:tot,p_mode:'homework'});labFeed(z.questions,ans)}})}
 function kidTier(z){if(!z.tiered)return null;if(z.tier&&TIERS.includes(z.tier))return z.tier;const codes=[...new Set((z.questions||[]).map(q=>q.code).filter(Boolean))];if(!codes.length||!window.LabStudent||!LabStudent.recOf)return 'core';const avg=codes.reduce((t,c)=>t+((LabStudent.recOf(c)||{}).s||0),0)/codes.length;return avg>=90?'challenge':avg>=50?'core':'support'}
 function liveView(){liveKid($('#app'),{kid:ME.code,active:()=>V.s==='lablive',api:(f,a)=>rpc(f,a),onBack:()=>{V={s:'lab'};render()},onEnd:async(J,ans,sc,tot)=>{await rpc('mq_lq_submit',{p_code:ME.code,p_quiz:J.quiz_id,p_answers:ans,p_score:sc,p_total:tot,p_mode:'live'});labFeed(J.questions,ans)}})}
 /* quiz answers also count towards the child's Maths Lab scores */
