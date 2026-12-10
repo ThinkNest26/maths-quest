@@ -6,7 +6,7 @@ let LV='obj',LYEAR=null,LGRADE=null,LCLS='all',LSTRAND=null,TRY=null;
 const kidYear=k=>G.gradeYear(typeof PG==='function'?PG(k):k.grade);
 const labOf=k=>((PROG[k.id]||{}).lab)||{};
 const yName=y=>(G.YEARS.find(a=>a[0]===y)||[])[1]||y;
-function sideSwitch(){return `<div class="sidesw" role="tablist" aria-label="Choose a section">${[['quest','Quest World'],['lab','Maths Lab'],['lessons','Lessons'],['quizzes','Quizzes']].map(([k,l])=>`<button data-side="${k}" class="${window.SIDE===k?'on':''}" role="tab">${l}</button>`).join('')}</div>`}
+function sideSwitch(){css();return `<div class="sidesw" role="tablist" aria-label="Choose a section">${[['quest','Quest World'],['lab','Maths Lab'],['lessons','Lessons'],['quizzes','Quizzes']].map(([k,l])=>`<button data-side="${k}" class="${window.SIDE===k?'on':''}" role="tab">${l}</button>`).join('')}</div>`}
 function bindSide(){document.querySelectorAll('[data-side]').forEach(b=>b.onclick=()=>{setSide(b.dataset.side);render()})}
 function setSide(s){window.SIDE=s;try{sessionStorage.setItem('mq-t-side',s)}catch(e){}}
 function css(){if(document.getElementById('labtcss'))return;const st=document.createElement('style');st.id='labtcss';st.textContent=`
