@@ -119,7 +119,7 @@ function takeQuiz(el,o){css();const ALL=o.quiz.questions||[];const tier=o.tier||
   const f=el.querySelector('#lzf');if(f){f.onsubmit=e=>{e.preventDefault();const v=el.querySelector('#lza').value;if(!v.trim()){el.querySelector('#lze').textContent='Write your answer first.';return}go(v)};el.querySelector('#lza').oninput=()=>{el.querySelector('#lze').textContent=''}}
   const s=el.querySelector('#lzs');if(s)s.onclick=()=>o.say(String(q.q).replace(/__/g,' blank ').replace(/×/g,' times ').replace(/÷/g,' divided by ').replace(/−/g,' minus '));
   el.querySelector('#lzw').onclick=()=>{save();open=!open;if(open&&!mode)mode=q.paper?'paper':'board';draw()};
-  if(open){el.querySelector('#lzwx').onclick=()=>{save();open=false;draw()};el.querySelectorAll('[data-wm]').forEach(b=>b.onclick=()=>{save();mode=b.dataset.wm;draw()});board=LabBoard.mount(el.querySelector('#lzwb'),{mode,grid:'big',compact:true,state:keep[i+mode]})}else board=null}
+  if(open){el.querySelector('#lzwx').onclick=()=>{save();open=false;draw()};el.querySelectorAll('[data-wm]').forEach(b=>b.onclick=()=>{save();mode=b.dataset.wm;draw()});board=LabBoard.mount(el.querySelector('#lzwb'),{mode,grid:'big',compact:true,state:keep[i+mode],onChange:st=>{if(q.t!=='choice'&&q.t!=='open')LabBoard.autoFill(el.querySelector('#lza'),st)}})}else board=null}
  function save(){if(board&&mode)keep[IDX[p]+mode]=board.getState()}
  function finish(){const sc=ans.filter(a=>a&&a.ok===true).length;if(o.onDone)o.onDone(ans,sc,IDX.length);review(el,{quiz:o.quiz,answers:ans,score:sc,total:IDX.length,onBack:o.onBack,backLabel:o.backLabel})}
  draw()}

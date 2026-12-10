@@ -170,7 +170,7 @@ function practice(el,o){css();const obj=G.BYCODE[o.code];let rec=Object.assign({
   const hb=el.querySelector('#lhint');if(hb)hb.onclick=()=>{hintOn=!hintOn;el.querySelector('#lhb').innerHTML=hintOn?`<div class="lhnt">${E(q.h)}</div>`:''};
   const sb=el.querySelector('#lsay');if(sb)sb.onclick=()=>o.say(plain(q.q));
   if(open){el.querySelector('#lwx').onclick=()=>{keepWork();open=false;draw()};el.querySelectorAll('[data-wm]').forEach(b=>b.onclick=()=>{keepWork();mode=b.dataset.wm;draw()});
-   board=LabBoard.mount(el.querySelector('#lwb'),{mode,grid:yIdx>=5?'small':'big',compact:true,state:work[mode]})}else board=null;
+   board=LabBoard.mount(el.querySelector('#lwb'),{mode,grid:yIdx>=5?'small':'big',compact:true,state:work[mode],onChange:st=>{if(!done&&q.t!=='choice')LabBoard.autoFill(el.querySelector('#la'),st)}})}else board=null;
   if(done)showFb(done)}
  function keepWork(){if(board&&mode)work[mode]=board.getState()}
  let last=null;

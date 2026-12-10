@@ -341,5 +341,14 @@ function mount(host,opts){css();opts=opts||{};const mode=opts.mode==='paper'?'pa
  const kd=e=>{if(!document.body.contains(W)){window.removeEventListener('keydown',kd);return}if(e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();act(e.shiftKey?'redo':'undo')}if((e.key==='Delete'||e.key==='Backspace')&&sel){push();st.objs=st.objs.filter(o=>o.id!==sel);sel=null;changed()}if(e.key==='Escape')finishPoly()};window.addEventListener('keydown',kd);
  buildBar();requestAnimationFrame(()=>{resize();renderObjs();updBadge()});
  return {el:W,getState,setState,clear(){push();st.items=[];st.objs=[];st.shade={};changed()},destroy(){if(ro)ro.disconnect();window.removeEventListener('resize',resize);window.removeEventListener('keydown',kd);host.innerHTML=''},isEmpty(){return !st.items.length&&!st.objs.length&&!Object.keys(st.shade).length}}}
-window.LabBoard={mount,SHAPES};
+/* read the bottom line of written text (grid or typed) as the answer */
+function readAnswer(state){const it=((state||{}).items||[]).filter(x=>x&&x.k==='t'&&x.s);if(!it.length)return null;const E=[];
+ it.forEach(t=>{if(t.g){const c=t.cs||40;[...t.s].forEach((ch,j)=>E.push({x:t.x+j*c,y:t.y+c/2,ch,tol:c/2}))}else E.push({x:t.x,y:t.y,ch:t.s,tol:16})});
+ const my=Math.max(...E.map(e=>e.y));const row=E.filter(e=>my-e.y<e.tol).sort((a,b)=>a.x-b.x);
+ let v=row.map(e=>e.ch).join('').replace(/\s+/g,'').replace(/^=+/,'').replace(/^ans(wer)?:?/i,'');
+ if(!v||v.length>24||!/\d/.test(v))return null;return v}
+function autoFill(inp,state){if(!inp||!document.body.contains(inp))return;const v=readAnswer(state),cur=inp.value.trim(),own=cur&&cur!==(inp.dataset.auto||'');if(own)return;
+ if(v==null){if(cur&&cur===inp.dataset.auto){inp.value='';inp.dataset.auto=''}return}
+ if(v===cur)return;inp.value=v;inp.dataset.auto=v;inp.style.transition='background .6s';inp.style.background='#FFF4C2';setTimeout(()=>{inp.style.background=''},700);inp.dispatchEvent(new Event('input',{bubbles:true}))}
+window.LabBoard={mount,SHAPES,readAnswer,autoFill};
 })();
