@@ -45,7 +45,7 @@ function css(){if(cssDone)return;cssDone=true;const st=document.createElement('s
 .lab-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:4px 0 14px}
 .lab-head h1{font-size:34px;color:var(--lab)}
 .lab-head .sub{color:var(--labmut);font:700 16px Nunito,sans-serif}
-.lab-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.lab-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}
 @media(max-width:760px){.lab-tiles{grid-template-columns:1fr}}
 .lab-tile{all:unset;box-sizing:border-box;cursor:pointer;background:#fff;border:2px solid var(--labline);border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:8px;transition:transform .12s,box-shadow .12s}
 .lab-tile:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(14,94,111,.12)}
@@ -200,7 +200,11 @@ function fullBoard(el,o){css();let mode=o.mode,grid=o.grid||'big',b=null;const k
  function save(){if(!b)return;keep[mode]=b.getState();if(o.store)o.store(mode,keep[mode])}
  draw();window.addEventListener('beforeunload',save,{once:true});return {save}}
 
-window.LabUI={css,sidesHTML,objList,yearsBar,yearStats,practice,fullBoard,STATUS,ICON,E};
+const QWPIC='<div class="lpic lqw"><div class="lqwin"><img src="img/hero-wide.webp" alt=""><img class="fr" src="img/friend-square.svg" alt="" style="left:53.077%;top:69.636%;width:10.577%"><img class="fr" src="img/friend-circle.svg" alt="" style="left:61.538%;top:66.091%;width:10.923%"><img class="fr" src="img/friend-triangle.svg" alt="" style="left:69.231%;top:62.636%;width:12.154%"></div></div>';
+ICON.lesson=`<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="8" width="40" height="27" rx="3" fill="#fff" stroke="#0E5E6F" stroke-width="3"/><path d="M11 16h18M11 22h26M11 28h14" stroke="#9FCBD3" stroke-width="3" stroke-linecap="round"/><path d="M24 35v6M16 42h16" stroke="#0E5E6F" stroke-width="3" stroke-linecap="round"/><circle cx="36" cy="17" r="4" fill="#F2704E"/></svg>`;
+ICON.quiz=`<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="5" width="32" height="38" rx="4" fill="#fff" stroke="#0E5E6F" stroke-width="3"/><path d="M14 15l3 3 5-6M14 27l3 3 5-6" stroke="#2DBE6C" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M27 15h7M27 27h7M14 37h20" stroke="#9FCBD3" stroke-width="3" stroke-linecap="round"/></svg>`;
+ICON.live=`<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="7" fill="#F2704E"/><path d="M13 13a15 15 0 000 22M35 13a15 15 0 010 22M7 7a24 24 0 000 34M41 7a24 24 0 010 34" stroke="#0E5E6F" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
+window.LabUI={QWPIC,LABPIC,css,sidesHTML,objList,yearsBar,yearStats,practice,fullBoard,STATUS,ICON,E};
 
 /* =====================================================================
    Children's Maths Lab (play.html). Uses the page's ME, rpc, say, render.
@@ -226,11 +230,14 @@ async function labHome(){const y=myYear(),st=yearStats(y,LS.rec),T=labTasks();
   <button class="lab-tile" id="lt1"><div class="ic">${ICON.obj}</div><h3>Practise objectives</h3><p>Every maths objective for your grade, with new questions every time.</p></button>
   <button class="lab-tile" id="lt2"><div class="ic">${ICON.board}</div><h3>Whiteboard</h3><p>Pens, rubber and maths tools: ruler, protractor, place value, fractions and more.</p></button>
   <button class="lab-tile" id="lt3"><div class="ic">${ICON.paper}</div><h3>Maths paper</h3><p>Big or small squares for geometry, shapes, lines and graphs.</p></button>
+  <button class="lab-tile" id="lt4"><div class="ic">${ICON.lesson}</div><h3>Lessons</h3><p>Look back over lessons from your teacher.</p></button>
+  <button class="lab-tile" id="lt5"><div class="ic">${ICON.quiz}</div><h3>Quizzes</h3><p>Quizzes from your teacher, and live quizzes in class.</p></button>
+  <button class="lab-tile" id="lt6"><div class="ic">${ICON.live}</div><h3>Join a live quiz</h3><p>Type the code on your teacher’s screen.</p></button>
  </div>
  <div class="lab-stats"><div class="lab-stat"><b>${st.mastered}</b><span>mastered</span></div><div class="lab-stat"><b>${st.working}</b><span>practising</span></div><div class="lab-stat"><b>${st.answered}</b><span>questions answered</span></div></div>
  ${T.length?`<div class="lab-sec">Tasks from your teacher</div><div class="lab-tasks">${T.map(t=>{const d=labTaskDone(t);return `<div class="ltask${d?' done':''}"><div style="flex:1;min-width:0">${(t.kinds||[]).map(c=>{const o=G.BYCODE[c];const s=((LS.rec||{})[c]||{}).s||0;return o?`<div style="margin:2px 0"><span class="lchip">${c}</span> <b style="font:700 15px Nunito">${E(o.text)}</b> <small style="color:#5B7177;font-weight:800">${s}/${t.stop||80}</small></div>`:''}).join('')}${t.note?`<div style="font:700 14px Nunito;color:#5B7177;margin-top:4px">${E(t.note)}</div>`:''}${t.due?`<div style="font:800 13px Nunito;color:#8C2E15">By ${E(new Date(t.due+'T12:00:00Z').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}))}</div>`:''}</div>${d?'<span class="lst lexc">Done</span>':`<button class="lbtn sm pri" data-tk="${E(t.id)}">Start</button>`}</div>`}).join('')}</div>`:''}
  ${recent.length?`<div class="lab-sec">Carry on</div>${recent.map(([c,R])=>{const o=G.BYCODE[c],[sl,sc]=STATUS(R.s||0);return `<div class="lab-obj"><div><div class="c">${c}</div><div class="t">${E(o.text)}</div></div><div class="m"><div class="lmeter"><i style="width:${R.s||0}%"></i></div><small><span class="lst ${sc}">${sl}</span></small></div><div class="acts"><button class="lbtn sm pri" data-prac="${c}">Practise</button></div></div>`}).join('')}`:''}`);
- $('#lh0').onclick=()=>{V={s:'home'};render()};$('#lt1').onclick=()=>{V={s:'labobj'};render()};$('#lt2').onclick=()=>{V={s:'labboard'};render()};$('#lt3').onclick=()=>{V={s:'labpaper'};render()};
+ $('#lh0').onclick=()=>{V={s:'home'};render()};$('#lt1').onclick=()=>{V={s:'labobj'};render()};$('#lt2').onclick=()=>{V={s:'labboard'};render()};$('#lt3').onclick=()=>{V={s:'labpaper'};render()};$('#lt4').onclick=()=>{V={s:'lablessons'};render()};$('#lt5').onclick=()=>{V={s:'labquizzes'};render()};$('#lt6').onclick=()=>{V={s:'lablive'};render()};
  bindPrac();document.querySelectorAll('[data-tk]').forEach(b=>b.onclick=()=>{const t=labTasks().find(x=>String(x.id)===b.dataset.tk);const c=(t.kinds||[]).find(c=>(((LS.rec||{})[c]||{}).s||0)<(t.stop||80))||(t.kinds||[])[0];if(c){V={s:'labq',code:c,from:'lab'};render()}});
  if((typeof MYTASKS==='undefined'||!MYTASKS)&&typeof loadTasks==='function'){try{await loadTasks();if(V.s==='lab'&&labTasks().length)labHome()}catch(e){}}}
 function bindPrac(){document.querySelectorAll('[data-prac]').forEach(b=>b.onclick=()=>{V={s:'labq',code:b.dataset.prac,from:V.s};render()})}
@@ -242,6 +249,8 @@ function labQ(){const el=$('#app');practice(el,{code:V.code,rec:(LS.rec||{})[V.c
 function labBoard(mode){fullBoard($('#app'),{mode,grid:'big',onBack:()=>{V={s:'lab'};render()},load:m=>{try{return JSON.parse(localStorage.getItem('mq-lab-wb-'+m+'-'+ME.code)||'null')}catch(e){return null}},store:(m,s)=>{try{localStorage.setItem('mq-lab-wb-'+m+'-'+ME.code,JSON.stringify(s))}catch(e){}}})}
 async function render2(){css();if(V.s==='home'){homeView();return}
  if(!LS.loaded||LS.for!==ME.code){$('#app').innerHTML='<p class="center muted">Opening the Maths Lab…</p>';await loadRec()}
+ if(window.LQKid&&LQKid.owns(V.s))return LQKid.render();
  if(V.s==='lab')return labHome();if(V.s==='labobj')return labObj();if(V.s==='labq')return labQ();if(V.s==='labboard')return labBoard('board');if(V.s==='labpaper')return labBoard('paper');labHome()}
-window.LabStudent={render:render2,isLab:s=>s==='home'||/^lab/.test(s||'')};
+function feed(code,ok){if(!G.BYCODE[code])return;const r=Object.assign({s:0,n:0,c:0},(LS.rec||{})[code]);r.s=G.score(r.s,ok);r.n++;r.c+=ok?1:0;r.t=Math.floor(Date.now()/1000);r.b=Math.max(r.b||0,r.s);pushRec(code,r)}
+window.LabStudent={feed,render:render2,isLab:s=>s==='home'||/^lab/.test(s||'')};
 })();

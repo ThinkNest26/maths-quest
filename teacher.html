@@ -215,8 +215,10 @@ table.heat{border-collapse:separate;border-spacing:3px;width:auto}table.heat th{
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="lab-board.js?v=2"></script>
 <script src="lab-gen.js?v=1"></script>
-<script src="lab.js?v=4"></script>
-<script src="lab-teacher.js?v=1"></script>
+<script src="lab.js?v=5"></script>
+<script src="lab-teacher.js?v=2"></script>
+<script src="lq.js?v=1"></script>
+<script src="lq-teacher.js?v=1"></script>
 <script>
 window.SIDE=(()=>{try{return sessionStorage.getItem('mq-t-side')}catch(e){return null}})();window.LABTASKS=[];
 /* Add-children table (same layout as Nestopia): Student ID · First name · Last name.
@@ -460,7 +462,7 @@ async function renderGL(){if(GLON===null||Date.now()-GLONT>60000)await glOnT();
   <div class="card"><h3 class="glh3">Children</h3><div style="overflow:auto"><table><thead><tr><th>Name</th><th>Class</th><th>Test A</th><th>Test B</th>${GLG>=2?'<th>Mental maths</th>':''}<th>Area to support</th></tr></thead><tbody>${rows||`<tr><td colspan="6" class="muted">No children in ${GL(GLG)} yet.</td></tr>`}</tbody></table></div></div>
   <div class="card"><h3 class="glh3">Questions the group found hardest</h3><div style="overflow:auto">${hard}</div></div>`;
  bindTabsT();$('#glg').onchange=e=>{GLG=+e.target.value;GLCLS='all';renderGL()};$('#glcls').onchange=e=>{GLCLS=e.target.value;renderGL()}}
-function render(){if(window.LabTeacher){if(!window.SIDE){LabTeacher.renderSides();return}if(window.SIDE==='lab'){LabTeacher.renderLab();return}}if(TV==='tt'){renderTT();return}if(TV==='gl'){renderGL();return}if(TV==='teachers'){renderTeachers();return}if(TV==='school'){renderSchool();return}if(TV==='checks'){renderChecks();return}if(TV==='classes'){renderClasses();return}if(TV==='tasks'){renderTasks();return}if(TV==='child'){renderChild();return}if(TV==='class'){renderClass();return}renderList()}
+function render(){if(window.LabTeacher){if(!window.SIDE){LabTeacher.renderSides();return}if(window.SIDE==='lab'){LabTeacher.renderLab();return}if(window.SIDE==='lessons'&&window.LQTeacher){LQTeacher.renderLessons();return}if(window.SIDE==='quizzes'&&window.LQTeacher){LQTeacher.renderQuizzes();return}}if(TV==='tt'){renderTT();return}if(TV==='gl'){renderGL();return}if(TV==='teachers'){renderTeachers();return}if(TV==='school'){renderSchool();return}if(TV==='checks'){renderChecks();return}if(TV==='classes'){renderClasses();return}if(TV==='tasks'){renderTasks();return}if(TV==='child'){renderChild();return}if(TV==='class'){renderClass();return}renderList()}
 function renderList(){const vis=visible();const week=KIDS.filter(c=>PROG[c.id]&&PROG[c.id].last_seen&&Date.now()-Date.parse(PROG[c.id].last_seen)<7*864e5).length;
  const totalStars=Object.values(PROG).reduce((n,p)=>n+p.stars,0);const ans=Object.values(PROG).reduce((n,p)=>n+p.answered,0),cor=Object.values(PROG).reduce((n,p)=>n+p.correct,0);
  $('#app').innerHTML=tabsBar()+`${SCHOOL.plan==='trial'?`<div class="card" style="background:#E8F0FF;border-color:#B9CDF5"><b>Free trial:</b> ${SCHOOL.days_left} day${SCHOOL.days_left===1?'':'s'} left. <button class="b2 sm" data-plan="1" style="margin-left:6px">Choose a plan</button></div>`:''}

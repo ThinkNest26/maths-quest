@@ -6,7 +6,7 @@ let LV='obj',LYEAR=null,LGRADE=null,LCLS='all',LSTRAND=null,TRY=null;
 const kidYear=k=>G.gradeYear(typeof PG==='function'?PG(k):k.grade);
 const labOf=k=>((PROG[k.id]||{}).lab)||{};
 const yName=y=>(G.YEARS.find(a=>a[0]===y)||[])[1]||y;
-function sideSwitch(){return `<div class="sidesw" role="tablist" aria-label="Choose a side"><button data-side="quest" class="${window.SIDE==='quest'?'on':''}" role="tab">Quest World</button><button data-side="lab" class="${window.SIDE==='lab'?'on':''}" role="tab">Maths Lab</button></div>`}
+function sideSwitch(){return `<div class="sidesw" role="tablist" aria-label="Choose a section">${[['quest','Quest World'],['lab','Maths Lab'],['lessons','Lessons'],['quizzes','Quizzes']].map(([k,l])=>`<button data-side="${k}" class="${window.SIDE===k?'on':''}" role="tab">${l}</button>`).join('')}</div>`}
 function bindSide(){document.querySelectorAll('[data-side]').forEach(b=>b.onclick=()=>{setSide(b.dataset.side);render()})}
 function setSide(s){window.SIDE=s;try{sessionStorage.setItem('mq-t-side',s)}catch(e){}}
 function css(){if(document.getElementById('labtcss'))return;const st=document.createElement('style');st.id='labtcss';st.textContent=`
@@ -31,8 +31,14 @@ function grades(){return [...new Set(KIDS.map(k=>typeof PG==='function'?PG(k):k.
 function defYear(){if(LYEAR)return LYEAR;const gs=grades();LYEAR=gs.length?G.gradeYear(gs[0]):'Y1';return LYEAR}
 function tabs(){return sideSwitch()+`<div class="tabs">${[['obj','Objectives'],['class','Class progress'],['tasks','Tasks'],['board','Whiteboard'],['paper','Maths paper']].map(([k,l])=>`<button class="${LV===k||(LV==='try'&&k==='obj')?'on':''}" data-lv="${k}">${l}</button>`).join('')}</div>`}
 function bindTabs(){bindSide();document.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{LV=b.dataset.lv;TRY=null;renderLab()})}
-function renderSides(){css();U.css();$('#app').innerHTML=`<div class="lab" style="max-width:980px;margin:0 auto"><div class="lab-head"><h1 style="color:var(--sea)">Welcome to Maths Quest</h1></div><p style="font:700 17px Nunito;color:var(--muted);margin:-6px 0 14px">Choose where you want to work. You can switch at any time from the top of the page.</p></div>`+U.sidesHTML({qwText:'Classes, explorers, quest tasks, checks, times tables and GL practice.',mlText:'Every National Curriculum objective, class progress, Maths Lab tasks, whiteboard and maths paper.'});
- $('#goQuest').onclick=()=>{setSide('quest');render()};$('#goLab').onclick=()=>{setSide('lab');render()}}
+function renderSides(){css();U.css();const card=(id,cls,pic,h,p,go)=>`<button class="lab-side ${cls}" id="${id}"><div class="lpic">${pic}</div><div class="txt"><h2>${h}</h2><p>${p}</p><span class="go">${go}</span></div></button>`;
+ const pic=(ic,bg)=>`<div style="position:absolute;inset:0;background:${bg};display:flex;align-items:center;justify-content:center"><div style="width:120px;height:120px">${ic}</div></div>`;
+ $('#app').innerHTML=`<div class="lab" style="max-width:1000px;margin:0 auto"><div class="lab-head"><h1 style="color:var(--sea)">Welcome to Maths Quest</h1></div><p style="font:700 17px Nunito;color:var(--muted);margin:-6px 0 14px">Choose where you want to work. You can switch at any time from the top of the page.</p>
+ <div class="lab-sides">${U.QWPIC?`<button class="lab-side qw" id="goQuest">${U.QWPIC}<div class="txt"><h2>Quest World</h2><p>Classes, explorers, quest tasks, checks, times tables and GL practice.</p><span class="go">Open</span></div></button>`:''}
+ ${card('goLab','ml',U.LABPIC||'','Maths Lab','Every National Curriculum objective, class progress, Maths Lab tasks, whiteboard and maths paper.','Open')}
+ ${card('goLes','ml',pic(U.ICON.lesson,'linear-gradient(135deg,#E6F4F7,#F3EEFC)'),'Lessons','Build a lesson from any objective, teach it in class, and share it with children for revision.','Open')}
+ ${card('goQuiz','qw',pic(U.ICON.quiz,'linear-gradient(135deg,#FFF6DB,#E8F8EE)'),'Quizzes','Make quizzes from objectives or your own questions. Run them live in class or set them as homework.','Open')}</div></div>`;
+ $('#goQuest').onclick=()=>{setSide('quest');render()};$('#goLab').onclick=()=>{setSide('lab');render()};$('#goLes').onclick=()=>{setSide('lessons');render()};$('#goQuiz').onclick=()=>{setSide('quizzes');render()}}
 function renderLab(){css();U.css();const a=$('#app');
  if(LV==='board'||LV==='paper'){a.innerHTML=tabs()+'<div id="lfull"></div>';bindTabs();U.fullBoard($('#lfull'),{mode:LV==='paper'?'paper':'board',grid:'big',backLabel:'Objectives',onBack:()=>{LV='obj';renderLab()},
   load:m=>{try{return JSON.parse(localStorage.getItem('mq-tlab-wb-'+m)||'null')}catch(e){return null}},store:(m,s)=>{try{localStorage.setItem('mq-tlab-wb-'+m,JSON.stringify(s))}catch(e){}}});return}
@@ -91,5 +97,5 @@ function taskModal(pre){const gs=grades();if(!gs.length){toast('Add children fir
    const row={grade:g,class_name:pre.ids?'':pre.class_name,student_ids:pre.ids||[],land:'LAB',stop:pre.target,kinds:pre.codes,note:pre.note.trim(),due:pre.due||null,created_by:USER?USER.email:''};
    const {data,error}=await sb.from('mq_tasks').insert(row).select();if(error){m.textContent='Could not save the task.';m.classList.add('show');return}window.LABTASKS=[data[0]].concat(window.LABTASKS||[]);$('#modal').innerHTML='';LV='tasks';renderLab();toast('Task set ✓')}};
  draw()}
-window.LabTeacher={renderLab,renderSides,sideSwitch,bindSide,setSide};
+window.LabTeacher={css,renderLab,renderSides,sideSwitch,bindSide,setSide,taskModal};
 })();
