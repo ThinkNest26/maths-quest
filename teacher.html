@@ -215,9 +215,9 @@ table.heat{border-collapse:separate;border-spacing:3px;width:auto}table.heat th{
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="lab-board.js?v=6"></script>
 <script src="lab-gen.js?v=2"></script>
-<script src="lab.js?v=9"></script>
-<script src="lab-teacher.js?v=5"></script>
-<script src="lab-fluency.js?v=1"></script>
+<script src="lab.js?v=10"></script>
+<script src="lab-teacher.js?v=6"></script>
+<script src="lab-fluency.js?v=2"></script>
 <script src="lq-visual.js?v=1"></script>
 <script src="lq.js?v=6"></script>
 <script src="lq-teacher.js?v=5"></script>
@@ -311,7 +311,7 @@ async function start(){if(!sb){renderLogin('Could not connect.');return}
  if(!SCHOOL.active){$('#app').innerHTML=`<div class="card" style="max-width:640px;margin:30px auto;text-align:center"><h1 style="color:var(--sea)">Your Maths Quest plan has ended</h1><p>Children can't play until it is renewed. Choose a plan and we'll send your school an invoice.</p><button class="b1" id="planb">Choose a plan</button><p class="small muted" style="margin-top:12px">Questions? <a href="mailto:info@thinknesthub.com">info@thinknesthub.com</a></p></div>`;$('#planb').onclick=planModal;return}
  await load()}
 async function load(){const [{data:k},{data:p},{data:v},cl,tk,spd,cks,ckr,glr]=await Promise.all([sb.from('mq_students').select('*').order('grade').order('class_name').order('first_name'),sb.from('mq_progress').select('*'),sb.from('mq_videos').select('*').order('created_at'),sb.from('mq_classes').select('*').order('grade').order('name'),sb.from('mq_tasks').select('*').order('created_at',{ascending:false}),sb.from('mq_speed').select('*'),sb.from('mq_checks').select('*').order('created_at',{ascending:false}),sb.from('mq_check_results').select('*'),sb.from('mq_gl_results').select('*').order('created_at',{ascending:false})]);
- KIDS=k||[];PROG={};(p||[]).forEach(x=>PROG[x.student_id]=x);VIDS=v||[];CLASSES=(cl&&cl.data)||[];TASKS=((tk&&tk.data)||[]).filter(t=>t.land!=='LAB');window.LABTASKS=((tk&&tk.data)||[]).filter(t=>t.land==='LAB');CHECKS=(cks&&cks.data)||[];CRES=(ckr&&ckr.data)||[];GLR=(glr&&glr.data)||[];GLRERR=!!(glr&&glr.error);loadNC();SPEED={};((spd&&spd.data)||[]).forEach(x=>{(SPEED[x.student_id]=SPEED[x.student_id]||[]).push(x)});Promise.all([...new Set(KIDS.map(c=>PG(c)))].map(g=>content(g))).then(()=>{if(TV!=='child'&&TV!=='class')render()});render()}
+ KIDS=k||[];PROG={};(p||[]).forEach(x=>PROG[x.student_id]=x);VIDS=v||[];CLASSES=(cl&&cl.data)||[];TASKS=((tk&&tk.data)||[]).filter(t=>t.land!=='LAB'&&t.land!=='ASSESS');window.LABTASKS=((tk&&tk.data)||[]).filter(t=>t.land==='LAB');window.ASSESSTASKS=((tk&&tk.data)||[]).filter(t=>t.land==='ASSESS');CHECKS=(cks&&cks.data)||[];CRES=(ckr&&ckr.data)||[];GLR=(glr&&glr.data)||[];GLRERR=!!(glr&&glr.error);loadNC();SPEED={};((spd&&spd.data)||[]).forEach(x=>{(SPEED[x.student_id]=SPEED[x.student_id]||[]).push(x)});Promise.all([...new Set(KIDS.map(c=>PG(c)))].map(g=>content(g))).then(()=>{if(TV!=='child'&&TV!=='class')render()});render()}
 let SPEED={};
 function PG(kid){const g=kid.support&&kid.support.play_grade;return g!=null&&g!==''?+g:kid.grade}
 function supTags(kid){const u=kid.support||{},t=[];if(PG(kid)!==kid.grade)t.push('works at '+GL(PG(kid)));if(u.timer==='extra')t.push('extra time');if(u.timer==='off')t.push('no timer');if(u.big)t.push('bigger text');if(u.easy)t.push('easy-read font');if(u.read)t.push('read aloud');return t}

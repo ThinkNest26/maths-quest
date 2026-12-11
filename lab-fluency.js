@@ -3,6 +3,10 @@
 const G=window.LabGen;
 const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pk=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const hashS=s=>{let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19}return h>>>0};
+const mulb=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296};
+function withSeed(seed,fn){const o=Math.random;Math.random=mulb(hashS(seed));try{return fn()}finally{Math.random=o}}
 const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
 const fr=(n,d)=>{const g=gcd(n,d);n/=g;d/=g;return d===1?String(n):`${n}/${d}`};
 const mixed=(n,d)=>{const g=gcd(n,d);n/=g;d/=g;if(d===1)return String(n);const w=Math.floor(n/d);return w?`${w} ${n%d}/${d}`:`${n}/${d}`};
@@ -101,9 +105,9 @@ const AQ=[
 const AR_CFG={Y1:[20,20],Y2:[25,20],Y3:[25,25],Y4:[30,30],Y5:[32,30],Y6:[36,30]};
 const RE_CFG={Y1:[15,25],Y2:[18,30],Y3:[20,35],Y4:[20,35],Y5:[22,40],Y6:[24,40]};
 function arithTest(y){const n=yn(y),[cnt,min]=AR_CFG[y]||[25,25];const pool=AQ.filter(x=>x[0]<=n&&n<=x[1]+1&&x[0]>=Math.max(1,n-2));
- const lst=[];let sh=pool.slice().sort(()=>Math.random()-.5);while(lst.length<cnt){if(!sh.length)sh=pool.slice().sort(()=>Math.random()-.5);const it=sh.pop();const q=it[2]();if(q.a===''||lst.some(o=>o.q===q.q))continue;q.lvl=it[0];lst.push(q)}
+ const lst=[];let sh=shuffle(pool.slice());while(lst.length<cnt){if(!sh.length)sh=shuffle(pool.slice());const it=sh.pop();const q=it[2]();if(q.a===''||lst.some(o=>o.q===q.q))continue;q.lvl=it[0];lst.push(q)}
  lst.sort((a,b)=>a.lvl-b.lvl);return {kind:'ar',y,mins:min,qs:lst.map(q=>({q:q.q,a:q.a,t:'number',ar:1}))}}
-function reasonTest(y){const [cnt,min]=RE_CFG[y]||[20,35];const objs=G.OBJ.filter(o=>o.y===y);const by={};objs.forEach(o=>{(by[o.s]=by[o.s]||[]).push(o)});Object.values(by).forEach(a=>a.sort(()=>Math.random()-.5));
+function reasonTest(y){const [cnt,min]=RE_CFG[y]||[20,35];const objs=G.OBJ.filter(o=>o.y===y);const by={};objs.forEach(o=>{(by[o.s]=by[o.s]||[]).push(o)});Object.values(by).forEach(a=>shuffle(a));
  const strands=Object.keys(by);const out=[];let i=0,guard=0;while(out.length<cnt&&guard++<500){const s=strands[i++%strands.length],o=by[s].shift();if(!o)continue;by[s].push(o);
   let q=null;for(let k=0;k<6;k++){const x=G.make(o.code);if(x.t==='open')continue;if(!q||(x.v&&!q.v)||(/how|explain|which|there|has|buys|costs/i.test(x.q)&&!/how|which/i.test(q.q)))q=x;if(q.v&&k>1)break}
   if(q&&!out.some(z=>z.q===q.q))out.push(Object.assign({},q,{code:o.code}))}
@@ -226,19 +230,66 @@ function play(d,mode,tb){cleanup();const total=mode==='prac'?20:mode==='mtc'?25:
   try{if(typeof praise==='function'&&ok>0)praise(true)}catch(e){}}
  next()}
 
+/* ---------- termly assessments: the same paper for everyone ---------- */
+const TERMS=[[1,'Autumn'],[2,'Spring'],[3,'Summer']];
+const AKEY=(kind,y,t)=>`${kind}:${y}-T${t}`;
+function assessment(kind,y,t){const T=withSeed(`mq-assess:${kind}:${y}:T${t}:v1`,()=>kind==='ar'?arithTest(y):reasonTest(y));T.term=t;T.key=AKEY(kind,y,t);T.title=`${TERMS[t-1][1]} ${kind==='ar'?'arithmetic':'reasoning'} assessment`;return T}
+
+/* ---------- practice questions (untimed, as many as you like) ---------- */
+const ATOP=[['add','Addition'],['sub','Subtraction'],['mul','Multiplication'],['div','Division'],['fr','Fractions'],['dc','Decimals'],['pc','Percentages'],['pw','Squares and cubes'],['ord','Order of operations']];
+function topicOf(q){const s=q.q;if(/%/.test(s))return 'pc';if(/[²³]/.test(s))return 'pw';if(/\(|[+−].*[×÷]|[×÷].*[+−]/.test(s))return 'ord';if(/\d\/\d/.test(s))return 'fr';if(/\d\.\d/.test(s))return 'dc';if(/×|double/i.test(s))return 'mul';if(/÷/.test(s))return 'div';if(/−/.test(s))return 'sub';return 'add'}
+function arithPool(y){const n=yn(y);return AQ.filter(x=>x[0]<=n&&n<=x[1]+1)}
+function arithQ(y,topic){const P=arithPool(y);for(let k=0;k<80;k++){const it=pk(P),q=it[2]();if(q.a==='')continue;if(!topic||topicOf(q)===topic)return {q:q.q,a:q.a,t:'number',ar:1}}return null}
+function arithTopics(y){const seen=new Set();for(let k=0;k<400;k++){const q=arithQ(y);if(q)seen.add(topicOf(q))}return ATOP.filter(t=>seen.has(t[0]))}
+function reasonQ(y,strand){const objs=G.OBJ.filter(o=>o.y===y&&(!strand||o.s===strand));for(let k=0;k<20;k++){const o=pk(objs);const q=G.make(o.code);if(q.t==='open')continue;return Object.assign({},q,{code:o.code})}return null}
+function reasonTopics(y){return [...new Set(G.OBJ.filter(o=>o.y===y).map(o=>o.s))].map(s=>[s,G.SN[s]])}
+function practice(kind,y,topic,tname){cleanup();let q=null,n=0,ok=0,streak=0,state='ask',given='',openW=kind==='ar',mode=kind==='ar'?'paper':'board',board=null,hint=false;
+ const fresh=()=>{q=kind==='ar'?arithQ(y,topic):reasonQ(y,topic);state='ask';given='';hint=false;if(board)board=null;draw()};
+ const draw=()=>{const done=state!=='ask',right=state==='right';$('#app').innerHTML=wrap(`<div class="flu-top"><button class="lbk" id="fbk">← Practice</button><span class="flu-pill">${kind==='ar'?'Arithmetic':'Reasoning'} practice · ${E(tname||'Mixed')}</span><span style="flex:1"></span><span class="flu-pill">${ok} right of ${n}</span>${streak>=3?`<span class="flu-pill" style="background:#FFF1C2">🔥 ${streak} in a row</span>`:''}</div>
+  <div class="tst${openW?'':' noW'}"><div class="tst-q${kind==='ar'?' ar':''}" style="${done?(right?'border:3px solid #2F9E5B;background:#F2FBF5':'border:3px solid #D9472B;background:#FFF5F3'):''}"><div class="qq">${pretty(q.q)}</div>${q.v?`<div class="vv">${q.v}</div>`:''}
+   ${q.t==='choice'&&q.c?`<div class="chs">${q.c.map(c=>`<button data-ch="${E(c)}" class="${given===String(c)?'on':''}" ${done?'disabled':''}>${E(c)}</button>`).join('')}</div>`:`<input class="ans" id="tin" value="${E(given)}" placeholder="Your answer" autocomplete="off" ${done?'disabled':''} inputmode="${kind==='ar'?'decimal':'text'}">${q.unit?` <b style="font:800 20px Nunito">${E(q.unit)}</b>`:''}`}
+   ${done?`<div style="font:800 20px Nunito;margin-top:12px;color:${right?'#1F6B42':'#A3291B'}">${right?'Correct! Well done.':`Not quite. The answer is <b>${E(q.a)}${q.unit&&!/[a-z%°²³]$/i.test(q.a)?' '+E(q.unit):''}</b>`}</div>`:''}
+   ${hint&&q.h?`<div style="margin-top:10px;background:#FFF8E1;border-radius:14px;padding:10px 14px;font:800 16px Nunito;color:#6B5200">Hint: ${E(q.h)}</div>`:''}
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">${done?'<button class="lbtn pri" id="fnx">Next question →</button>':'<button class="lbtn pri" id="fck">Check</button>'}${!done&&q.h&&!hint?'<button class="lbtn" id="fht">Hint</button>':''}<button class="lbtn" id="fwk">${openW?'Hide working':'Work it out'}</button></div></div>
+   ${openW?`<div class="lab-work"><div class="wh"><div class="tg"><button data-wm="paper" class="${mode==='paper'?'on':''}">Squared paper</button> <button data-wm="board" class="${mode==='board'?'on':''}">Whiteboard</button></div></div><div id="twb" style="height:440px"></div></div>`:''}</div>`);
+  const tin=$('#tin');if(tin){tin.oninput=()=>{given=tin.value.trim()};tin.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();state==='ask'?check():fresh()}};if(!openW&&state==='ask')setTimeout(()=>tin.focus(),30)}
+  document.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>{given=b.dataset.ch;draw()});
+  const ck=$('#fck');if(ck)ck.onclick=check;const nx=$('#fnx');if(nx){nx.onclick=fresh;setTimeout(()=>nx.focus(),30)}const ht=$('#fht');if(ht)ht.onclick=()=>{hint=true;draw()};
+  $('#fwk').onclick=()=>{openW=!openW;draw()};document.querySelectorAll('[data-wm]').forEach(b=>b.onclick=()=>{mode=b.dataset.wm;draw()});
+  $('#fbk').onclick=()=>{cleanup();savePr();V={s:'labtests'};render()};
+  if(openW&&window.LabBoard){board=LabBoard.mount($('#twb'),{mode,grid:'big',compact:true,onChange:st=>{if(state==='ask'&&q.t!=='choice'&&tin)LabBoard.autoFill(tin,st)}})}};
+ const check=()=>{const tin=$('#tin');if(tin)given=tin.value.trim();if(given==='')return;let r;if(q.ar)r=same(given,q.a);else{try{r=!!G.check(q,given)}catch(e){r=same(given,q.a)}}n++;if(r){ok++;streak++}else streak=0;state=r?'right':'wrong';draw();if(n%10===0)savePr()};
+ const savePr=()=>{if(!n)return;const key='fl:pq-'+kind;const r=Object.assign({},FL[key]||{});r.n=(r.n||0)+n;r.c=(r.c||0)+ok;delete r.t;store(key,r);n=0;ok=0};
+ CLEAN.push(savePr);fresh()}
+function practiceMenu(kind,y){const T=kind==='ar'?arithTopics(y):reasonTopics(y);
+ $('#app').innerHTML=wrap(head('Tests and practice',`${kind==='ar'?'Arithmetic':'Reasoning'} practice`,`${(G.YEARS.find(a=>a[0]===y)||[])[1]||y}. Choose a topic, or mix them all. New questions every time.`)+`<div class="flu-list"><button class="flu-it" data-pt=""><h3>Mixed</h3><p>A bit of everything.</p></button>${T.map(([k,l])=>`<button class="flu-it" data-pt="${k}"><h3>${E(l)}</h3><p>${kind==='ar'?'Calculations':'Problems'} on ${E(l.toLowerCase())}.</p></button>`).join('')}</div>`);
+ $('#fbk').onclick=()=>{V={s:'labtests'};render()};document.querySelectorAll('[data-pt]').forEach(b=>b.onclick=()=>{const t=b.dataset.pt;practice(kind,y,t||null,t?(T.find(x=>x[0]===t)||[])[1]:'Mixed')})}
+let ATASKS=null;
+async function loadAssess(){try{const r=await rpc('mq_my_tasks',{p_code:ME.code});ATASKS=(Array.isArray(r&&r.data)?r.data:[]).filter(t=>t.land==='ASSESS')}catch(e){ATASKS=[]}}
+
 /* ---------- tests ---------- */
 let TY=null;
-function testsHome(){const y=TY&&AR_CFG[TY]?TY:(AR_CFG[myYear()]?myYear():'Y1');const ys=Object.keys(AR_CFG);
+function testsHome(){const my=AR_CFG[myYear()]?myYear():'Y1';const y=TY&&AR_CFG[TY]?TY:my;const ys=Object.keys(AR_CFG);
  const last=k=>{const a=FL[k];return Array.isArray(a)&&a.length?a[a.length-1]:null};const la=last('ar:'+y),lr=last('re:'+y);
- $('#app').innerHTML=wrap(head('Maths Lab','Arithmetic and reasoning tests','Practise for your maths tests. A new test every time.')+`<div class="flu-yrs">${ys.map(v=>`<button data-ty="${v}" class="${v===y?'on':''}">${E(G.YEARS.find(a=>a[0]===v)[1])}</button>`).join('')}</div>
- <div class="flu-modes"><button class="flu-mode" data-tk="ar"><h3>Arithmetic test</h3><p>${AR_CFG[y][0]} calculations · ${AR_CFG[y][1]} minutes. Show your working on squared paper.</p>${la?`<p style="margin-top:6px;color:#1F6B42">Last time: ${la.s}/${la.m}</p>`:''}</button>
- <button class="flu-mode" data-tk="re"><h3>Reasoning test</h3><p>${RE_CFG[y][0]} problems · ${RE_CFG[y][1]} minutes. Read each one carefully.</p>${lr?`<p style="margin-top:6px;color:#1F6B42">Last time: ${lr.s}/${lr.m}</p>`:''}</button></div>
- <p class="small" style="font-weight:700;color:#5B7177">Tip: you can go back and change answers before you finish. Your teacher can see your scores.</p>`);
+ const open=key=>(ATASKS||[]).some(t=>(t.kinds||[]).includes(key));
+ const acard=(kind,t)=>{const key=AKEY(kind,my,t),d=last(key),o=open(key);return `<button class="flu-it" ${d||!o?'disabled style="cursor:default;opacity:'+(d?1:.6)+'"':''} data-as="${kind}:${t}"><h3>${TERMS[t-1][1]}</h3>${d?`<span class="bst">Done · ${d.s}/${d.m}</span>`:o?'<p style="color:#1D5FD1">Ready to start</p>':'<p>Your teacher will open this.</p>'}</button>`};
+ $('#app').innerHTML=wrap(head('Maths Lab','Tests and practice','Assessments from your teacher, practice tests and lots of practice questions.')+`
+ <div class="lab-sec" style="margin-top:6px">My assessments · ${E((G.YEARS.find(a=>a[0]===my)||[])[1]||'')}</div>
+ <p class="small" style="font-weight:700;color:#5B7177;margin:2px 0 6px">Three times a year, to show how much you have grown.</p>
+ <div style="font:800 16px Nunito;margin:8px 0 4px">Arithmetic</div><div class="flu-list" style="margin-top:0">${[1,2,3].map(t=>acard('ar',t)).join('')}</div>
+ <div style="font:800 16px Nunito;margin:12px 0 4px">Reasoning</div><div class="flu-list" style="margin-top:0">${[1,2,3].map(t=>acard('re',t)).join('')}</div>
+ <div class="lab-sec" style="margin-top:22px">Practice</div><div class="flu-yrs">${ys.map(v=>`<button data-ty="${v}" class="${v===y?'on':''}">${E(G.YEARS.find(a=>a[0]===v)[1])}</button>`).join('')}</div>
+ <div class="flu-modes"><button class="flu-mode" data-pq="ar"><h3>Arithmetic practice</h3><p>As many calculations as you like, with instant feedback. Choose a topic.</p></button>
+ <button class="flu-mode" data-pq="re"><h3>Reasoning practice</h3><p>Word problems and pictures from every topic, with hints.</p></button>
+ <button class="flu-mode" data-tk="ar"><h3>Practice arithmetic test</h3><p>${AR_CFG[y][0]} calculations · ${AR_CFG[y][1]} minutes.</p>${la?`<p style="margin-top:6px;color:#1F6B42">Last time: ${la.s}/${la.m}</p>`:''}</button>
+ <button class="flu-mode" data-tk="re"><h3>Practice reasoning test</h3><p>${RE_CFG[y][0]} problems · ${RE_CFG[y][1]} minutes.</p>${lr?`<p style="margin-top:6px;color:#1F6B42">Last time: ${lr.s}/${lr.m}</p>`:''}</button></div>`);
  $('#fbk').onclick=()=>{V={s:'lab'};render()};document.querySelectorAll('[data-ty]').forEach(b=>b.onclick=()=>{TY=b.dataset.ty;testsHome()});
- document.querySelectorAll('[data-tk]').forEach(b=>b.onclick=()=>{const T=b.dataset.tk==='ar'?arithTest(y):reasonTest(y);runTest(T)})}
+ document.querySelectorAll('[data-tk]').forEach(b=>b.onclick=()=>{const T=b.dataset.tk==='ar'?arithTest(y):reasonTest(y);runTest(T)});
+ document.querySelectorAll('[data-pq]').forEach(b=>b.onclick=()=>practiceMenu(b.dataset.pq,y));
+ document.querySelectorAll('[data-as]').forEach(b=>{if(b.disabled)return;b.onclick=()=>{const [k,t]=b.dataset.as.split(':');const T=assessment(k,my,+t);if(confirm(`Start the ${T.title}? You have ${T.mins} minutes and you can only do it once.`))runTest(T,{assess:1})}})}
 function runTest(T,o){o=o||{};cleanup();const N=T.qs.length,ans=Array(N).fill(''),flag=Array(N).fill(false),work={};let i=0,left=T.mins*60,openW=T.kind==='ar',mode=T.kind==='ar'?'paper':'board',board=null,done=false;const t0=Date.now();
  const saveW=()=>{if(board&&mode)work[i+mode]=board.getState()};
- const draw=()=>{const q=T.qs[i];$('#app').innerHTML=wrap(`<div class="flu-top"><button class="lbk" id="fbk">← Leave test</button><span class="flu-pill">${T.kind==='ar'?'Arithmetic':'Reasoning'} · ${E((G.YEARS.find(a=>a[0]===T.y)||[])[1]||'')}</span><span style="flex:1"></span><span class="flu-pill t" id="ftm"></span><button class="lbtn pri" id="ffin">Finish test</button></div>
+ const draw=()=>{const q=T.qs[i];$('#app').innerHTML=wrap(`<div class="flu-top"><button class="lbk" id="fbk">← Leave test</button><span class="flu-pill">${T.title?E(T.title):(T.kind==='ar'?'Arithmetic':'Reasoning')+' · '+E((G.YEARS.find(a=>a[0]===T.y)||[])[1]||'')}</span><span style="flex:1"></span><span class="flu-pill t" id="ftm"></span><button class="lbtn pri" id="ffin">Finish test</button></div>
   <div class="tst-pal">${T.qs.map((_,k)=>`<button data-go="${k}" class="${ans[k]!==''?'dn':''}${k===i?' cur':''}${flag[k]?' fl':''}" aria-label="Question ${k+1}">${k+1}</button>`).join('')}</div>
   <div class="tst${openW?'':' noW'}"><div class="tst-q${T.kind==='ar'?' ar':''}"><div class="n">Question ${i+1} of ${N}${q.code?'':''}</div><div class="qq">${pretty(q.q)}</div>${q.v?`<div class="vv">${q.v}</div>`:''}
    ${q.t==='choice'&&q.c?`<div class="chs">${q.c.map(c=>`<button data-ch="${E(c)}" class="${ans[i]===String(c)?'on':''}">${E(c)}</button>`).join('')}</div>`:`<input class="ans" id="tin" value="${E(ans[i])}" placeholder="Your answer" autocomplete="off" inputmode="${T.kind==='ar'?'decimal':'text'}">${q.unit?` <b style="font:800 20px Nunito">${E(q.unit)}</b>`:''}${T.kind==='ar'&&/\//.test(q.a)?'<div class="small" style="font-weight:700;color:#5B7177;margin-top:6px">For fractions, type like 3/4 or 1 2/5.</div>':''}`}
@@ -257,7 +308,8 @@ function runTest(T,o){o=o||{};cleanup();const N=T.qs.length,ans=Array(N).fill(''
  const iv=setInterval(()=>{if(done)return;left--;tick();if(left<=0){finish(true)}},1000);CLEAN.push(()=>clearInterval(iv));
  function finishAsk(){const blank=ans.filter(a=>a==='').length;if(confirm(blank?`You have ${blank} question${blank>1?'s':''} without an answer. Finish the test anyway?`:'Finish the test and see your score?'))finish(false)}
  function finish(timeUp){if(done)return;done=true;saveW();cleanup();const res=T.qs.map((q,k)=>{if(ans[k]==='')return false;if(q.ar)return same(ans[k],q.a);try{return !!G.check(q,ans[k])}catch(e){return same(ans[k],q.a)}});const s=res.filter(Boolean).length,d=Math.round((Date.now()-t0)/1000);
-  if(!o.preview)store((T.kind==='ar'?'ar:':'re:')+T.y,{s,m:N,d,r:res.map(x=>x?1:0).join('')});
+  if(!o.preview)store(T.key||((T.kind==='ar'?'ar:':'re:')+T.y),{s,m:N,d,r:res.map(x=>x?1:0).join('')});
+  if(o.assess){$('#app').innerHTML=wrap(`<div class="lab-head"><button class="lbk" id="fbk">← Tests</button></div><div class="flu-res">${timeUp?'<p style="font:800 18px Nunito;color:#A3291B">Time is up!</p>':''}<div style="font:600 26px Fredoka,Nunito">${E(T.title)}</div><div class="big" style="margin-top:10px">${s}/${N}</div><p style="font:800 18px Nunito">Well done for finishing! Your teacher will go through the paper with you.</p><button class="lbtn pri" id="fbk2">Back to tests</button></div>`);$('#fbk').onclick=$('#fbk2').onclick=()=>{V={s:'labtests'};render()};return}
   if(o.onDone)return o.onDone(s,N);
   const pct=Math.round(100*s/N);
   $('#app').innerHTML=wrap(`<div class="lab-head"><button class="lbk" id="fbk">← Tests</button></div><div class="flu-res">${timeUp?'<p style="font:800 18px Nunito;color:#A3291B">Time is up!</p>':''}<div class="big">${s}/${N}</div><div style="font:800 18px Nunito;color:#5B7177">${pct}% · ${Math.floor(d/60)} min ${d%60} s</div>
@@ -267,11 +319,11 @@ function runTest(T,o){o=o||{};cleanup();const N=T.qs.length,ans=Array(N).fill(''
   $('#fbk').onclick=$('#fbk2').onclick=()=>{V={s:'labtests'};render()};$('#fag').onclick=()=>runTest(T.kind==='ar'?arithTest(T.y):reasonTest(T.y),o)}
  draw()}
 
-async function render(){css();cleanup();await loadFL();if(V.s==='labflu')return fluHome();if(V.s==='labflud')return drillMenu();if(V.s==='labtests')return testsHome();return fluHome()}
+async function render(){css();cleanup();await loadFL();if(V.s==='labtests')await loadAssess();if(V.s==='labflu')return fluHome();if(V.s==='labflud')return drillMenu();if(V.s==='labtests')return testsHome();return fluHome()}
 const owns=s=>['labflu','labflud','labtests'].includes(s);
 
 /* ---------- printable test (teachers) ---------- */
-function printTest(T,o){o=o||{};const w=window.open('','_blank');if(!w){alert('Allow pop-ups to print');return}const title=`${T.kind==='ar'?'Arithmetic':'Reasoning'} test · ${(G.YEARS.find(a=>a[0]===T.y)||[])[1]||T.y}`;
+function printTest(T,o){o=o||{};const w=window.open('','_blank');if(!w){alert('Allow pop-ups to print');return}const title=`${T.title||(T.kind==='ar'?'Arithmetic test':'Reasoning test')} · ${(G.YEARS.find(a=>a[0]===T.y)||[])[1]||T.y}`;
  const head=`${o.logo?`<div style="text-align:center"><img src="${o.logo}" alt="" style="max-height:64px;max-width:240px"></div>`:''}${o.school?`<div style="text-align:center;font-weight:800;color:#0E5E6F">${E(o.school)}</div>`:''}`;
  w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${E(title)}</title><style>body{font-family:Nunito,Arial,sans-serif;margin:24px;color:#16323A}h1{text-align:center;margin:6px 0}.top{display:flex;gap:24px;flex-wrap:wrap;margin:10px 0 16px;font-weight:700}.q{break-inside:avoid;border:1px solid #ccc;border-radius:8px;padding:10px 12px;margin:0 0 10px;display:flex;gap:10px}.q .n{font-weight:800;width:26px}.q .b{flex:1}.q .t{font-size:20px;font-weight:700}.q svg{max-width:320px!important;max-height:200px}.ab{margin-top:8px;border:1px solid #999;width:140px;height:30px;margin-left:auto}.wk{height:${T.kind==='ar'?'70':'40'}px}.pg+.pg{page-break-before:always}.frc{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1;margin:0 3px}.frc i{font-style:normal}.frc i:first-child{border-bottom:2px solid #000}.box{display:inline-block;width:1.2em;height:1.1em;border:2px solid #000;vertical-align:middle}</style></head><body>
  <div class="pg">${head}<h1>${E(title)}</h1><div class="top"><span>Name: ______________________</span><span>Class: ________</span><span>Date: ____________</span><span>Time: ${T.mins} minutes</span><span>Score: ____ / ${T.qs.length}</span></div>
@@ -279,5 +331,5 @@ function printTest(T,o){o=o||{};const w=window.open('','_blank');if(!w){alert('A
  <div class="pg"><h1>Answers: ${E(title)}</h1><ol>${T.qs.map(q=>`<li>${E(q.a)}${q.unit&&!/[a-z%°²³]$/i.test(q.a)?' '+E(q.unit):''}${q.code?` <small style="color:#888">${E(q.code)}</small>`:''}</li>`).join('')}</ol></div>
  <script>setTimeout(()=>print(),500)<\/script></body></html>`);w.document.close()}
 
-window.LabFlu={DR,DBY,drillsFor,arithTest,reasonTest,same,toNum,pretty,css,render,owns,printTest,runTest,AR_CFG,RE_CFG};
+window.LabFlu={TERMS,AKEY,assessment,arithQ,reasonQ,topicOf,DR,DBY,drillsFor,arithTest,reasonTest,same,toNum,pretty,css,render,owns,printTest,runTest,AR_CFG,RE_CFG};
 })();
