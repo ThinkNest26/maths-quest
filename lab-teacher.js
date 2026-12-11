@@ -29,7 +29,7 @@ function css(){if(document.getElementById('labtcss'))return;const st=document.cr
 const sc=s=>s==null?'lsc0':s>=100?'lsc4':s>=90?'lsc3':s>=50?'lsc2':'lsc1';
 function grades(){return [...new Set(KIDS.map(k=>typeof PG==='function'?PG(k):k.grade))].sort((a,b)=>a-b)}
 function defYear(){if(LYEAR)return LYEAR;const gs=grades();LYEAR=gs.length?G.gradeYear(gs[0]):'Y1';return LYEAR}
-function tabs(){return sideSwitch()+`<div class="tabs">${[['obj','Objectives'],['class','Class progress'],['tasks','Tasks'],['board','Whiteboard'],['paper','Maths paper']].map(([k,l])=>`<button class="${LV===k||(LV==='try'&&k==='obj')?'on':''}" data-lv="${k}">${l}</button>`).join('')}</div>`}
+function tabs(){return sideSwitch()+`<div class="tabs">${[['obj','Objectives'],['class','Class progress'],['flu','Fluency and tests'],['tasks','Tasks'],['board','Whiteboard'],['paper','Maths paper']].map(([k,l])=>`<button class="${LV===k||(LV==='try'&&k==='obj')?'on':''}" data-lv="${k}">${l}</button>`).join('')}</div>`}
 function bindTabs(){bindSide();document.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{LV=b.dataset.lv;TRY=null;renderLab()})}
 function renderSides(){css();U.css();const card=(id,cls,pic,h,p,go)=>`<button class="lab-side ${cls}" id="${id}"><div class="lpic">${pic}</div><div class="txt"><h2>${h}</h2><p>${p}</p><span class="go">${go}</span></div></button>`;
  const pic=(ic,bg)=>`<div style="position:absolute;inset:0;background:${bg};display:flex;align-items:center;justify-content:center"><div style="width:120px;height:120px">${ic}</div></div>`;
@@ -45,6 +45,7 @@ function renderLab(){css();U.css();const a=$('#app');
  if(LV==='try'&&TRY){a.innerHTML=tabs()+`<div class="small muted" style="margin:-4px 0 10px">Preview: this is what children see. Answers you give here are not saved.</div><div id="ltry"></div>`;bindTabs();U.practice($('#ltry'),{code:TRY,backLabel:'Objectives',onBack:()=>{LV='obj';TRY=null;renderLab()}});return}
  if(LV==='class')return renderClassGrid();
  if(LV==='tasks')return renderTasks();
+ if(LV==='flu')return renderFlu();
  renderObjs()}
 function renderObjs(){const y=defYear(),kids=KIDS.filter(k=>kidYear(k)===y);
  $('#app').innerHTML=tabs()+`<div class="card"><div class="row"><h2 style="color:var(--sea);font-size:22px">National Curriculum objectives</h2><div class="spacer"></div><button class="b1" id="lnt">+ New Maths Lab task</button></div>
@@ -70,6 +71,35 @@ function renderClassGrid(){const gs=grades();if(LGRADE==null||!gs.includes(LGRAD
   ${kids.length?`<div class="lgrid"><table><thead><tr><th>Child</th>${cols.map(o=>`<th title="${esc(o.text)}">${o.code.replace(/^(Y\d|EY)-/,'')}</th>`).join('')}<th>Mastered (all)</th></tr></thead><tbody>${kids.map(row).join('')}<tr><td><b>Class average</b></td>${cols.map(o=>{const v=avg(o);return `<td class="${sc(v||null)}">${v}</td>`}).join('')}<td></td></tr></tbody></table></div>
   <div class="small muted" style="margin-top:10px">${cols.map(o=>`<div><b>${o.code}</b> ${esc(o.text)}</div>`).join('')}</div>`:'<p class="muted">No children in this class yet.</p>'}</div>`;
  bindTabs();$('#lg').onchange=e=>{LGRADE=+e.target.value;LCLS='all';LSTRAND=null;renderClassGrid()};$('#lc').onchange=e=>{LCLS=e.target.value;renderClassGrid()};$('#ls').onchange=e=>{LSTRAND=e.target.value;renderClassGrid()}}
+const fluOf=k=>((PROG[k.id]||{}).fluency)||{};
+let FPY=null;
+function renderFlu(){const F=window.LabFlu;if(!F){$('#app').innerHTML=tabs()+'<div class="card"><p class="muted">Refresh the page to load this section.</p></div>';bindTabs();return}F.css();
+ const gs=grades();if(LGRADE==null||!gs.includes(LGRADE))LGRADE=gs[0];const y=LGRADE!=null?G.gradeYear(LGRADE):'Y4';
+ const cls=[...new Set(KIDS.filter(k=>(typeof PG==='function'?PG(k):k.grade)===LGRADE).map(k=>k.class_name||''))].sort();
+ const kids=KIDS.filter(k=>(typeof PG==='function'?PG(k):k.grade)===LGRADE&&(LCLS==='all'||(k.class_name||'')===LCLS)).sort((a,b)=>(a.class_name+a.first_name).localeCompare(b.class_name+b.first_name));
+ const last=(f,k)=>{const a=f[k];return Array.isArray(a)&&a.length?a[a.length-1]:null};const best=(f,k)=>{const a=f[k];return Array.isArray(a)&&a.length?a.reduce((m,x)=>!m||x.s/x.m>m.s/m.m?x:m,null):null};
+ const pc=r=>r?Math.round(100*r.s/r.m):null;const cell=r=>r?`<td class="${sc(pc(r))}" title="${r.s}/${r.m}">${r.s}/${r.m}</td>`:'<td class="lsc0">–</td>';
+ const drills=F.drillsFor(y);const py=FPY&&F.AR_CFG[FPY]?FPY:(F.AR_CFG[y]?y:'Y2');
+ const row=k=>{const f=fluOf(k);const la=last(f,'ar:'+y),lr=last(f,'re:'+y),ba=best(f,'ar:'+y),br=best(f,'re:'+y);const mt=f['fl:mtc'];const nd=drills.filter(d=>f['fl:'+d.id]).length;
+  return `<tr data-fk="${esc(k.id)}" style="cursor:pointer"><td>${esc(k.first_name)} <span class="muted small">${esc(k.class_name||'')}</span></td>${cell(la)}${cell(ba)}${cell(lr)}${cell(br)}<td>${mt&&mt.b!=null?`${mt.b}/25`:'–'}</td><td>${nd}/${drills.length}</td></tr>`};
+ $('#app').innerHTML=tabs()+`<div class="card"><div class="row" style="gap:10px;flex-wrap:wrap"><h2 style="color:var(--sea);font-size:22px">Fluency and tests</h2><div class="spacer"></div>
+  ${gs.length?`<select id="lg" aria-label="Grade" style="width:auto">${gs.map(g=>`<option value="${g}" ${g===LGRADE?'selected':''}>${GL(g)}</option>`).join('')}</select><select id="lc" aria-label="Class" style="width:auto"><option value="all">All classes</option>${cls.map(c=>`<option value="${esc(c)}" ${c===LCLS?'selected':''}>${c?'Class '+esc(c):'No class'}</option>`).join('')}</select>`:''}</div>
+  <p class="muted small" style="margin:6px 0 10px">Children find <b>Mental maths</b> and <b>Arithmetic and reasoning tests</b> in their Maths Lab. Every test is new each time. Tap a child to see all their results.</p>
+  ${kids.length?`<div class="lgrid"><table><thead><tr><th>Child</th><th>Arithmetic: last</th><th>Arithmetic: best</th><th>Reasoning: last</th><th>Reasoning: best</th><th>Tables check best</th><th>Fluency drills tried</th></tr></thead><tbody>${kids.map(row).join('')}</tbody></table></div>`:'<p class="muted">No children in this grade yet.</p>'}
+  <h3 style="color:var(--sea);font-family:Fredoka;margin-top:18px">Print a test paper</h3><p class="muted small">A new paper is made each time, with the answers on the last page.</p>
+  <div class="row" style="gap:8px;flex-wrap:wrap"><select id="fpy" style="width:auto">${Object.keys(F.AR_CFG).map(v=>`<option value="${v}" ${v===py?'selected':''}>${esc(G.YEARS.find(a=>a[0]===v)[1])} (${v})</option>`).join('')}</select><button class="b2" id="fpa">Print arithmetic test</button><button class="b2" id="fpr">Print reasoning test</button></div>
+  <h3 style="color:var(--sea);font-family:Fredoka;margin-top:18px">Fluency drills for ${esc(GL(LGRADE))}</h3><div class="small muted">${drills.map(d=>`<div><b>${esc(d.name)}</b>: ${esc(d.d)}</div>`).join('')}</div></div>`;
+ bindTabs();const lg=$('#lg');if(lg)lg.onchange=e=>{LGRADE=+e.target.value;LCLS='all';renderFlu()};const lc=$('#lc');if(lc)lc.onchange=e=>{LCLS=e.target.value;renderFlu()};
+ $('#fpy').onchange=e=>{FPY=e.target.value};
+ const pr=async kind=>{const yy=$('#fpy').value;let logo=null;try{const r=await sb.from('mq_lq_settings').select('levels').limit(1);const lv=r.data&&r.data[0]&&r.data[0].levels;if(lv&&typeof lv._logo==='string')logo=lv._logo}catch(e){}F.printTest(kind==='ar'?F.arithTest(yy):F.reasonTest(yy),{logo,school:(typeof SCHOOL!=='undefined'&&SCHOOL&&SCHOOL.name)||''})};
+ $('#fpa').onclick=()=>pr('ar');$('#fpr').onclick=()=>pr('re');
+ document.querySelectorAll('[data-fk]').forEach(tr=>tr.onclick=()=>{const k=KIDS.find(x=>String(x.id)===tr.dataset.fk);if(!k)return;const f=fluOf(k);const dt=t=>t?new Date(t*1000).toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'';
+  const hist=key=>{const a=Array.isArray(f[key])?f[key]:[];return a.length?a.slice().reverse().map(r=>`<span class="lchip" title="${dt(r.t)}">${r.s}/${r.m} <small>${dt(r.t)}</small></span>`).join(' '):'<span class="muted small">Not tried yet</span>'};
+  const fl=Object.entries(f).filter(([key])=>/^fl:/.test(key)).map(([key,r])=>{const id=key.slice(3).split('-')[0],tb=key.split('-')[1],d=F.DBY[id];if(!d)return '';return `<tr><td>${esc(d.name)}${tb?` (${tb} times table)`:''}</td><td>${r.cb!=null?r.cb:'–'}</td><td>${r.cl!=null?r.cl:'–'}</td><td>${r.b!=null?r.b+'/25':'–'}</td><td>${r.pa!=null?r.pa+'%':'–'}</td><td>${r.n||0}</td><td>${dt(r.t)}</td></tr>`}).join('');
+  $('#modal').innerHTML=`<div class="modal"><div class="card" style="max-width:820px;width:96vw;max-height:92vh;overflow:auto"><div class="row"><h2 style="color:var(--sea)">${esc(k.first_name)}: fluency and tests</h2><div class="spacer"></div><button class="b2" id="fmx">Close</button></div>
+   ${Object.keys(F.AR_CFG).filter(v=>(f['ar:'+v]||[]).length||(f['re:'+v]||[]).length||v===y).map(v=>`<h3 style="font-family:Fredoka;color:var(--sea);margin:12px 0 4px">${esc(G.YEARS.find(a=>a[0]===v)[1])} tests</h3><div style="margin:4px 0"><b>Arithmetic:</b> ${hist('ar:'+v)}</div><div style="margin:4px 0"><b>Reasoning:</b> ${hist('re:'+v)}</div>`).join('')}
+   <h3 style="font-family:Fredoka;color:var(--sea);margin:14px 0 4px">Mental maths</h3>${fl?`<div class="lgrid"><table><thead><tr><th>Drill</th><th>Best in 60 s</th><th>Last in 60 s</th><th>Tables check</th><th>Practice score</th><th>Times</th><th>Last</th></tr></thead><tbody>${fl}</tbody></table></div>`:'<p class="muted">No mental maths yet.</p>'}</div></div>`;
+  $('#fmx').onclick=()=>$('#modal').innerHTML=''})}
 function tkKids(t){return t.student_ids&&t.student_ids.length?KIDS.filter(k=>t.student_ids.includes(k.id)):KIDS.filter(k=>k.grade===t.grade&&k.class_name===t.class_name)}
 function tkDone(t,k){const L=labOf(k);return (t.kinds||[]).every(c=>((L[c]||{}).s||0)>=(t.stop||80))}
 function renderTasks(){const T=window.LABTASKS||[];
