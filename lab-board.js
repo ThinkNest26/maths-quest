@@ -347,34 +347,44 @@ function readText(state){const it=((state||{}).items||[]).filter(x=>x&&x.k==='t'
  it.forEach(t=>{if(t.g){const c=t.cs||40;[...t.s].forEach((ch,j)=>E.push({x:t.x+j*c,y:t.y+c/2,ch,tol:c/2}))}else E.push({x:t.x,y:t.y-8,ch:t.s,tol:16})});
  const my=Math.max(...E.map(e=>e.y));const row=E.filter(e=>my-e.y<e.tol).sort((a,b)=>a.x-b.x);
  let v=row.map(e=>e.ch).join('').replace(/\s+/g,'').replace(/^=+/,'').replace(/^ans(wer)?:?/i,'');
- if(!v||v.length>24||!/\d/.test(v))return null;return {v,y:my}}
+ if(!v||v.length>24)return null;return {v,y:my}}
 function readAnswer(state){const r=readText(state);return r?r.v:null}
 /* handwriting (pencil or marker): split the bottom line into digits and read each one */
 let NET=null,NETP=null;
 function loadNet(){if(NET)return Promise.resolve(NET);if(NETP)return NETP;NETP=new Promise((res,rej)=>{const go=()=>{try{NET=window.LabDigitsNet.map(L=>{const b=atob(L.w),w=new Float32Array(b.length);for(let i=0;i<b.length;i++){let v=b.charCodeAt(i);if(v>127)v-=256;w[i]=v*L.s}return {r:L.r,c:L.c,w,b:L.b}});res(NET)}catch(e){NETP=null;rej(e)}};
- if(window.LabDigitsNet)return go();const sc=document.createElement('script');sc.src='lab-digits-net.js?v=1';sc.onload=go;sc.onerror=()=>{NETP=null;rej(new Error('net'))};document.head.appendChild(sc)});return NETP}
+ if(window.LabDigitsNet)return go();const sc=document.createElement('script');sc.src='lab-digits-net.js?v=2';sc.onload=go;sc.onerror=()=>{NETP=null;rej(new Error('net'))};document.head.appendChild(sc)});return NETP}
 function predict(x){let a=x;NET.forEach((L,k)=>{const o=new Float32Array(L.c);for(let j=0;j<L.c;j++)o[j]=L.b[j];for(let i=0;i<L.r;i++){const v=a[i];if(!v)continue;const off=i*L.c;for(let j=0;j<L.c;j++)o[j]+=v*L.w[off+j]}if(k<NET.length-1)for(let j=0;j<L.c;j++)if(o[j]<0)o[j]=0;a=o});let m=0;for(let j=1;j<a.length;j++)if(a[j]>a[m])m=j;return m}
+function strokeInfo(st){let x1=1e9,y1=1e9,x2=-1e9,y2=-1e9,len=0;st.p.forEach(([x,y],k)=>{if(x<x1)x1=x;if(x>x2)x2=x;if(y<y1)y1=y;if(y>y2)y2=y;if(k){const [a,b]=st.p[k-1];len+=Math.hypot(x-a,y-b)}});
+ const [a,b]=st.p[0],[c,d]=st.p[st.p.length-1],ch=Math.hypot(c-a,d-b);return {st,x1,y1,x2,y2,w:x2-x1,h:y2-y1,len,ch,str:len>0?ch/len:1,ang:Math.abs(Math.atan2(d-b,c-a)*180/Math.PI)%180}}
+const flat=s=>Math.min(s.ang,180-s.ang),steep=s=>flat(s)>50;
 function inkChars(state){const all=((state||{}).items||[]).filter(x=>x&&x.k==='s'&&x.p&&x.p.length);const ink=all.filter(x=>x.t!=='eraser'&&x.t!=='hl');if(!ink.length)return null;
- const S=ink.map(st=>{let x1=1e9,y1=1e9,x2=-1e9,y2=-1e9;st.p.forEach(([x,y])=>{if(x<x1)x1=x;if(x>x2)x2=x;if(y<y1)y1=y;if(y>y2)y2=y});return {st,x1,y1,x2,y2,w:x2-x1,h:y2-y1}});
- const hs=S.map(s=>s.h).filter(h=>h>8).sort((a,b)=>a-b),mh=hs.length?hs[hs.length>>1]:20;
- const T=S.filter(s=>!(s.w>Math.max(2.2*mh,2.5*s.h)&&s.h<0.6*mh));if(!T.length)return null;
+ const S=ink.map(strokeInfo);const hs=S.filter(s=>!(s.str>.85&&flat(s)<35&&s.ch>60)).map(s=>Math.max(s.h,s.w*.8)).filter(h=>h>8).sort((a,b)=>a-b),mh=hs.length?hs[hs.length>>1]:40;
+ /* lines drawn under a sum (long and fairly straight) are not part of any number */
+ const T=S.filter(s=>!(s.str>.85&&flat(s)<38&&s.ch>1.6*mh));if(!T.length)return null;
  const P=T.map((_,i)=>i),f=i=>P[i]===i?i:(P[i]=f(P[i])),U=(a,b)=>{P[f(a)]=f(b)};
  for(let i=0;i<T.length;i++)for(let j=i+1;j<T.length;j++){const A=T[i],B=T[j];const ox=Math.min(A.x2,B.x2)-Math.max(A.x1,B.x1),oy=Math.min(A.y2,B.y2)-Math.max(A.y1,B.y1);const mw=Math.max(4,Math.min(A.w,B.w));
   if(ox>=-3&&ox>=0.35*mw-3&&oy>-0.35*mh)U(i,j)}
  const G={};T.forEach((s,i)=>{const r=f(i);(G[r]=G[r]||[]).push(s)});
- return {mh,all,chars:Object.values(G).map(g=>({g,x1:Math.min(...g.map(s=>s.x1)),y1:Math.min(...g.map(s=>s.y1)),x2:Math.max(...g.map(s=>s.x2)),y2:Math.max(...g.map(s=>s.y2))}))}}
+ const chars=Object.values(G).map(g=>{const c={g,x1:Math.min(...g.map(s=>s.x1)),y1:Math.min(...g.map(s=>s.y1)),x2:Math.max(...g.map(s=>s.x2)),y2:Math.max(...g.map(s=>s.y2))};const w=c.x2-c.x1,h=c.y2-c.y1,sz=Math.max(w,h);
+  if(g.length===2&&g.every(s=>s.str>.8)&&g.some(s=>flat(s)<35)&&g.some(steep)&&sz<0.9*mh)c.kind='+';
+  else if(g.length===1&&g[0].str>.85&&flat(g[0])<30&&sz>0.2*mh)c.kind='-';
+  else if(g.length===1&&g[0].str>.85&&steep(g[0])&&h>0.45*mh)c.kind='1';
+  else if(sz<0.22*mh)c.kind='.';
+  else if(w<0.28*h)c.kind='1';
+  else c.kind='d';return c});
+ return {mh,all,chars}}
 function charPixels(c,all){const w=Math.max(c.x2-c.x1,1),h=Math.max(c.y2-c.y1,1),sc=20/Math.max(w,h);
  const draw=(dx,dy)=>{const cv=document.createElement('canvas');cv.width=cv.height=28;const x=cv.getContext('2d');x.lineCap=x.lineJoin='round';x.setTransform(sc,0,0,sc,14-sc*(c.x1+w/2)+dx,14-sc*(c.y1+h/2)+dy);
   all.forEach(st=>{if(st.t==='hl')return;const own=c.g.some(s=>s.st===st);if(st.t!=='eraser'&&!own)return;x.globalCompositeOperation=st.t==='eraser'?'destination-out':'source-over';x.strokeStyle='#000';x.lineWidth=st.t==='eraser'?st.w:2.4/sc;x.beginPath();st.p.forEach(([a,b],k)=>k?x.lineTo(a,b):x.moveTo(a,b));if(st.p.length===1)x.lineTo(st.p[0][0]+.1,st.p[0][1]);x.stroke()});
   const d=x.getImageData(0,0,28,28).data,o=new Float32Array(784);for(let i=0;i<784;i++)o[i]=d[i*4+3]/255;return o};
  let o=draw(0,0),m=0,sx=0,sy=0;for(let i=0;i<784;i++){m+=o[i];sx+=o[i]*(i%28);sy+=o[i]*Math.floor(i/28)}if(!m)return null;const dx=Math.round(14-sx/m),dy=Math.round(14-sy/m);if(dx||dy)o=draw(dx,dy);return o}
 async function readInk(state){const R=inkChars(state);if(!R)return null;const {chars,mh,all}=R;
- const big=chars.filter(c=>Math.max(c.x2-c.x1,c.y2-c.y1)>=0.3*mh);if(!big.length)return null;
- const low=big.reduce((a,b)=>((b.y1+b.y2)/2>(a.y1+a.y2)/2?b:a));const cy=(low.y1+low.y2)/2,lh=Math.max(low.y2-low.y1,mh*.6);
- const row=chars.filter(c=>Math.abs((c.y1+c.y2)/2-cy)<0.6*lh||(c.y2<=low.y2+0.2*lh&&c.y2>=cy&&Math.max(c.x2-c.x1,c.y2-c.y1)<0.3*mh)).sort((a,b)=>a.x1-b.x1);
- if(!row.length||row.length>10)return null;await loadNet();let v='';
- for(const c of row){const sz=Math.max(c.x2-c.x1,c.y2-c.y1);if(sz<0.3*mh){if(c.y1>cy)v+='.';continue}if((c.x2-c.x1)<0.38*(c.y2-c.y1)){v+='1';continue}const px=charPixels(c,all);if(!px)continue;v+=String(predict(px))}
- v=v.replace(/^\.+|\.+$/g,'');if(!/\d/.test(v))return null;return {v,y:low.y2}}
+ const main=chars.filter(c=>c.kind!=='.');if(!main.length)return null;
+ const low=main.reduce((a,b)=>((b.y1+b.y2)/2>(a.y1+a.y2)/2?b:a));const cy=(low.y1+low.y2)/2,lh=Math.max(low.y2-low.y1,mh*.6);
+ const row=chars.filter(c=>c.kind==='.'?(c.y2<=cy+0.7*lh&&c.y1>=cy-0.1*lh):Math.abs((c.y1+c.y2)/2-cy)<0.6*lh).sort((a,b)=>a.x1-b.x1);
+ if(!row.length||row.length>12)return null;if(row.some(c=>c.kind==='d'))await loadNet();let v='';
+ for(const c of row){if(c.kind==='d'){const px=charPixels(c,all);if(px)v+=String(predict(px))}else v+=c.kind}
+ v=v.replace(/^\.+|\.+$/g,'');if(!/[\d+\-]/.test(v))return null;return {v,y:low.y2}}
 function autoFill(inp,state){if(!inp||!document.body.contains(inp))return;const tok=(inp._afTok||0)+1;inp._afTok=tok;clearTimeout(inp._afT);
  inp._afT=setTimeout(async()=>{let r=readText(state),k=null;try{k=await readInk(state)}catch(e){}if(inp._afTok!==tok||!document.body.contains(inp))return;
   if(k&&(!r||k.y>r.y))r=k;const v=r?r.v:null;const cur=inp.value.trim(),own=cur&&cur!==(inp.dataset.auto||'');if(own)return;
