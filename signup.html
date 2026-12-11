@@ -67,20 +67,29 @@ const SUPABASE_URL='https://xpbkdnkfufkahaszfycd.supabase.co',SUPABASE_KEY='sb_p
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
 let sb=null;try{sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY)}catch(e){}
 const mk=s=>(s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').replace(/-(school|primary|academy|the)(?=-|$)/g,'').slice(0,34).replace(/-+$/,'')||'school');
+const PLAN=(new URLSearchParams(location.search).get('plan')||'').toLowerCase(),FAM=PLAN==='single'||PLAN==='family';
+if(FAM){document.title='Start your free family trial · Maths Quest';const h=document.querySelector('#formcard h1');if(h)h.textContent='Start your free 7-day trial';
+ const pn=PLAN==='family'?'Family plan (up to 4 children)':'One child plan';const sub=document.querySelector('#formcard p.muted');if(sub)sub.innerHTML=`<b>${pn}</b> · Everything is unlocked. No card needed.`;
+ const L=(id,t,ph)=>{const l=document.querySelector(`label[for="${id}"]`);if(l)l.textContent=t;const i=$('#'+id);if(i&&ph!=null)i.placeholder=ph};
+ L('name','Family name','e.g. The Ahmed family');$('#name').setAttribute('autocomplete','family-name');L('contact','Your name','e.g. Sara Ahmed');L('email','Your email');
+ const r=$('#role');if(r){r.value='Parent';r.parentElement.style.display='none'}
+ const ag=document.querySelector('.agree span');if(ag)ag.innerHTML='I agree to the <a href="terms.html" target="_blank">terms</a> and have read the <a href="privacy.html" target="_blank">privacy notice</a>. I am the parent or carer of the children I will add.';
+ const side=document.querySelectorAll('main .card')[1];if(side){side.querySelector('h2').textContent='What your family gets';side.querySelector('ul').innerHTML=['All 7 maths lands for KG1 to Grade 5, linked to the National Curriculum','Maths Lab: every objective with lots of practice, a whiteboard and squared paper','Mental maths, times tables, arithmetic and reasoning tests','Kate’s UK voice, pictures and “Show me how” worked steps','A code for each child, and progress you can follow',PLAN==='family'?'Up to 4 children on one account':'1 child'].map(x=>`<li>${x}</li>`).join('');const ps=side.querySelectorAll('p.small');if(ps[0])ps[0].textContent='After 7 days, choose your plan to keep going. Nothing is lost.'}
+ const bk=document.querySelector('a.back');if(bk)bk.href='./#plans';const go=$('#go');if(go)go.textContent='Start my free family trial';const si=[...document.querySelectorAll('#f p.small')].pop();if(si)si.innerHTML='Already have an account? <a href="teacher.html">Sign in</a>'}
 function msg(t,ok){const m=$('#msg');m.textContent=t;m.className='msg show '+(ok?'ok':'bad')}
 async function freeSlug(base){if(base.length<3)base=base+'-mq';for(let i=0;i<6;i++){const v=i?base+'-'+Math.floor(Math.random()*900+100):base;const {data}=await sb.rpc('slug_free',{p_slug:v});if(data)return v}return base+'-'+Date.now().toString(36)}
 $('#f').addEventListener('submit',async e=>{e.preventDefault();if(!sb){msg('Can’t connect right now. Please try again later.');return}
  const name=$('#name').value.trim(),contact=$('#contact').value.trim(),email=$('#email').value.trim(),password=$('#pw').value;
- if(name.length<3){msg('Please type your school’s name.');return}if(contact.length<2){msg('Please type your name.');return}
+ if(name.length<3){msg(FAM?'Please type a family name, for example The Ahmed family.':'Please type your school’s name.');return}if(contact.length<2){msg('Please type your name.');return}
  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){msg('Please type a valid email address.');return}if(password.length<8){msg('Your password needs at least 8 characters.');return}
  if(!$('#ok').checked){msg('Please tick the box to agree to the terms.');return}
- const b=$('#go');b.disabled=true;b.textContent='Setting up your school…';
- const school={name,slug:await freeSlug(mk(name)),contact:contact+($('#role').value.trim()?' ('+$('#role').value.trim()+')':''),phone:$('#phone').value.trim(),city:$('#city').value.trim(),product:'mq'};
+ const b=$('#go');b.disabled=true;b.textContent=FAM?'Setting up your family account…':'Setting up your school…';
+ const school={name,slug:await freeSlug(mk(name)),contact:contact+(FAM?' (Parent, '+(PLAN==='family'?'Family plan':'One child plan')+')':($('#role').value.trim()?' ('+$('#role').value.trim()+')':'')),phone:$('#phone').value.trim(),city:$('#city').value.trim(),product:'mq'};
  const back=location.href.replace(/signup\.html.*$/,'teacher.html');
  const {data,error}=await sb.auth.signUp({email,password,options:{data:{new_school:school},emailRedirectTo:back}});
- if(error){b.disabled=false;b.textContent='Start my free trial';msg(/registered|exists/i.test(error.message)?'That email already has an account. Please sign in on the teacher page.':'Couldn’t sign up: '+error.message);return}
+ if(error){b.disabled=false;b.textContent=FAM?'Start my free family trial':'Start my free trial';msg(/registered|exists/i.test(error.message)?'That email already has an account. Please sign in on the teacher page.':'Couldn’t sign up: '+error.message);return}
  if(data.session){const {data:r}=await sb.rpc('mq_create_school',{p_name:school.name,p_slug:school.slug,p_contact_name:school.contact,p_phone:school.phone,p_city:school.city});
   if(r&&r.ok){location.href='teacher.html';return}b.disabled=false;b.textContent='Start my free trial';msg('Something went wrong. Please try again.');return}
- $('#formcard').innerHTML=`<div style="text-align:center;padding:20px 0"><div style="font-size:64px">📧</div><h1 style="font-size:28px;margin:10px 0">Check your email!</h1><p>We sent a link to <b>${esc(email)}</b>.</p><p>Click it to finish setting up <b>${esc(name)}</b>. You’ll go straight to your teacher page.</p><p class="small muted">Can’t find it? Check your spam folder.</p></div>`});
+ $('#formcard').innerHTML=`<div style="text-align:center;padding:20px 0"><div style="font-size:64px">📧</div><h1 style="font-size:28px;margin:10px 0">Check your email!</h1><p>We sent a link to <b>${esc(email)}</b>.</p><p>Click it to finish setting up <b>${esc(name)}</b>. You’ll go straight to your ${FAM?'Maths Quest page, where you can add your children':'teacher page'}.</p><p class="small muted">Can’t find it? Check your spam folder.</p></div>`});
 })();
 </script></body></html>
