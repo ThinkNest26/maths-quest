@@ -28,6 +28,35 @@ function css(){U.css();if(cssDone)return;cssDone=true;const st=document.createEl
 .lq-qc .chs{font:700 15px Nunito,sans-serif;color:var(--labmut)}
 .lq-we{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
 .lq-notes{margin-top:14px;background:#FFF8E1;border-radius:14px;padding:10px 14px;font:700 15px Nunito,sans-serif;color:#6B5200}
+.lq-slide.th{border:0;padding:0;overflow:hidden;box-shadow:0 6px 22px rgba(22,50,58,.10);background:#fff}
+.lq-slide.th .thb{background:var(--tb);border-bottom:5px solid var(--tc);padding:18px 26px 14px 26px;display:flex;gap:16px;align-items:flex-end;position:relative}
+.lq-slide.th .thb .tx{flex:1;min-width:0}
+.lq-slide.th .step{background:var(--tc);color:#fff}
+.lq-slide.th h2{color:var(--labink);margin:0}
+.lq-slide.th .pal{display:flex;align-items:flex-end;gap:8px;flex:0 0 auto}
+.lq-slide.th .pal img{width:84px;height:84px;object-fit:contain;margin-bottom:-14px}
+.lq-slide.th .pal .bub{background:#fff;border:3px solid var(--tc);border-radius:18px 18px 18px 4px;padding:8px 12px;font:800 15px/1.3 Nunito,sans-serif;color:var(--labink);max-width:220px;margin-bottom:46px}
+.lq-slide.th .inn{padding:20px 26px 24px}
+.lq-slide.th .lq-qc{border-color:var(--tb);border-width:3px;background:#fff;box-shadow:0 3px 0 var(--tb)}
+.lq-slide.th .lq-qc .n{color:var(--tc)}
+.lq-crit{display:grid;gap:10px;margin:8px 0 6px}
+.lq-crit div{display:flex;gap:12px;align-items:center;background:var(--tb);border-radius:16px;padding:12px 16px;font:800 clamp(17px,1.9vw,22px) Nunito,sans-serif}
+.lq-crit div b{flex:0 0 34px;height:34px;border-radius:50%;background:var(--tc);color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px}
+.lq-wal{font:600 clamp(22px,2.6vw,30px)/1.3 Fredoka,Nunito,sans-serif;background:#fff;border:3px dashed var(--tc);border-radius:18px;padding:14px 18px;margin-bottom:12px}
+.lq-wal small{display:block;font:800 14px Nunito,sans-serif;color:var(--tc);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+.lq-kw{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.lq-kw span{background:#fff;border:2px solid var(--tc);color:var(--tc);border-radius:999px;padding:5px 14px;font:800 15px Nunito,sans-serif}
+.lq-kw em{font:800 14px Nunito,sans-serif;color:var(--labmut);font-style:normal;margin-right:4px}
+.lq-mod{background:#FBFDFD;border:3px solid var(--tb);border-radius:20px;padding:16px}
+.lq-mod .mt{font:600 clamp(20px,2.2vw,26px) Fredoka,Nunito,sans-serif;text-align:center;margin-bottom:8px;color:var(--tc)}
+.lq-mod .fr{display:none}.lq-mod .fr.on{display:block}
+.lq-mod .fr svg{max-height:380px}
+.lq-mod .say{margin-top:12px;background:var(--tb);border-radius:16px;padding:12px 16px;font:800 clamp(17px,1.9vw,22px)/1.4 Nunito,sans-serif;display:flex;gap:10px;align-items:flex-start}
+.lq-mod .say b{flex:0 0 auto;background:var(--tc);color:#fff;border-radius:10px;padding:2px 10px;font-size:15px;margin-top:2px}
+.lq-mod .ctl{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.lq-mod .dots{display:flex;gap:6px}.lq-mod .dots i{width:10px;height:10px;border-radius:50%;background:#D5E1E4}.lq-mod .dots i.on{background:var(--tc)}
+.lq-img{margin:12px 0;text-align:center}.lq-img img{max-width:100%;max-height:420px;border-radius:16px}
+@media (max-width:700px){.lq-slide.th .pal .bub{display:none}.lq-slide.th .pal img{width:60px;height:60px}}
 .lq-list .item{display:flex;gap:12px;align-items:center;background:#fff;border:2px solid var(--labline);border-radius:16px;padding:12px 14px;margin-bottom:8px;flex-wrap:wrap}
 .lq-list .item .t{font:600 19px Fredoka,sans-serif;color:var(--lab)}
 .lq-list .item .s{font:700 14px Nunito,sans-serif;color:var(--labmut)}
@@ -46,7 +75,7 @@ const lvl=(q,fw)=>fw==='bloom'?q.bl:q.dok;
 function lvName(fw,n,names){if(!n)return '';const L=(names&&names[fw])||G.LEVELS[fw];const nm=L[n-1]||G.LEVELS[fw][n-1]||'';return fw==='bloom'?nm:`DOK ${n} · ${nm}`}
 function defTiers(q){const d=q.dok||1;return d<=1?['support','core']:d===2?['support','core','challenge']:d===3?['core','challenge']:['challenge']}
 const LEVELSET={dok:{prac:[1,2,2,3],exit:[1,2,3],further:[3,4]},bloom:{prac:[2,3,3,4],exit:[3,4,5],further:[5,6]}};
-function qsAt(code,fw,levels){return levels.map(l=>slim(G.makeAt(code,fw,l)))}
+function qsAt(code,fw,levels){return levels.map(l=>{let q=G.makeAt(code,fw,l);for(let k=0;k<3&&!q.v&&q.t!=='open';k++){const x=G.makeAt(code,fw,l);if(x.v){q=x;break}}return slim(q)})}
 /* ---------- lesson structures ---------- */
 const STRUCT={
  maths:{name:'Maths lesson',steps:['Learning intention','Warm-up','Teach','Practise together','Independent work','Exit ticket']},
@@ -58,7 +87,8 @@ function warmCodes(code){const o=G.BYCODE[code];const pool=G.OBJ.filter(x=>x.y==
 const pk=a=>a[Math.floor(Math.random()*a.length)];
 function makeLesson(o){const fw=o.fw==='bloom'?'bloom':'dok',LS2=LEVELSET[fw];const code=o.code,ob=G.BYCODE[code],paper=!!ob.paper,yr=(G.YEARS.find(a=>a[0]===ob.y)||[])[1];const strand=G.SN[ob.s].toLowerCase();
  const li={t:'text',step:'Learning intention',h:o.title||ob.text,b:`We are learning to: ${lc(ob.text)}.\n\nSuccess criteria:\n- I can ${lc(ob.text)}\n- I can explain my method\n- I can check my answer`,notes:`${ob.code} · ${yr}`};
- const teach=()=>{const q=slim(G.make(code));return {t:'board',step:'',h:'Let’s learn',b:`Worked example:\n${q.q}\nAnswer: ${q.a}${q.unit&&!/[a-z%°²³]$/i.test(q.a)?' '+q.unit:''}${q.h?'\nHow: '+q.h:''}`,v:q.v||'',paper,notes:'Model the method on the board. Think aloud and ask children to explain each step.'}};
+ const teach=()=>{if(window.LQVis){const m=window.LQVis.model(code);return {t:'board',step:'',h:'Let’s learn',b:'',m,paper,notes:'Go through the worked example one step at a time with “Next step”. Ask children to predict each step before you show it, then model another example on the board.'}}const q=slim(G.make(code));return {t:'board',step:'',h:'Let’s learn',b:`Worked example:\n${q.q}\nAnswer: ${q.a}${q.unit&&!/[a-z%°²³]$/i.test(q.a)?' '+q.unit:''}${q.h?'\nHow: '+q.h:''}`,v:q.v||'',paper,notes:'Model the method on the board. Think aloud and ask children to explain each step.'}};
+ if(window.LQVis)li.kw=window.LQVis.keywords(code);
  let s;
  if(o.structure==='inquiry'){const wq=slim(G.make(code));s=[li,
   {t:'qs',step:'Tuning in',h:'What do you notice? What do you wonder?',b:`What do we already know about ${strand}?\nLook at this problem. Talk to your partner.`,qs:[wq],noAns:1},
@@ -79,19 +109,29 @@ const lc=s=>s.charAt(0).toLowerCase()+s.slice(1);
 function bodyHTML(b){const L=String(b||'').split('\n');let h='',ul=false;for(const l of L){if(/^- /.test(l)){if(!ul){h+='<ul>';ul=true}h+=`<li>${E(l.slice(2))}</li>`}else{if(ul){h+='</ul>';ul=false}if(l.trim())h+=`<p>${E(l)}</p>`}}if(ul)h+='</ul>';return h}
 function qCard(q,i,o){o=o||{};const lv=o.fw?lvl(q,o.fw):0;return `<div class="lq-qc"><div class="n">Question ${i+1}${q.code?` · ${E(q.code)}`:''}${lv?` <span class="lq-lv">${E(lvName(o.fw,lv,o.names))}</span>`:''}</div><div class="q">${E(q.q)}</div>${q.v?`<div class="v">${q.v}</div>`:''}${q.t==='choice'&&q.c?`<div class="chs">${q.c.map(E).join(' · ')}</div>`:''}
  ${o.noAns?'':`<div style="margin-top:8px" data-ans="${i}">${o.showAll?`<span class="a">${q.t==='open'?'Example: ':''}${E(q.a)}${q.unit&&!/[a-z%°²³]$/i.test(q.a)?' '+E(q.unit):''}</span>`:`<button class="lbtn sm" data-rev="${i}">Show answer</button>`}</div>`}</div>`}
-function slideHTML(sl,o){o=o||{};const fw=o.fw,names=o.names;let h=`<div class="lq-slide">${sl.step?`<span class="step">${E(sl.step)}</span>`:''}<h2>${E(sl.h||'')}</h2>`;
- if(sl.t==='text')h+=`<div class="body">${bodyHTML(sl.b)}</div>`;
- if(sl.t==='board')h+=`<div class="body">${bodyHTML(sl.b)}</div>${sl.v?`<div style="margin:10px 0">${sl.v}</div>`:''}<p style="font:800 15px Nunito;color:#5B7177">Open the ${sl.paper?'squared paper':'whiteboard'} to model it.</p>`;
+function modelHTML(m){const F=m.frames||[];return `<div class="lq-mod" data-mod="1">${m.title?`<div class="mt">${E(m.title)}</div>`:''}${F.map((f,k)=>`<div class="fr${k?'':' on'}" data-fr="${k}">${f.svg||''}<div class="say"><b>Step ${k+1}</b><span>${E(f.say||'')}</span></div></div>`).join('')}
+ ${F.length>1?`<div class="ctl"><button class="lbtn sm" data-mstep="-1">← Back</button><div class="dots">${F.map((_,k)=>`<i class="${k?'':'on'}"></i>`).join('')}</div><button class="lbtn sm pri" data-mstep="1">Next step →</button><button class="lbtn sm" data-mstep="all">Show all</button></div>`:''}</div>`}
+function critHTML(b){const L=String(b||'').split('\n');let wal='',crit=[],rest=[];L.forEach(l=>{const m=/^we are learning to:?\s*(.*)$/i.exec(l.trim());if(m)wal=m[1];else if(/^- /.test(l))crit.push(l.slice(2));else if(l.trim()&&!/^success criteria:?$/i.test(l.trim()))rest.push(l)});
+ return `${wal?`<div class="lq-wal"><small>We are learning to</small>${E(wal)}</div>`:''}${rest.length?`<div class="body">${bodyHTML(rest.join('\n'))}</div>`:''}${crit.length?`<div class="small" style="font:800 14px Nunito;color:var(--tc);text-transform:uppercase;letter-spacing:.06em;margin-top:6px">Success criteria</div><div class="lq-crit">${crit.map((c,i)=>`<div><b>${i+1}</b>${E(c)}</div>`).join('')}</div>`:''}`}
+function slideHTML(sl,o){o=o||{};const fw=o.fw,names=o.names;const th=window.LQVis?window.LQVis.theme(sl,o.idx):{c:'#1D5FD1',bg:'#E8F0FF',friend:'square',say:''};
+ let h=`<div class="lq-slide th" style="--tc:${th.c};--tb:${th.bg}"><div class="thb"><div class="tx">${sl.step?`<span class="step">${E(sl.step)}</span>`:''}<h2>${E(sl.h||'')}</h2></div><div class="pal" aria-hidden="true">${th.say?`<div class="bub">${E(th.say)}</div>`:''}<img src="img/friend-${th.friend}.svg" alt=""></div></div><div class="inn">`;
+ const isLI=/learning intention/i.test(sl.step||'');
+ if(sl.t==='text')h+=isLI?critHTML(sl.b)+(sl.kw&&sl.kw.length?`<div class="lq-kw"><em>Key words:</em>${sl.kw.map(k=>`<span>${E(k)}</span>`).join('')}</div>`:''):`<div class="body">${bodyHTML(sl.b)}</div>`;
+ if(sl.img)h+=`<div class="lq-img"><img src="${E(sl.img)}" alt=""></div>`;
+ if(sl.t==='board')h+=sl.m&&sl.m.frames?`${sl.b?`<div class="body">${bodyHTML(sl.b)}</div>`:''}${modelHTML(sl.m)}<p style="font:800 15px Nunito;color:#5B7177;margin-top:10px">Then open the ${sl.paper?'squared paper':'whiteboard'} and try one together.</p>`:`<div class="body">${bodyHTML(sl.b)}</div>${sl.v?`<div style="margin:10px 0">${sl.v}</div>`:''}<p style="font:800 15px Nunito;color:#5B7177">Open the ${sl.paper?'squared paper':'whiteboard'} to model it.</p>`;
  if(sl.t==='qs')h+=`<div class="body">${bodyHTML(sl.b)}</div><div class="lq-qs">${(sl.qs||[]).map((q,i)=>qCard(q,i,{noAns:sl.noAns,showAll:o.showAll,fw,names})).join('')}</div>`;
  if(sl.t==='task')h+=`<div class="body">${bodyHTML(sl.b)}</div>${o.taskBtn?o.taskBtn(sl):''}${sl.qs&&sl.qs.length?`<div class="lq-qs">${sl.qs.map((q,i)=>qCard(q,i,{showAll:o.showAll,fw,names})).join('')}</div>`:''}`;
  if(o.notes&&sl.notes)h+=`<div class="lq-notes">Teacher notes: ${E(sl.notes)}</div>`;
- return h+'</div>'}
+ return h+'</div></div>'}
+/* step through a worked example */
+if(!window.__lqStep){window.__lqStep=1;document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mstep]');if(!b)return;const m=b.closest('[data-mod]');if(!m)return;const F=[...m.querySelectorAll('[data-fr]')],D=[...m.querySelectorAll('.dots i')];let k=F.findIndex(f=>f.classList.contains('on'));const v=b.dataset.mstep;
+ if(v==='all'){F.forEach(f=>f.classList.add('on'));D.forEach(d=>d.classList.add('on'));return}F.forEach(f=>f.classList.remove('on'));k=Math.max(0,Math.min(F.length-1,(k<0?0:k)+(+v)));F[k].classList.add('on');D.forEach((d,j)=>d.classList.toggle('on',j<=k))})}
 
 /* ---------- show a lesson (teacher in class, or child at home) ---------- */
 function present(el,o){css();const L=o.lesson;let i=0,open=false,mode=null,board=null;const keep={};
  function draw(){const sl=L.slides[i];el.innerHTML=`<div class="lab lq${o.full?' lq-full':''}" id="lqp"><div class="lq-bar"><button class="lbk" id="lqx">← ${E(o.backLabel||'Back')}</button><span class="ttl">${E(L.title)}</span><span class="cnt">${i+1} / ${L.slides.length}</span><span style="flex:1"></span>
   <button class="lbtn sm" id="lqw">${open?'Hide board':'Whiteboard'}</button>${o.teacher?`<button class="lbtn sm" id="lqf">Full screen</button>`:''}<button class="lbtn sm" id="lqprev" ${i?'':'disabled'} aria-label="Previous slide">←</button><button class="lbtn sm pri" id="lqnext" ${i<L.slides.length-1?'':'disabled'} aria-label="Next slide">→</button></div>
-  <div class="lq-pres${open?' open':''}"><div>${slideHTML(sl,{notes:o.teacher,taskBtn:o.taskBtn,fw:(L.opts||{}).fw,names:(L.opts||{}).names})}</div>${open?`<div class="lab-work"><div class="wh"><div class="tg"><button data-wm="board" class="${mode==='board'?'on':''}">Whiteboard</button> <button data-wm="paper" class="${mode==='paper'?'on':''}">Squared paper</button></div><span style="flex:1"></span><button class="lbtn sm" id="lqwx" aria-label="Close the board">✕</button></div><div class="wb" id="lqwb"></div></div>`:''}</div></div>`;
+  <div class="lq-pres${open?' open':''}"><div>${slideHTML(sl,{idx:i,notes:o.teacher,taskBtn:o.taskBtn,fw:(L.opts||{}).fw,names:(L.opts||{}).names})}</div>${open?`<div class="lab-work"><div class="wh"><div class="tg"><button data-wm="board" class="${mode==='board'?'on':''}">Whiteboard</button> <button data-wm="paper" class="${mode==='paper'?'on':''}">Squared paper</button></div><span style="flex:1"></span><button class="lbtn sm" id="lqwx" aria-label="Close the board">✕</button></div><div class="wb" id="lqwb"></div></div>`:''}</div></div>`;
   el.querySelector('#lqx').onclick=()=>{save();o.onClose&&o.onClose()};
   el.querySelector('#lqprev').onclick=()=>{if(i>0){save();i--;draw()}};el.querySelector('#lqnext').onclick=()=>{if(i<L.slides.length-1){save();i++;draw()}};
   el.querySelector('#lqw').onclick=()=>{save();open=!open;if(open&&!mode)mode=sl.paper?'paper':'board';draw()};
