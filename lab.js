@@ -129,9 +129,9 @@ const ICON={
 };
 const LABPIC=`<svg viewBox="0 0 480 220" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0;width:100%;height:100%" aria-hidden="true"><rect width="480" height="220" fill="#EAF5F7"/><g stroke="#C5DFE5" stroke-width="1">${Array.from({length:25},(_,i)=>`<path d="M${i*20} 0V220"/>`).join('')}${Array.from({length:12},(_,i)=>`<path d="M0 ${i*20}H480"/>`).join('')}</g>
 <path d="M60 170 L140 50 L220 170Z" fill="rgba(242,112,78,.18)" stroke="#F2704E" stroke-width="4" stroke-linejoin="round"/><circle cx="60" cy="170" r="5" fill="#F2704E"/><circle cx="140" cy="50" r="5" fill="#F2704E"/><circle cx="220" cy="170" r="5" fill="#F2704E"/>
-<g transform="translate(250 120)"><path d="M0 70 A90 90 0 0 1 180 70Z" fill="rgba(190,226,250,.85)" stroke="#3B7EA8" stroke-width="2"/>${Array.from({length:19},(_,i)=>{const a=Math.PI*i/18;return `<path d="M${90+Math.cos(a)*90} ${70-Math.sin(a)*90}L${90+Math.cos(a)*76} ${70-Math.sin(a)*76}" stroke="#123" stroke-width="1.5"/>`}).join('')}</g>
+<g transform="translate(250 98)"><path d="M0 70 A90 90 0 0 1 180 70Z" fill="rgba(190,226,250,.85)" stroke="#3B7EA8" stroke-width="2"/>${Array.from({length:19},(_,i)=>{const a=Math.PI*i/18;return `<path d="M${90+Math.cos(a)*90} ${70-Math.sin(a)*90}L${90+Math.cos(a)*76} ${70-Math.sin(a)*76}" stroke="#123" stroke-width="1.5"/>`}).join('')}</g>
 <g transform="rotate(-12 330 60)"><rect x="250" y="40" width="200" height="34" rx="4" fill="#FFE27A" stroke="#B89B2A" stroke-width="2"/>${Array.from({length:21},(_,i)=>`<path d="M${258+i*9.2} 40v${i%5?8:14}" stroke="#16323A" stroke-width="1.4"/>`).join('')}</g>
-<text x="300" y="196" font-family="Fredoka,Arial" font-weight="600" font-size="30" fill="#0E5E6F">7 × 8 = 56</text></svg>`;
+<text x="340" y="204" text-anchor="middle" font-family="Fredoka,Arial" font-weight="600" font-size="26" fill="#0E5E6F">7 × 8 = 56</text></svg>`;
 
 /* ---------- the two sides ---------- */
 function sidesHTML(o){o=o||{};css();return `<div class="lab"><div class="lab-sides">
