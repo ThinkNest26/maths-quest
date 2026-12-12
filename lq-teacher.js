@@ -219,7 +219,20 @@ async function results(){const z=QEDIT,o=z.opts||{},fw=o.fw||'dok';$('#app').inn
   $('#mky').onclick=()=>mark(true);$('#mkn').onclick=()=>mark(false);
   if(hasW(r,+i)||a.w){const {data:wd,error:we}=await sb.from('mq_quiz_work').select('work').eq('quiz_id',z.id).eq('student_id',r.student_id).eq('q',+i).limit(1);const box=$('#mkw');if(!box)return;const w=!we&&wd&&wd[0]&&wd[0].work;if(!w){box.innerHTML='<p class="small muted">The working could not be found.</p>';return}
    const ms=['paper','board'].filter(m=>w[m]);box.innerHTML=`${ms.length>1?`<div class="row" style="gap:6px;margin-bottom:6px">${ms.map((m,k)=>`<button class="b2 sm${k?'':' on'}" data-wv="${m}">${m==='paper'?'Squared paper':'Whiteboard'}</button>`).join('')}</div>`:`<div class="small muted" style="margin-bottom:4px">${ms[0]==='paper'?'Squared paper':'Whiteboard'}</div>`}<div id="mkwb" style="height:440px;border:2px solid var(--line);border-radius:14px;overflow:hidden;background:#fff"></div>`;
-   const show=m=>{LabBoard.mount($('#mkwb'),{mode:m,grid:(w[m]&&w[m].grid)||'big',state:w[m],compact:true,view:true});box.querySelectorAll('[data-wv]').forEach(b=>b.classList.toggle('on',b.dataset.wv===m))};
+   let BRD=null,CUR=null,RT=null,SPD=1;
+   const stopR=()=>{clearTimeout(RT);RT=null;const pb=$('#mkrp');if(pb)pb.textContent='▶ Replay';const pg=$('#mkpg');if(pg)pg.style.width='100%';if(BRD&&CUR)BRD.setState(w[CUR])};
+   const replay=()=>{if(RT){stopR();return}const full=w[CUR]||{};const items=full.items||[];const steps=[];
+    items.forEach((it,i)=>{if(it&&it.k==='s'&&Array.isArray(it.p)&&it.p.length>2){const L=it.p.length,ch=Math.max(1,Math.ceil(L/10));for(let n=ch;n<L;n+=ch)steps.push([i,n]);steps.push([i,L])}else steps.push([i,null])});
+    if(!steps.length){toast('Nothing to replay');return}
+    const base=Object.assign({},full,{items:[],shade:{}});let k=0;const pb=$('#mkrp');if(pb)pb.textContent='■ Stop';
+    const tick=()=>{if(k>=steps.length){RT=null;if(pb)pb.textContent='▶ Replay again';BRD.setState(full);return}const [i,n]=steps[k];const its=items.slice(0,i);const it=items[i];its.push(n==null?it:Object.assign({},it,{p:it.p.slice(0,n)}));BRD.setState(Object.assign({},base,{items:its}));const pg=$('#mkpg');if(pg)pg.style.width=Math.round(100*(k+1)/steps.length)+'%';k++;
+     const gap=n!=null&&n<(it.p||[]).length?28:(it&&it.k==='t'?520:260);RT=setTimeout(tick,gap/SPD)};
+    BRD.setState(base);RT=setTimeout(tick,300/SPD)};
+   const show=m=>{if(RT){clearTimeout(RT);RT=null}CUR=m;BRD=LabBoard.mount($('#mkwb'),{mode:m,grid:(w[m]&&w[m].grid)||'big',state:w[m],compact:true,view:true});box.querySelectorAll('[data-wv]').forEach(b=>b.classList.toggle('on',b.dataset.wv===m));const pb=$('#mkrp');if(pb)pb.textContent='▶ Replay'};
+   const ctl=document.createElement('div');ctl.className='row';ctl.style.cssText='gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap';
+   ctl.innerHTML=`<button class="b1 sm" id="mkrp">▶ Replay</button><select id="mksp" aria-label="Replay speed" style="width:auto"><option value="0.5">Slow</option><option value="1" selected>Normal</option><option value="2">Fast</option></select><div style="flex:1;min-width:120px;height:8px;background:#E3ECEF;border-radius:99px;overflow:hidden"><div id="mkpg" style="height:100%;width:100%;background:#127C8C"></div></div><span class="small muted">Watch the working in the order the child wrote it.</span>`;
+   box.appendChild(ctl);$('#mkrp').onclick=replay;$('#mksp').onchange=e=>{SPD=+e.target.value};
+   const mo=new MutationObserver(()=>{if(!document.body.contains(box)){clearTimeout(RT);mo.disconnect()}});mo.observe(document.body,{childList:true,subtree:true});
    box.querySelectorAll('[data-wv]').forEach(b=>b.onclick=()=>show(b.dataset.wv));show(ms[0])}})}
 function printQuiz(z,p){p=p||{key:true,lv:true,tiers:L.TIERS};const w=window.open('','_blank');if(!w){toast('Allow pop-ups to print');return}const o=z.opts||{},fw=o.fw||'dok',school=(typeof SCHOOL!=='undefined'&&SCHOOL&&SCHOOL.name)||'';
  const head=`${LOGO?`<div style="text-align:center"><img src="${LOGO}" alt="" style="max-height:70px;max-width:260px"></div>`:''}${school?`<div style="text-align:center;font-weight:800;color:#0E5E6F">${E(school)}</div>`:''}`;
