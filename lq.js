@@ -55,6 +55,7 @@ function css(){U.css();if(cssDone)return;cssDone=true;const st=document.createEl
 .lq-mod .say b{flex:0 0 auto;background:var(--tc);color:#fff;border-radius:10px;padding:2px 10px;font-size:15px;margin-top:2px}
 .lq-mod .ctl{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:12px;flex-wrap:wrap}
 .lq-mod .dots{display:flex;gap:6px}.lq-mod .dots i{width:10px;height:10px;border-radius:50%;background:#D5E1E4}.lq-mod .dots i.on{background:var(--tc)}
+.lq-diff{margin-top:8px}.lq-diff .dtabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.lq-diff .dtabs button{border:3px solid var(--bc);background:#fff;color:var(--bc);border-radius:14px;padding:6px 12px;font:800 15px Nunito,sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;line-height:1.2}.lq-diff .dtabs button small{font-size:12px;opacity:.85}.lq-diff .dtabs button em{font-style:normal;font-size:11px;background:#FFD23F;color:#5A3B00;border-radius:99px;padding:1px 7px;margin-top:2px}.lq-diff .dtabs button.on{background:var(--bc);color:#fff}.lq-diff .dpanel{display:none;border-left:6px solid var(--bc);padding-left:12px}.lq-diff .dpanel.on{display:block}.lq-diff .dhd{font:600 20px Fredoka,Nunito,sans-serif;color:var(--bc);margin-bottom:6px}
 .lq-img{margin:12px 0;text-align:center}.lq-img img{max-width:100%;max-height:420px;border-radius:16px}
 @media (max-width:700px){.lq-slide.th .pal .bub{display:none}.lq-slide.th .pal img{width:60px;height:60px}}
 .lq-list .item{display:flex;gap:12px;align-items:center;background:#fff;border:2px solid var(--labline);border-radius:16px;padding:12px 14px;margin-bottom:8px;flex-wrap:wrap}
@@ -74,6 +75,13 @@ const TIERS=['support','core','challenge'],TIERN={support:'Support',core:'Core',
 const lvl=(q,fw)=>fw==='bloom'?q.bl:q.dok;
 function lvName(fw,n,names){if(!n)return '';const L=(names&&names[fw])||G.LEVELS[fw];const nm=L[n-1]||G.LEVELS[fw][n-1]||'';return fw==='bloom'?nm:`DOK ${n} · ${nm}`}
 function defTiers(q){const d=q.dok||1;return d<=1?['support','core']:d===2?['support','core','challenge']:d===3?['core','challenge']:['challenge']}
+const DEFBANDS=[{n:'Beginning',f:0},{n:'Meeting',f:30},{n:'Good',f:45},{n:'Consolidation',f:60},{n:'Very good',f:70},{n:'Exceeding',f:80},{n:'Outstanding',f:90}];
+function bandRanges(B){const b=(B&&B.length?B:DEFBANDS).slice().sort((x,y)=>x.f-y.f);return b.map((x,i)=>({n:x.n,f:i?x.f:0,t:i<b.length-1?b[i+1].f-1:100}))}
+function bandLevels(i,n,fw){const L=fw==='bloom'?6:4,d=1+(n>1?i/(n-1):.5)*(L-1);return [-1,-.35,.35,1].map(o=>Math.max(1,Math.min(L,Math.round(d+o))))}
+function qsUnique(code,fw,levels){const out=[];levels.forEach(l=>{let q=null;for(let k=0;k<8;k++){const lv=k<5?l:Math.max(1,l-1);const x=qsAt(code,fw,[lv])[0];if(!out.some(o=>o.q===x.q)){q=x;break}}if(q)out.push(q)});return out}
+const bandColor=(i,n)=>`hsl(${Math.round(n>1?i*130/(n-1):130)},62%,${i===n-1?36:42}%)`;
+function diffSlide(code,fw,bands,step,h){const R=bandRanges(bands);return {t:'diff',step,h,b:'Find your group. Answer your questions and show your working.',groups:R.map((r,i)=>({n:r.n,f:r.f,t:r.t,qs:qsUnique(code,fw,bandLevels(i,R.length,fw))}))}}
+function bandIndex(groups,score){if(score==null)return Math.floor((groups.length-1)/2);const k=groups.findIndex(g=>score>=g.f&&score<=g.t);return k<0?0:k}
 const LEVELSET={dok:{prac:[1,2,2,3],exit:[1,2,3],further:[3,4]},bloom:{prac:[2,3,3,4],exit:[3,4,5],further:[5,6]}};
 function qsAt(code,fw,levels){return levels.map(l=>{let q=G.makeAt(code,fw,l);for(let k=0;k<3&&!q.v&&q.t!=='open';k++){const x=G.makeAt(code,fw,l);if(x.v){q=x;break}}return slim(q)})}
 /* ---------- lesson structures ---------- */
@@ -94,17 +102,17 @@ function makeLesson(o){const fw=o.fw==='bloom'?'bloom':'dok',LS2=LEVELSET[fw];co
   {t:'qs',step:'Tuning in',h:'What do you notice? What do you wonder?',b:`What do we already know about ${strand}?\nLook at this problem. Talk to your partner.`,qs:[wq],noAns:1},
   Object.assign(teach(),{step:'Finding out',h:'Finding out'}),
   {t:'qs',step:'Sorting out',h:'Sorting out',b:'Work with a partner. Explain your method.',qs:qsAt(code,fw,LS2.prac)},
-  {t:'qs',step:'Going further',h:'Going further: challenge',b:'Try these challenge questions.',qs:qsAt(nextCode(code),fw,LS2.further)},
+  o.bands?diffSlide(code,fw,o.bands,'Going further','Going further: in your group'):{t:'qs',step:'Going further',h:'Going further: challenge',b:'Try these challenge questions.',qs:qsAt(nextCode(code),fw,LS2.further)},
   {t:'text',step:'Making connections',h:'Making connections',b:`- Where do we use ${strand} in real life?\n- How does this connect to what we learnt before?\n- How does it connect to our unit of inquiry?`},
   {t:'task',step:'Taking action',h:'Taking action',b:`Practise ${ob.code} in the Maths Lab. Aim for a Lab score of 80.\n\nReflect: What can I do now? What will I practise next?`,code,qs:qsAt(code,fw,LS2.exit)}]}
  else{s=[li,
   {t:'qs',step:'Warm-up',h:'Warm-up',b:'Quick questions: write your answers.',qs:[0,1,2,3].map(()=>slim(G.make(pk(warmCodes(code)).code)))},
   Object.assign(teach(),{step:'Teach'}),
   {t:'qs',step:'Practise together',h:'Practise together',b:'Try these together. Show your working.',qs:qsAt(code,fw,LS2.prac)},
-  {t:'task',step:'Independent work',h:'Independent work',b:`Open the Maths Lab and practise ${ob.code}. Aim for a Lab score of 80.`,code},
+  o.bands?Object.assign(diffSlide(code,fw,o.bands,'Independent work','Independent work: in your group'),{code}):{t:'task',step:'Independent work',h:'Independent work',b:`Open the Maths Lab and practise ${ob.code}. Aim for a Lab score of 80.`,code},
   {t:'qs',step:'Exit ticket',h:'Exit ticket',b:'Answer these on your own.',qs:qsAt(code,fw,LS2.exit)}]}
  s.forEach(x=>{if(!x.step&&x.t!=='text')x.step=''});
- return {title:o.title||ob.text,grade:o.grade,structure:o.structure,objectives:[code],slides:s,opts:{fw,names:o.names||null}}}
+ return {title:o.title||ob.text,grade:o.grade,structure:o.structure,objectives:[code],slides:s,opts:{fw,names:o.names||null,diff:!!o.bands}}}
 const lc=s=>s.charAt(0).toLowerCase()+s.slice(1);
 function bodyHTML(b){const L=String(b||'').split('\n');let h='',ul=false;for(const l of L){if(/^- /.test(l)){if(!ul){h+='<ul>';ul=true}h+=`<li>${E(l.slice(2))}</li>`}else{if(ul){h+='</ul>';ul=false}if(l.trim())h+=`<p>${E(l)}</p>`}}if(ul)h+='</ul>';return h}
 function qCard(q,i,o){o=o||{};if(window.LQVis&&LQVis.vq)q=LQVis.vq(q);const lv=o.fw?lvl(q,o.fw):0;return `<div class="lq-qc"><div class="n">Question ${i+1}${q.code?` · ${E(q.code)}`:''}${lv?` <span class="lq-lv">${E(lvName(o.fw,lv,o.names))}</span>`:''}</div><div class="q">${E(q.q)}</div>${q.v?`<div class="v">${q.v}</div>`:''}${q.t==='choice'&&q.c?`<div class="chs">${q.c.map(E).join(' · ')}</div>`:''}
@@ -116,6 +124,9 @@ function critHTML(b){const L=String(b||'').split('\n');let wal='',crit=[],rest=[
 function slideHTML(sl,o){o=o||{};const fw=o.fw,names=o.names;const th=window.LQVis?window.LQVis.theme(sl,o.idx):{c:'#1D5FD1',bg:'#E8F0FF',friend:'square',say:''};
  let h=`<div class="lq-slide th" style="--tc:${th.c};--tb:${th.bg}"><div class="thb"><div class="tx">${sl.step?`<span class="step">${E(sl.step)}</span>`:''}<h2>${E(sl.h||'')}</h2></div><div class="pal" aria-hidden="true">${th.say?`<div class="bub">${E(th.say)}</div>`:''}<img src="img/friend-${th.friend}.svg" alt=""></div></div><div class="inn">`;
  const isLI=/learning intention/i.test(sl.step||'');
+ if(sl.t==='diff'){const G2=sl.groups||[],n=G2.length,me=typeof o.bandFor==='function'?o.bandFor(sl):-1,on=me>=0?me:0;
+  h+=`${sl.b?`<div class="body">${bodyHTML(sl.b)}</div>`:''}<div class="lq-diff" data-diff="1"><div class="dtabs" role="tablist">${G2.map((g,k)=>`<button data-dband="${k}" class="${k===on?'on':''}" style="--bc:${bandColor(k,n)}" role="tab">${E(g.n)}<small>${g.f}–${g.t}%</small>${k===me?'<em>Your group</em>':''}</button>`).join('')}</div>${G2.map((g,k)=>`<div class="dpanel${k===on?' on':''}" data-dp="${k}" style="--bc:${bandColor(k,n)}"><div class="dhd">${E(g.n)} group</div><div class="lq-qs">${(g.qs||[]).map((q,j)=>qCard(q,j,{noAns:o.noAns,showAll:o.showAll,fw,names})).join('')}</div></div>`).join('')}</div>`;
+  if(sl.code&&o.taskBtn)h+=`<div style="margin-top:12px"><button class="lbtn pri" data-task="${E(sl.code)}">Practise this in the Maths Lab</button></div>`}
  if(sl.t==='text')h+=isLI?critHTML(sl.b)+(sl.kw&&sl.kw.length?`<div class="lq-kw"><em>Key words:</em>${sl.kw.map(k=>`<span>${E(k)}</span>`).join('')}</div>`:''):`<div class="body">${bodyHTML(sl.b)}</div>`;
  if(sl.img)h+=`<div class="lq-img"><img src="${E(sl.img)}" alt=""></div>`;
  if(sl.t==='board')h+=sl.m&&sl.m.frames?`${sl.b?`<div class="body">${bodyHTML(sl.b)}</div>`:''}${modelHTML(sl.m)}<p style="font:800 15px Nunito;color:#5B7177;margin-top:10px">Then open the ${sl.paper?'squared paper':'whiteboard'} and try one together.</p>`:`<div class="body">${bodyHTML(sl.b)}</div>${sl.v?`<div style="margin:10px 0">${sl.v}</div>`:''}<p style="font:800 15px Nunito;color:#5B7177">Open the ${sl.paper?'squared paper':'whiteboard'} to model it.</p>`;
@@ -124,6 +135,7 @@ function slideHTML(sl,o){o=o||{};const fw=o.fw,names=o.names;const th=window.LQV
  if(o.notes&&sl.notes)h+=`<div class="lq-notes">Teacher notes: ${E(sl.notes)}</div>`;
  return h+'</div></div>'}
 /* step through a worked example */
+if(!window.__lqBand){window.__lqBand=1;document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-dband]');if(!b)return;const d=b.closest('[data-diff]');if(!d)return;const k=b.dataset.dband;d.querySelectorAll('[data-dband]').forEach(x=>x.classList.toggle('on',x===b));d.querySelectorAll('[data-dp]').forEach(p=>p.classList.toggle('on',p.dataset.dp===k))})}
 if(!window.__lqStep){window.__lqStep=1;document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mstep]');if(!b)return;const m=b.closest('[data-mod]');if(!m)return;const F=[...m.querySelectorAll('[data-fr]')],D=[...m.querySelectorAll('.dots i')];let k=F.findIndex(f=>f.classList.contains('on'));const v=b.dataset.mstep;
  if(v==='all'){F.forEach(f=>f.classList.add('on'));D.forEach(d=>d.classList.add('on'));return}F.forEach(f=>f.classList.remove('on'));k=Math.max(0,Math.min(F.length-1,(k<0?0:k)+(+v)));F[k].classList.add('on');D.forEach((d,j)=>d.classList.toggle('on',j<=k))})}
 
@@ -131,12 +143,12 @@ if(!window.__lqStep){window.__lqStep=1;document.addEventListener('click',e=>{con
 function present(el,o){css();const L=o.lesson;let i=0,open=false,mode=null,board=null;const keep={};
  function draw(){const sl=L.slides[i];el.innerHTML=`<div class="lab lq${o.full?' lq-full':''}" id="lqp"><div class="lq-bar"><button class="lbk" id="lqx">← ${E(o.backLabel||'Back')}</button><span class="ttl">${E(L.title)}</span><span class="cnt">${i+1} / ${L.slides.length}</span><span style="flex:1"></span>
   <button class="lbtn sm" id="lqw">${open?'Hide board':'Whiteboard'}</button>${o.teacher?`<button class="lbtn sm" id="lqf">Full screen</button>`:''}<button class="lbtn sm" id="lqprev" ${i?'':'disabled'} aria-label="Previous slide">←</button><button class="lbtn sm pri" id="lqnext" ${i<L.slides.length-1?'':'disabled'} aria-label="Next slide">→</button></div>
-  <div class="lq-pres${open?' open':''}"><div>${slideHTML(sl,{idx:i,notes:o.teacher,taskBtn:o.taskBtn,fw:(L.opts||{}).fw,names:(L.opts||{}).names})}</div>${open?`<div class="lab-work"><div class="wh"><div class="tg"><button data-wm="board" class="${mode==='board'?'on':''}">Whiteboard</button> <button data-wm="paper" class="${mode==='paper'?'on':''}">Squared paper</button></div><span style="flex:1"></span><button class="lbtn sm" id="lqwx" aria-label="Close the board">✕</button></div><div class="wb" id="lqwb"></div></div>`:''}</div></div>`;
+  <div class="lq-pres${open?' open':''}"><div>${slideHTML(sl,{idx:i,bandFor:o.bandFor,notes:o.teacher,taskBtn:o.taskBtn,fw:(L.opts||{}).fw,names:(L.opts||{}).names})}</div>${open?`<div class="lab-work"><div class="wh"><div class="tg"><button data-wm="board" class="${mode==='board'?'on':''}">Whiteboard</button> <button data-wm="paper" class="${mode==='paper'?'on':''}">Squared paper</button></div><span style="flex:1"></span><button class="lbtn sm" id="lqwx" aria-label="Close the board">✕</button></div><div class="wb" id="lqwb"></div></div>`:''}</div></div>`;
   el.querySelector('#lqx').onclick=()=>{save();o.onClose&&o.onClose()};
   el.querySelector('#lqprev').onclick=()=>{if(i>0){save();i--;draw()}};el.querySelector('#lqnext').onclick=()=>{if(i<L.slides.length-1){save();i++;draw()}};
   el.querySelector('#lqw').onclick=()=>{save();open=!open;if(open&&!mode)mode=sl.paper?'paper':'board';draw()};
   const f=el.querySelector('#lqf');if(f)f.onclick=()=>{const n=el.querySelector('#lqp');const d=document;if(d.fullscreenElement){d.exitFullscreen()}else if(n.requestFullscreen){n.requestFullscreen();n.style.background='#FFF9E6';n.style.padding='16px';n.style.overflow='auto'}};
-  el.querySelectorAll('[data-rev]').forEach(b=>b.onclick=()=>{const q=(sl.qs||[])[+b.dataset.rev];b.parentNode.innerHTML=`<span class="a">${q.t==='open'?'Example: ':''}${E(q.a)}${q.unit&&!/[a-z%°²³]$/i.test(q.a)?' '+E(q.unit):''}</span>`});
+  el.querySelectorAll('[data-rev]').forEach(b=>b.onclick=()=>{const dp=b.closest('[data-dp]');const q=dp?((sl.groups||[])[+dp.dataset.dp]||{qs:[]}).qs[+b.dataset.rev]:(sl.qs||[])[+b.dataset.rev];if(!q)return;b.parentNode.innerHTML=`<span class="a">${q.t==='open'?'Example: ':''}${E(q.a)}${q.unit&&!/[a-z%°²³]$/i.test(q.a)?' '+E(q.unit):''}</span>`});
   if(o.bindTask)o.bindTask(el,sl);
   if(open){el.querySelector('#lqwx').onclick=()=>{save();open=false;draw()};el.querySelectorAll('[data-wm]').forEach(b=>b.onclick=()=>{save();mode=b.dataset.wm;draw()});board=LabBoard.mount(el.querySelector('#lqwb'),{mode,grid:'big',compact:true,state:keep[i+mode]})}else board=null}
  function save(){if(board&&mode)keep[i+mode]=board.getState()}
@@ -193,7 +205,7 @@ function liveKid(el,o){css();let st=null,J=null,timer=null,myI=-1,last={},score=
   const lx=el.querySelector('#llx');if(lx)lx.onclick=()=>{stop();o.onBack&&o.onBack()}}
  askCode()}
 
-window.LQ={TIERS,TIERN,lvl,lvName,defTiers,LEVELSET,qsAt,css,STRUCT,makeLesson,slideHTML,present,takeQuiz,review,liveKid,qs,slim,nextCode};
+window.LQ={qsUnique,DEFBANDS,bandRanges,bandLevels,bandColor,diffSlide,bandIndex,TIERS,TIERN,lvl,lvName,defTiers,LEVELSET,qsAt,css,STRUCT,makeLesson,slideHTML,present,takeQuiz,review,liveKid,qs,slim,nextCode};
 
 /* =====================================================================
    Children (play.html): Lessons, Quizzes and live quizzes in the Maths Lab
@@ -206,7 +218,7 @@ function head(t,back){return `<div class="lab-head"><button class="lbk" id="kb">
 async function lessonsView(){css();$('#app').innerHTML=`<div class="lab lq">${head('Lessons')}<p class="muted">Loading…</p></div>`;$('#kb').onclick=()=>{V={s:'lab'};render()};await loadLessons();if(V.s!=='lablessons')return;
  $('#app').innerHTML=`<div class="lab lq">${head('Lessons')}<p style="font:700 16px Nunito;color:var(--labmut);margin-top:-6px">Lessons from your teacher. Open one to look back over it.</p><div class="lq-list">${K.lessons.length?K.lessons.map(l=>`<div class="item"><div style="flex:1;min-width:200px"><div class="t">${E(l.title)}</div><div class="s">${E((l.objectives||[]).join(', '))} · ${(l.slides||[]).length} slides</div></div><button class="lbtn sm pri" data-ol="${E(l.id)}">Open</button></div>`).join(''):'<p class="muted">No lessons yet. Your teacher will share lessons here.</p>'}</div></div>`;
  $('#kb').onclick=()=>{V={s:'lab'};render()};document.querySelectorAll('[data-ol]').forEach(b=>b.onclick=()=>{V={s:'lablesson',id:b.dataset.ol};render()})}
-async function lessonView(){if(!K.lessons)await loadLessons();const l=(K.lessons||[]).find(x=>String(x.id)===String(V.id));if(!l){V={s:'lablessons'};return render()}present($('#app'),{lesson:l,backLabel:'Lessons',onClose:()=>{V={s:'lablessons'};render()},
+async function lessonView(){if(!K.lessons)await loadLessons();const l=(K.lessons||[]).find(x=>String(x.id)===String(V.id));if(!l){V={s:'lablessons'};return render()}present($('#app'),{lesson:l,backLabel:'Lessons',bandFor:sl=>{const c=sl.code||(l.objectives||[])[0];const r=window.LabStudent&&LabStudent.recOf?LabStudent.recOf(c):null;return bandIndex(sl.groups||[],r&&r.s!=null?r.s:null)},onClose:()=>{V={s:'lablessons'};render()},
  taskBtn:sl=>sl.code?`<button class="lbtn pri" data-kp="${E(sl.code)}">Practise ${E(sl.code)} in the Maths Lab</button>`:'',bindTask:(el)=>el.querySelectorAll('[data-kp]').forEach(b=>b.onclick=()=>{V={s:'labq',code:b.dataset.kp,from:'lab'};render()})})}
 async function quizzesView(){css();$('#app').innerHTML=`<div class="lab lq">${head('Quizzes')}<p class="muted">Loading…</p></div>`;$('#kb').onclick=()=>{V={s:'lab'};render()};await loadQuizzes();if(V.s!=='labquizzes')return;
  $('#app').innerHTML=`<div class="lab lq">${head('Quizzes')}<div style="margin:-4px 0 14px"><button class="lbtn pri" id="kjl">Join a live quiz</button></div><div class="lq-list">${K.quizzes.length?K.quizzes.map(z=>{const r=z.result;return `<div class="item"><div style="flex:1;min-width:200px"><div class="t">${E(z.title)}</div><div class="s">${(z.questions||[]).length} questions${z.due?` · by ${E(new Date(z.due+'T12:00:00Z').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}))}`:''}</div></div>${r?`<span class="lst lexc">Done: ${r.score}/${r.total}</span><button class="lbtn sm" data-zr="${E(z.id)}">See answers</button>`:`<button class="lbtn sm pri" data-zt="${E(z.id)}">Start</button>`}</div>`}).join(''):(K.err?'<p class="muted">Quizzes could not load. Please try again in a moment.</p>':'<p class="muted">No quizzes to do right now.</p>')}</div></div>`;
