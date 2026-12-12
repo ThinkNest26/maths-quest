@@ -56,6 +56,7 @@ function css(){U.css();if(cssDone)return;cssDone=true;const st=document.createEl
 .lq-mod .ctl{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:12px;flex-wrap:wrap}
 .lq-mod .dots{display:flex;gap:6px}.lq-mod .dots i{width:10px;height:10px;border-radius:50%;background:#D5E1E4}.lq-mod .dots i.on{background:var(--tc)}
 .lq-diff{margin-top:8px}.lq-diff .dtabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.lq-diff .dtabs button{border:3px solid var(--bc);background:#fff;color:var(--bc);border-radius:14px;padding:6px 12px;font:800 15px Nunito,sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;line-height:1.2}.lq-diff .dtabs button small{font-size:12px;opacity:.85}.lq-diff .dtabs button em{font-style:normal;font-size:11px;background:#FFD23F;color:#5A3B00;border-radius:99px;padding:1px 7px;margin-top:2px}.lq-diff .dtabs button.on{background:var(--bc);color:#fff}.lq-diff .dpanel{display:none;border-left:6px solid var(--bc);padding-left:12px}.lq-diff .dpanel.on{display:block}.lq-diff .dhd{font:600 20px Fredoka,Nunito,sans-serif;color:var(--bc);margin-bottom:6px}
+.lq-pyp{margin:0 0 14px}.lq-pyp small{display:block;font:800 12px Nunito,sans-serif;text-transform:uppercase;letter-spacing:.06em;opacity:.8;margin-bottom:3px}.lq-pyp .iq{background:linear-gradient(135deg,#FFF6DB,#FDEBD3);border:3px solid #F0B43C;border-radius:18px;padding:12px 16px;font:600 clamp(20px,2.4vw,28px)/1.3 Fredoka,Nunito,sans-serif;color:#5A3B00;margin-bottom:10px}.lq-pyp .iq small{color:#9A6400}.lq-pyp .row2{display:flex;gap:10px;flex-wrap:wrap}.lq-pyp .cc{background:#EDE6FB;border-radius:16px;padding:10px 14px;min-width:160px}.lq-pyp .cc small{color:#6A3FB5}.lq-pyp .cc b{font:600 22px Fredoka,Nunito,sans-serif;color:#4B2A8C;display:block}.lq-pyp .cc span{font:700 14px Nunito,sans-serif;color:#4B2A8C}.lq-pyp .at{background:#E3F4F1;border-radius:16px;padding:10px 14px;flex:1;min-width:220px}.lq-pyp .at small{color:#1C6B5E}.lq-pyp .at span{display:inline-block;background:#fff;border:2px solid #9BD3C8;border-radius:999px;padding:3px 12px;margin:3px 6px 3px 0;font:700 14px Nunito,sans-serif;color:#1C4F47}
 .lq-img{margin:12px 0;text-align:center}.lq-img img{max-width:100%;max-height:420px;border-radius:16px}
 @media (max-width:700px){.lq-slide.th .pal .bub{display:none}.lq-slide.th .pal img{width:60px;height:60px}}
 .lq-list .item{display:flex;gap:12px;align-items:center;background:#fff;border:2px solid var(--labline);border-radius:16px;padding:12px 14px;margin-bottom:8px;flex-wrap:wrap}
@@ -75,6 +76,20 @@ const TIERS=['support','core','challenge'],TIERN={support:'Support',core:'Core',
 const lvl=(q,fw)=>fw==='bloom'?q.bl:q.dok;
 function lvName(fw,n,names){if(!n)return '';const L=(names&&names[fw])||G.LEVELS[fw];const nm=L[n-1]||G.LEVELS[fw][n-1]||'';return fw==='bloom'?nm:`DOK ${n} · ${nm}`}
 function defTiers(q){const d=q.dok||1;return d<=1?['support','core']:d===2?['support','core','challenge']:d===3?['core','challenge']:['challenge']}
+/* ---------- PYP: specified concepts, ATL skills, inquiry questions ---------- */
+const CONCEPTS=[['Form','What is it like?'],['Function','How does it work?'],['Causation','Why is it like it is?'],['Change','How is it transforming?'],['Connection','How is it linked to other things?'],['Perspective','What are the points of view?'],['Responsibility','What is our responsibility?']];
+const ATL=[['Thinking skills',['Critical thinking','Creative thinking','Transfer','Reflection']],['Research skills',['Information literacy','Media literacy','Ethical use of information']],['Communication skills',['Exchanging information','Literacy','ICT']],['Social skills',['Developing positive relationships','Social-emotional intelligence']],['Self-management skills',['Organisation','States of mind']]];
+const SCON={N:'Form',NP:'Change',SSM:'Form',NPV:'Form',AS:'Connection',MD:'Connection',FO:'Causation',F:'Form',M:'Function',G:'Form',PD:'Change',S:'Perspective',RP:'Causation',A:'Change'};
+const IQT={Form:['What does it look like when we {o}?','How can we show what it means to {o} in different ways?','What do we notice when we {o}?'],
+ Function:['How does it work when we {o}?','How do we use this when we {o} in everyday life?','Which tools help us {o}?'],
+ Causation:['Why does our method work when we {o}?','What happens if we make a mistake when we {o}?','Why is it useful to be able to {o}?'],
+ Change:['What patterns do we notice when we {o}?','How do numbers change when we {o}?','What stays the same and what changes when we {o}?'],
+ Connection:['How is learning to {o} connected to what we already know?','How are different methods connected when we {o}?','Where else do we need to {o}?'],
+ Perspective:['Is there more than one way to {o}?','How might other people {o}?','Which way is best to {o}, and why?'],
+ Responsibility:['How can we check our answer when we {o}?','Why is it important to be accurate when we {o}?','How can we help others learn to {o}?']};
+function suggestIQ(code,concept,k){const ob=G.BYCODE[code]||{};const o=String(ob.text||'work this out').replace(/^[A-Z]/,c=>c.toLowerCase()).replace(/\s*\(.*?\)\s*/g,' ').replace(/[.;].*$/,'').trim();const T=IQT[concept]||IQT.Form;return T[((k||0)%T.length+T.length)%T.length].replace('{o}',o)}
+function suggestPYP(code){const ob=G.BYCODE[code]||{};const c=SCON[ob.s]||'Form';return {concept:c,atl:[['Thinking skills','Critical thinking'],['Communication skills','Exchanging information']],iq:suggestIQ(code,c,0),k:0}}
+function pypHTML(p){if(!p)return '';const cq=(CONCEPTS.find(x=>x[0]===p.concept)||[])[1];return `<div class="lq-pyp">${p.iq?`<div class="iq"><small>Our inquiry question</small>${E(p.iq)}</div>`:''}<div class="row2">${p.concept?`<div class="cc"><small>Concept</small><b>${E(p.concept)}</b>${cq?`<span>${E(cq)}</span>`:''}</div>`:''}${(p.atl||[]).length?`<div class="at"><small>ATL skills</small>${p.atl.map(a=>`<span><b>${E(a[0])}</b>${a[1]?' · '+E(a[1]):''}</span>`).join('')}</div>`:''}</div></div>`}
 const DEFBANDS=[{n:'Beginning',f:0},{n:'Meeting',f:30},{n:'Good',f:45},{n:'Consolidation',f:60},{n:'Very good',f:70},{n:'Exceeding',f:80},{n:'Outstanding',f:90}];
 function bandRanges(B){const b=(B&&B.length?B:DEFBANDS).slice().sort((x,y)=>x.f-y.f);return b.map((x,i)=>({n:x.n,f:i?x.f:0,t:i<b.length-1?b[i+1].f-1:100}))}
 function bandLevels(i,n,fw){const L=fw==='bloom'?6:4,d=1+(n>1?i/(n-1):.5)*(L-1);return [-1,-.35,.35,1].map(o=>Math.max(1,Math.min(L,Math.round(d+o))))}
@@ -97,6 +112,7 @@ function makeLesson(o){const fw=o.fw==='bloom'?'bloom':'dok',LS2=LEVELSET[fw];co
  const li={t:'text',step:'Learning intention',h:o.title||ob.text,b:`We are learning to: ${lc(ob.text)}.\n\nSuccess criteria:\n- I can ${lc(ob.text)}\n- I can explain my method\n- I can check my answer`,notes:`${ob.code} · ${yr}`};
  const teach=()=>{if(window.LQVis){const m=window.LQVis.model(code);return {t:'board',step:'',h:'Let’s learn',b:'',m,paper,notes:'Go through the worked example one step at a time with “Next step”. Ask children to predict each step before you show it, then model another example on the board.'}}const q=slim(G.make(code));return {t:'board',step:'',h:'Let’s learn',b:`Worked example:\n${q.q}\nAnswer: ${q.a}${q.unit&&!/[a-z%°²³]$/i.test(q.a)?' '+q.unit:''}${q.h?'\nHow: '+q.h:''}`,v:q.v||'',paper,notes:'Model the method on the board. Think aloud and ask children to explain each step.'}};
  if(window.LQVis)li.kw=window.LQVis.keywords(code);
+ if(o.pyp)li.pyp=suggestPYP(code);
  let s;
  if(o.structure==='inquiry'){const wq=slim(G.make(code));s=[li,
   {t:'qs',step:'Tuning in',h:'What do you notice? What do you wonder?',b:`What do we already know about ${strand}?\nLook at this problem. Talk to your partner.`,qs:[wq],noAns:1},
@@ -127,6 +143,7 @@ function slideHTML(sl,o){o=o||{};const fw=o.fw,names=o.names;const th=window.LQV
  if(sl.t==='diff'){const G2=sl.groups||[],n=G2.length,me=typeof o.bandFor==='function'?o.bandFor(sl):-1,on=me>=0?me:0;
   h+=`${sl.b?`<div class="body">${bodyHTML(sl.b)}</div>`:''}<div class="lq-diff" data-diff="1"><div class="dtabs" role="tablist">${G2.map((g,k)=>`<button data-dband="${k}" class="${k===on?'on':''}" style="--bc:${bandColor(k,n)}" role="tab">${E(g.n)}<small>${g.f}–${g.t}%</small>${k===me?'<em>Your group</em>':''}</button>`).join('')}</div>${G2.map((g,k)=>`<div class="dpanel${k===on?' on':''}" data-dp="${k}" style="--bc:${bandColor(k,n)}"><div class="dhd">${E(g.n)} group</div><div class="lq-qs">${(g.qs||[]).map((q,j)=>qCard(q,j,{noAns:o.noAns,showAll:o.showAll,fw,names})).join('')}</div></div>`).join('')}</div>`;
   if(sl.code&&o.taskBtn)h+=`<div style="margin-top:12px"><button class="lbtn pri" data-task="${E(sl.code)}">Practise this in the Maths Lab</button></div>`}
+ if(sl.pyp)h+=pypHTML(sl.pyp);
  if(sl.t==='text')h+=isLI?critHTML(sl.b)+(sl.kw&&sl.kw.length?`<div class="lq-kw"><em>Key words:</em>${sl.kw.map(k=>`<span>${E(k)}</span>`).join('')}</div>`:''):`<div class="body">${bodyHTML(sl.b)}</div>`;
  if(sl.img)h+=`<div class="lq-img"><img src="${E(sl.img)}" alt=""></div>`;
  if(sl.t==='board')h+=sl.m&&sl.m.frames?`${sl.b?`<div class="body">${bodyHTML(sl.b)}</div>`:''}${modelHTML(sl.m)}<p style="font:800 15px Nunito;color:#5B7177;margin-top:10px">Then open the ${sl.paper?'squared paper':'whiteboard'} and try one together.</p>`:`<div class="body">${bodyHTML(sl.b)}</div>${sl.v?`<div style="margin:10px 0">${sl.v}</div>`:''}<p style="font:800 15px Nunito;color:#5B7177">Open the ${sl.paper?'squared paper':'whiteboard'} to model it.</p>`;
@@ -205,7 +222,7 @@ function liveKid(el,o){css();let st=null,J=null,timer=null,myI=-1,last={},score=
   const lx=el.querySelector('#llx');if(lx)lx.onclick=()=>{stop();o.onBack&&o.onBack()}}
  askCode()}
 
-window.LQ={qsUnique,DEFBANDS,bandRanges,bandLevels,bandColor,diffSlide,bandIndex,TIERS,TIERN,lvl,lvName,defTiers,LEVELSET,qsAt,css,STRUCT,makeLesson,slideHTML,present,takeQuiz,review,liveKid,qs,slim,nextCode};
+window.LQ={CONCEPTS,ATL,suggestIQ,suggestPYP,qsUnique,DEFBANDS,bandRanges,bandLevels,bandColor,diffSlide,bandIndex,TIERS,TIERN,lvl,lvName,defTiers,LEVELSET,qsAt,css,STRUCT,makeLesson,slideHTML,present,takeQuiz,review,liveKid,qs,slim,nextCode};
 
 /* =====================================================================
    Children (play.html): Lessons, Quizzes and live quizzes in the Maths Lab
