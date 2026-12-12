@@ -122,5 +122,41 @@ const THEMES={
  'taking action':['#0E8C8C','#E2F5F5','square','What will you do next?'],
  'exit ticket':['#C2367A','#FCE8F2','triangle','Show me what you have learnt!']};
 function theme(sl,i){const k=String(sl.step||sl.h||'').toLowerCase().trim();const t=THEMES[k]||[['#1D5FD1','#E8F0FF','square',''],['#2F9E5B','#E6F6EC','circle',''],['#E07B12','#FFF2E0','triangle','']][(i||0)%3];return {c:t[0],bg:t[1],friend:t[2],say:sl.say||t[3]}}
-window.LQVis={model,keywords,theme,colAS,pv,jumps,arrayM,gridM,share,fracBar,clockM,generic};
+/* ---------- automatic pictures for questions that have none ---------- */
+const NUM=s=>(String(s).replace(/,/g,'').match(/\d+(?:\.\d+)?/g)||[]).map(Number);
+function countLine(nums){const step=nums[1]-nums[0];if(!step||nums.some((v,i)=>i&&Math.abs(v-nums[i-1]-step)>1e-9))return '';const all=nums.concat([nums[nums.length-1]+step]);const lo=Math.min(...all),hi=Math.max(...all),W=600,X=v=>40+(v-lo)/((hi-lo)||1)*(W-80);
+ let h=`<line x1="20" y1="120" x2="${W-20}" y2="120" stroke="#16323A" stroke-width="4"/>`;all.forEach((v,i)=>{const last=i===all.length-1;h+=`<line x1="${X(v)}" y1="108" x2="${X(v)}" y2="132" stroke="#16323A" stroke-width="4"/>`+(last?`<rect x="${X(v)-24}" y="142" width="48" height="34" rx="8" fill="#FFF1C2" stroke="#E07B12" stroke-width="3"/>`+T(X(v),168,'?',{s:24,c:'#E07B12'}):T(X(v),168,fmt(v),{s:22}));
+  if(i){const a=X(all[i-1]),b=X(v),m=(a+b)/2;h+=`<path d="M${a} 104 Q${m} 50 ${b} 104" fill="none" stroke="${last?'#E07B12':'#1D5FD1'}" stroke-width="3" ${last?'stroke-dasharray="6 5"':''}/>`+T(m,58,(step>0?'+':'−')+fmt(Math.abs(step)),{s:18,c:last?'#E07B12':'#1D5FD1'})}});return svg(W,186,h)}
+function pvChart(n){const s=String(n),k=s.length,cw=86,W=k*cw+20;let h='';for(let i=0;i<k;i++){const p=PLACE[k-1-i]||PLACE[0],x=10+i*cw;h+=`<rect x="${x+3}" y="6" width="${cw-6}" height="40" rx="10" fill="${p[2]}"/>`+T(x+cw/2,34,p[0],{c:'#fff',s:20})+`<rect x="${x+3}" y="52" width="${cw-6}" height="70" rx="12" fill="#F6FAFB" stroke="${p[2]}" stroke-width="3"/>`+T(x+cw/2,102,s[i],{s:42,c:p[2]})}return svg(W,130,h)}
+function barModel(whole,parts){const W=560,x0=20,w=W-40;let h=`<rect x="${x0}" y="10" width="${w}" height="54" rx="6" fill="#E8F0FF" stroke="#1D5FD1" stroke-width="3"/>`+T(W/2,46,whole,{s:26,c:'#1D5FD1'});const tot=parts.reduce((a,p)=>a+(typeof p==='number'?p:0),0)||1;const unknown=parts.filter(p=>typeof p!=='number').length;const known=parts.filter(p=>typeof p==='number');const kw=known.length?Math.min(.75,known.reduce((a,b)=>a+b,0)/(typeof whole==='number'?whole:tot*1.6)):0;let x=x0;
+ parts.forEach((p,i)=>{const pw=typeof p==='number'?(unknown?w*kw*p/known.reduce((a,b)=>a+b,0):w*p/tot):w*(1-kw)/unknown;h+=`<rect x="${x}" y="74" width="${pw}" height="54" rx="6" fill="${typeof p==='number'?['#FFF1C2','#E6F6EC','#F3ECFF'][i%3]:'#fff'}" stroke="#16323A" stroke-width="3" ${typeof p==='number'?'':'stroke-dasharray="7 5"'}/>`+T(x+pw/2,110,typeof p==='number'?fmt(p):'?',{s:24,c:typeof p==='number'?'#16323A':'#E07B12'});x+=pw});return svg(W,138,h)}
+function arrayPic(r,c){if(r>10||c>12||r<1||c<1)return '';const cs=32,W=c*cs+20,H=r*cs+16;let h='';for(let i=0;i<r;i++)for(let j=0;j<c;j++)h+=`<circle cx="${18+j*cs}" cy="${18+i*cs}" r="11" fill="${['#1D5FD1','#D9472B','#2F9E5B','#8A4FD1'][i%4]}"/>`;return svg(W,H,h)}
+function groupsPic(total,g){if(g>6||total>40)return '';const W=g*120+10;let h='';for(let i=0;i<g;i++)h+=`<circle cx="${65+i*120}" cy="62" r="52" fill="#F6FAFB" stroke="#16323A" stroke-width="3" stroke-dasharray="6 5"/>`;return svg(W,124,h)+`<div style="text-align:center;font:800 16px Nunito;color:#5B7177;margin-top:4px">${total} shared between ${g} groups</div>`}
+function fracOf(n,d,amt){if(d>12)return '';const W=560,cw=(W-40)/d;let h='';for(let i=0;i<d;i++)h+=`<rect x="${20+i*cw}" y="40" width="${cw}" height="56" fill="${i<n?'#9ED8F5':'#fff'}" stroke="#16323A" stroke-width="3"/>`+T(20+i*cw+cw/2,76,'?',{s:20,c:'#5B7177'});h+=`<rect x="20" y="6" width="${W-40}" height="26" rx="6" fill="#E8F0FF" stroke="#1D5FD1" stroke-width="2"/>`+T(W/2,26,amt,{s:18,c:'#1D5FD1'});return svg(W,104,h)}
+function numLine20(a,b,op){const W=600,X=v=>30+v/20*(W-60);let h=`<line x1="20" y1="70" x2="${W-20}" y2="70" stroke="#16323A" stroke-width="3"/>`;for(let v=0;v<=20;v++)h+=`<line x1="${X(v)}" y1="${v%5?62:56}" x2="${X(v)}" y2="${v%5?78:84}" stroke="#16323A" stroke-width="${v%5?2:3}"/>`+(v%5===0||v===a?T(X(v),106,v,{s:16,c:v===a?'#1D5FD1':'#5B7177'}):'');h+=`<circle cx="${X(a)}" cy="70" r="9" fill="#1D5FD1"/>`+T(X(a),40,'start',{s:14,c:'#1D5FD1'});return svg(W,116,h)}
+function auto(q){if(!q||q.v)return '';const s=String(q.q||'');let m;
+ try{
+  if((m=/(?:continue the count|what comes next)\??:?\s*(.+?),\s*_+/i.exec(s))&&!/\//.test(m[1])){const n=NUM(m[1]);if(n.length>=3)return countLine(n)}
+  if((m=/one (more|less) than (\d+)/i.exec(s))){const n=+m[2];if(n<=20)return numLine20(n,1,m[1]==='more'?'+':'-');return pvChart(n)}
+  if((m=/(\d[\d,]*) (more|less) than (\d[\d,]*)/i.exec(s)))return pvChart(+m[3].replace(/,/g,''));
+  if((m=/value of the digit \d in (\d[\d,]*)|how many (?:tens|hundreds|thousands) are (?:there )?in (\d[\d,]*)|in (\d[\d,]*), which column/i.exec(s)))return pvChart(+(m[1]||m[2]||m[3]).replace(/,/g,''));
+  if((m=/(\d+) tens(?: and|\s*\+)\s*(\d+) ones/i.exec(s))){const t=+m[1],o=+m[2];if(t<=9&&o<=9)return G.V.b10(0,t,o)}
+  if((m=/(\d+) hundreds, (\d+) tens and (\d+)/i.exec(s)))return G.V.b10(+m[1],+m[2],+m[3]);
+  if((m=/(\d+)\/(\d+) of (\d+)/.exec(s)))return fracOf(+m[1],+m[2],+m[3]);
+  if((m=/^\s*(?:what is\s*)?(\d[\d,]*)\s*([+−-])\s*(\d[\d,]*)\s*(?:=\s*(?:\?|_+)|\?)?\s*$/i.exec(s))){const a=+m[1].replace(/,/g,''),b=+m[3].replace(/,/g,''),op=m[2]==='+'?'+':'-';if(a<=20&&b<=20&&(op==='+'?a+b<=20:true))return numLine20(a,b,op);if(a>=10&&b>=10&&a<100000&&(op==='+'||a>b))return colAS(a,b,op).frames[0].svg;return ''}
+  if((m=/^\s*_+\s*\+\s*(\d+)\s*=\s*(\d+)/.exec(s))||(m=/^\s*(\d+)\s*\+\s*_+\s*=\s*(\d+)/.exec(s)))return barModel(+m[2],[+m[1],'?']);
+  if((m=/^\s*(\d+)\s*=\s*(\d+)\s*\+\s*_+/.exec(s)))return barModel(+m[1],[+m[2],'?']);
+  if((m=/^\s*(\d+)\s*−\s*_+\s*=\s*(\d+)/.exec(s)))return barModel(+m[1],['?',+m[2]]);
+  if((m=/^\s*(?:what is\s*)?(\d+)\s*×\s*(\d+)\s*(?:=\s*\?)?\s*$/i.exec(s)))return arrayPic(Math.min(+m[1],+m[2]),Math.max(+m[1],+m[2]));
+  if((m=/^\s*(\d+)\s*÷\s*(\d+)\s*(?:=\s*\?)?\s*$/.exec(s)))return groupsPic(+m[1],+m[2]);
+  if((m=/share (\d+) .*? (?:equally )?(?:into|between) (\d+)/i.exec(s)))return groupsPic(+m[1],+m[2]);
+  if((m=/(\d+) (?:bags|boxes|packs|rows|teams|plates|tables) (?:with|of) (\d+)/i.exec(s)))return arrayPic(+m[1],+m[2]);
+  if(/\b(?:estimate|round|coordinates?|translated|reflect)/i.test(s))return '';
+  if(/\b(?:gives away|gave away|eats|ate|loses|lost|spends|spent|takes away|flew away|poured out|left)\b/i.test(s)){const n=NUM(s);if(n.length===2&&n[0]>n[1])return barModel(n[0],[n[1],'?'])}
+  if(/\b(?:more|altogether|in total|both)\b|how many .* (?:are there|now)/i.test(s)&&!/how many more|fewer|less/i.test(s)){const n=NUM(s);if(n.length===2)return barModel('?',[n[0],n[1]])}
+  if(/how many more|fewer/i.test(s)){const n=NUM(s);if(n.length===2){const a=Math.max(...n),b=Math.min(...n);return barModel(a,[b,'?'])}}
+ }catch(e){}
+ return ''}
+function vq(q){if(!q||q.v)return q;const v=auto(q);return v?Object.assign({},q,{v}):q}
+window.LQVis={auto,vq,barModel,pvChart,model,keywords,theme,colAS,pv,jumps,arrayM,gridM,share,fracBar,clockM,generic};
 })();
