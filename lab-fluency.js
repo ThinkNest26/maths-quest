@@ -123,6 +123,8 @@ let cssDone=false;function css(){if(cssDone)return;cssDone=true;const st=documen
 .flu-it{text-align:left;background:#fff;border:2px solid var(--labline,#D5E6EA);border-radius:20px;padding:14px 16px;cursor:pointer;font-family:Nunito,sans-serif;display:flex;flex-direction:column;gap:4px;color:var(--labink,#16323A)}
 .flu-it:hover{border-color:#1D5FD1;transform:translateY(-1px)}
 .flu-it h3{font:600 20px Fredoka,Nunito,sans-serif;margin:0}
+.bc-n{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#1D5FD1;color:#fff;font:700 17px Fredoka,Nunito,sans-serif;flex:none}
+.bc-bar{height:10px;border-radius:6px;background:#E3EEF1;overflow:hidden;margin:4px 0 12px}.bc-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2F9E5B,#1D5FD1);transition:width .2s}
 .flu-it p{margin:0;font-weight:700;color:#5B7177;font-size:14px}
 .flu-it .bst{margin-top:6px;font:800 13px Nunito;color:#1F6B42;background:#E8F8EE;border-radius:999px;padding:3px 10px;align-self:flex-start}
 .flu-yrs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 4px}
@@ -196,7 +198,7 @@ function fluHome(){const y=FY||myYear();const ys=G.YEARS.map(a=>a[0]);const L=dr
 function drillMenu(){const d=DBY[V.id];if(!d){V={s:'labflu'};return render()}const r=FL['fl:'+d.id]||{};let tb=V.tb||0;
  const draw=()=>{$('#app').innerHTML=wrap(head('Mental maths',d.name,d.d)+(d.tables?`<div class="lab-sec" style="margin-top:4px">Which table?</div><div class="flu-tbl">${[2,3,4,5,6,7,8,9,10,11,12].map(t=>`<button data-tb="${t}" class="${tb===t?'on':''}">${t}</button>`).join('')}<button data-tb="0" class="mix ${tb?'':'on'}">Mixed</button></div>`:'')+
   (d.mtc?`<div class="flu-modes"><button class="flu-mode" data-md="mtc"><h3>Start the check</h3><p>25 questions. You have 6 seconds for each one. Type your answer and press Enter.</p></button></div>${r.b!=null?`<p class="small" style="font-weight:800">Your best: ${r.b}/25 · Last time: ${r.l}/25</p>`:''}`:
-  `<div class="flu-modes"><button class="flu-mode" data-md="clock"><h3>Beat the clock</h3><p>How many can you get right in 60 seconds?${r.cb!=null?` Your best is ${r.cb}.`:''}</p></button><button class="flu-mode" data-md="prac"><h3>Practice</h3><p>20 questions, no timer. Take your time and learn from mistakes.</p></button></div>`));
+  `<div class="flu-modes"><button class="flu-mode" data-md="clock"><h3>60-second challenge</h3><p>How many can you get right in 60 seconds?${r.cb!=null?` Your best is ${r.cb}.`:''}</p></button><button class="flu-mode" data-md="prac"><h3>Practice</h3><p>20 questions, no timer. Take your time and learn from mistakes.</p></button></div>`));
   $('#fbk').onclick=()=>{V={s:'labflu'};render()};document.querySelectorAll('[data-tb]').forEach(b=>b.onclick=()=>{tb=+b.dataset.tb;V.tb=tb;draw()});
   document.querySelectorAll('[data-md]').forEach(b=>b.onclick=()=>play(d,b.dataset.md,tb))};draw()}
 function play(d,mode,tb){cleanup();const total=mode==='prac'?20:mode==='mtc'?25:Infinity;let n=0,ok=0,cur='',q=null,busy=false,left=60,qleft=6,miss=[],done=false;
@@ -323,8 +325,151 @@ function runTest(T,o){o=o||{};cleanup();const N=T.qs.length,ans=Array(N).fill(''
   $('#fbk').onclick=$('#fbk2').onclick=()=>{V={s:'labtests'};render()};$('#fag').onclick=()=>runTest(T.kind==='ar'?arithTest(T.y):reasonTest(T.y),o)}
  draw()}
 
-async function render(){css();cleanup();await loadFL();if(V.s==='labtests')await loadAssess();if(V.s==='labflu')return fluHome();if(V.s==='labflud')return drillMenu();if(V.s==='labtests')return testsHome();return fluHome()}
-const owns=s=>['labflu','labflud','labtests'].includes(s);
+
+/* ---------- Beat the Clock: timed mental maths ladders (National Curriculum) ---------- */
+const fmtC=n=>n>=1000?n.toLocaleString('en-GB'):String(n);
+const mx=(...g)=>()=>pk(g)();
+const q_=(q,a)=>({q,a:String(a)});
+const bAdd=(lo,hi)=>()=>{const s=R(lo,hi),a=R(0,s);return q_(`${a} + ${s-a}`,s)};
+const bSub=(hi)=>()=>{const a=R(1,hi),b=R(0,a);return q_(`${a} − ${b}`,a-b)};
+const bond=t=>()=>{const a=R(0,t);return Math.random()<.6?q_(`${a} + ☐ = ${t}`,t-a):q_(`${t} − ${a}`,t-a)};
+const tt=t=>()=>{const b=R(1,12);return Math.random()<.6?(Math.random()<.5?q_(`${t} × ${b}`,t*b):q_(`${b} × ${t}`,t*b)):q_(`${t*b} ÷ ${t}`,b)};
+const ttm=(...ts)=>()=>tt(pk(ts))();
+const ofAmt=(ds,kmax,unit)=>()=>{const d=pk(ds),n=unit?1:R(1,d-1),k=R(2,kmax);return q_(`${n}/${d} of ${d*k}`,n*k)};
+const BC_CFG={EY:[10,60],Y1:[15,90],Y2:[20,100],Y3:[20,100],Y4:[20,80],Y5:[20,100],Y6:[20,100]};
+const BC={
+ EY:[
+  ['One more, one less to 10','One more or one less than a number.',()=>{const a=R(1,9);return Math.random()<.5?q_(`One more than ${a}`,a+1):q_(`One less than ${a}`,a-1)}],
+  ['Number bonds to 5','Pairs that make 5.',bond(5)],
+  ['Adding within 5','Add two small numbers.',bAdd(1,5)],
+  ['Taking away within 5','Take away from 5 or less.',bSub(5)],
+  ['Number bonds to 10','Pairs that make 10.',bond(10)],
+  ['Doubles to 5','Double numbers up to 5.',()=>{const a=R(1,5);return Math.random()<.5?q_(`Double ${a}`,2*a):q_(`${a} + ${a}`,2*a)}],
+  ['Adding within 10','Add numbers up to 10.',bAdd(3,10)],
+  ['Taking away within 10','Take away from 10 or less.',bSub(10)],
+  ['One more, one less to 20','Numbers up to 20.',()=>{const a=R(10,19);return Math.random()<.5?q_(`One more than ${a}`,a+1):q_(`One less than ${a}`,a-1)}]],
+ Y1:[
+  ['Number bonds to 10','Pairs that make 10, both ways.',bond(10)],
+  ['Add and subtract within 10','Quick facts to 10.',mx(bAdd(2,10),bSub(10))],
+  ['Adding to a teen number','13 + 4 = ?',()=>{const a=R(11,15),b=R(1,19-a);return Math.random()<.5?q_(`${a} + ${b}`,a+b):q_(`${b} + ${a}`,a+b)}],
+  ['Taking away from a teen number','17 − 5 = ?',()=>{const a=R(12,19),b=R(1,a-10);return q_(`${a} − ${b}`,a-b)}],
+  ['Number bonds to 20','Pairs that make 20.',bond(20)],
+  ['Doubles to 10 and halves to 20','Double 7, half of 16.',()=>{const a=R(1,10);return Math.random()<.5?q_(`Double ${a}`,2*a):q_(`Half of ${2*a}`,a)}],
+  ['Crossing 10','8 + 5 and 13 − 6.',()=>{const a=R(3,9),b=R(11-a,9);return Math.random()<.5?q_(`${a} + ${b}`,a+b):q_(`${a+b} − ${b}`,a)}],
+  ['Ten more, ten less','Numbers to 100.',()=>{const a=R(10,89);return Math.random()<.5?q_(`Ten more than ${a}`,a+10):q_(`Ten less than ${a}`,a-10)}],
+  ['Counting in 2s, 5s and 10s','What comes next?',()=>{const s=pk([2,5,10]),k=R(1,s===10?8:s===5?9:9);return q_(`${s*k}, ${s*(k+1)}, ${s*(k+2)}, ☐`,s*(k+3))}],
+  ['Missing numbers','☐ + 4 = 11',()=>{const a=R(2,9),b=R(2,9);return Math.random()<.5?q_(`☐ + ${b} = ${a+b}`,a):q_(`${a+b} − ☐ = ${a}`,b)}]],
+ Y2:[
+  ['Facts to 20','Add and subtract within 20 quickly.',()=>{const a=R(2,12),b=R(2,20-a);return Math.random()<.5?q_(`${a} + ${b}`,a+b):q_(`${a+b} − ${a}`,b)}],
+  ['Adding and subtracting tens','30 + 40, 90 − 50',()=>{const a=R(1,8)*10,b=R(1,9-a/10)*10;return Math.random()<.5?q_(`${a} + ${b}`,a+b):q_(`${a+b} − ${b}`,a)}],
+  ['Tens bonds to 100','70 + ☐ = 100',()=>{const a=R(1,9)*10;return Math.random()<.6?q_(`${a} + ☐ = 100`,100-a):q_(`100 − ${a}`,100-a)}],
+  ['2-digit number and ones','34 + 5, 38 + 5, 42 − 7',()=>{const a=R(21,89),b=R(2,9);return Math.random()<.5?q_(`${a} + ${b}`,a+b):q_(`${a} − ${b}`,a-b)}],
+  ['2-digit number and tens','45 + 30, 78 − 40',()=>{const a=R(12,59),b=R(1,4)*10;return Math.random()<.5?q_(`${a} + ${b}`,a+b):q_(`${a+b} − ${b}`,a)}],
+  ['Adding two 2-digit numbers','23 + 45, 27 + 36',()=>{const a=R(11,59),b=R(11,99-a);return q_(`${a} + ${b}`,a+b)}],
+  ['Adding three numbers','4 + 7 + 6',()=>{const a=R(1,9),b=R(1,9),c=R(1,9);return q_(`${a} + ${b} + ${c}`,a+b+c)}],
+  ['2 times table','Multiply and divide by 2.',tt(2)],
+  ['5 and 10 times tables','Multiply and divide by 5 and 10.',ttm(5,10)],
+  ['Doubles and halves','Double 15, half of 30.',()=>{const a=pk([R(6,20),R(1,10)*5]);return Math.random()<.5?q_(`Double ${a}`,2*a):q_(`Half of ${2*a}`,a)}],
+  ['Fractions of amounts','½ of 12, ¼ of 20, ⅓ of 9, ¾ of 8',()=>{const t=R(0,3);if(t===3){const k=R(1,5);return q_(`3/4 of ${4*k}`,3*k)}const d=[2,4,3][t],k=R(1,10);return q_(`1/${d} of ${d*k}`,k)}]],
+ Y3:[
+  ['3-digit number and ones','345 + 4, 562 − 7',()=>{const a=R(110,989),b=R(2,9);return Math.random()<.5?q_(`${a} + ${b}`,a+b):q_(`${a} − ${b}`,a-b)}],
+  ['3-digit number and tens','340 + 50, 482 − 30',()=>{const a=R(110,899),b=R(1,9)*10;return Math.random()<.5?q_(`${a} + ${b}`,a+b):q_(`${a+b} − ${b}`,a)}],
+  ['3-digit number and hundreds','245 + 300, 786 − 400',()=>{const a=R(101,599),b=R(1,4)*100;return Math.random()<.5?q_(`${a} + ${b}`,a+b):q_(`${a+b} − ${b}`,a)}],
+  ['10 and 100 more or less','Change one digit.',()=>{const a=R(110,889),s=pk([10,100]);return Math.random()<.5?q_(`${s} more than ${a}`,a+s):q_(`${s} less than ${a}`,a-s)}],
+  ['Number bonds to 100','37 + ☐ = 100',()=>{const a=R(11,89);return Math.random()<.6?q_(`${a} + ☐ = 100`,100-a):q_(`100 − ${a}`,100-a)}],
+  ['3 times table','Multiply and divide by 3.',tt(3)],
+  ['4 times table','Multiply and divide by 4.',tt(4)],
+  ['8 times table','Multiply and divide by 8.',tt(8)],
+  ['Using facts with tens','3 × 40, 80 ÷ 4',()=>{const t=pk([2,3,4,5,8,10]),b=R(2,9);return Math.random()<.6?q_(`${t} × ${b*10}`,t*b*10):q_(`${t*b*10} ÷ ${t}`,b*10)}],
+  ['Adding and subtracting 2-digit numbers','47 + 38, 83 − 29',()=>{const a=R(21,79),b=R(13,49);return Math.random()<.5?q_(`${a} + ${b}`,a+b):q_(`${a+b} − ${b}`,a)}],
+  ['Fractions of amounts','⅕ of 30, ⅔ of 12',ofAmt([2,3,4,5,8,10],10)]],
+ Y4:[
+  ['6 times table','Multiply and divide by 6.',tt(6)],
+  ['7 times table','Multiply and divide by 7.',tt(7)],
+  ['9 times table','Multiply and divide by 9.',tt(9)],
+  ['11 and 12 times tables','Multiply and divide by 11 and 12.',ttm(11,12)],
+  ['All tables to 12 × 12','Any multiplication fact.',()=>{const a=R(2,12),b=R(2,12);return q_(`${a} × ${b}`,a*b)}],
+  ['Division facts','Use your tables to divide.',()=>{const a=R(2,12),b=R(2,12);return q_(`${a*b} ÷ ${a}`,b)}],
+  ['× and ÷ by 10 and 100','Move the digits.',()=>{const p=pk([10,100]),t=R(0,2);if(t===0){const a=R(2,99);return q_(`${a} × ${p}`,a*p)}if(t===1){const a=R(2,99)*p;return q_(`${a} ÷ ${p}`,a/p)}const a=R(1,99);return q_(`${a} ÷ 10`,dec(a/10,1))}],
+  ['Multiplying three numbers, × 0 and × 1','2 × 3 × 5, 9 × 0',()=>{if(Math.random()<.25){const a=R(2,99),z=pk([0,1]);return q_(`${a} × ${z}`,a*z)}const a=R(2,5),b=R(2,5),c=R(2,5);return q_(`${a} × ${b} × ${c}`,a*b*c)}],
+  ['1000 more or less','And adding hundreds.',()=>{const t=R(0,2);if(t===0){const a=R(1100,8900);return Math.random()<.5?q_(`1000 more than ${fmtC(a)}`,a+1000):q_(`1000 less than ${fmtC(a)}`,a-1000)}const a=R(11,79)*100,b=R(2,19)*100;return t===1?q_(`${fmtC(a)} + ${fmtC(b)}`,a+b):q_(`${fmtC(a+b)} − ${fmtC(b)}`,a)}],
+  ['Tenths','0.3 + ☐ = 1, 7 ÷ 10',()=>{const t=R(0,2);if(t===0){const a=R(1,9);return q_(`0.${a} + ☐ = 1`,dec(1-a/10,1))}if(t===1){const a=R(1,9);return q_(`${a} ÷ 10`,dec(a/10,1))}const a=R(1,8),b=R(1,9-a);return q_(`0.${a} + 0.${b}`,dec((a+b)/10,1))}],
+  ['Doubles and halves','Double 68, half of 340.',()=>{const t=R(0,1);if(t===0){const a=pk([R(15,99),R(11,49)*10]);return q_(`Double ${a}`,2*a)}const a=pk([R(11,99),R(11,49)*10]);return q_(`Half of ${2*a}`,a)}]],
+ Y5:[
+  ['× and ÷ by 10, 100 and 1000','Including decimals.',()=>{const p=pk([10,100,1000]);if(Math.random()<.5){const a=pk([R(2,99),+(R(11,999)/10).toFixed(1),+(R(101,999)/100).toFixed(2)]);return q_(`${a} × ${p}`,dec(a*p,3))}const b=R(3,9999);return q_(`${fmtC(b)} ÷ ${p}`,dec(b/p,4))}],
+  ['Using tables with tens and hundreds','7 × 30, 800 ÷ 4',()=>{const a=R(2,12),b=R(2,9),s=pk([10,100]);return Math.random()<.6?q_(`${a} × ${b*s}`,a*b*s):q_(`${fmtC(a*b*s)} ÷ ${a}`,b*s)}],
+  ['Adding and subtracting large numbers','12,462 + 3,000',()=>{const a=R(10,89)*1000+R(0,999),b=pk([R(1,9)*1000,R(1,9)*100,R(11,99)*100]);return Math.random()<.5?q_(`${fmtC(a)} + ${fmtC(b)}`,a+b):q_(`${fmtC(a+b)} − ${fmtC(b)}`,a)}],
+  ['Decimal bonds to 1 and 10','0.37 + ☐ = 1',()=>{if(Math.random()<.6){const a=R(1,99)/100;return q_(`${dec(a,2)} + ☐ = 1`,dec(1-a,2))}const a=R(1,99)/10;return q_(`${dec(a,1)} + ☐ = 10`,dec(10-a,1))}],
+  ['Adding and subtracting decimals','3.4 + 2.5, 6.2 − 1.7',()=>{const a=R(11,89)/10,b=R(11,49)/10;return Math.random()<.5?q_(`${dec(a,1)} + ${dec(b,1)}`,dec(a+b,1)):q_(`${dec(a+b,1)} − ${dec(b,1)}`,dec(a,1))}],
+  ['Square and cube numbers','7², 3³',()=>{if(Math.random()<.7){const a=R(2,12);return q_(`${a}²`,a*a)}const a=R(1,5);return q_(`${a}³`,a**3)}],
+  ['Missing factors','☐ × 6 = 54',()=>{const a=R(2,12),b=R(2,12);return Math.random()<.5?q_(`☐ × ${b} = ${a*b}`,a):q_(`${a} × ☐ = ${a*b}`,b)}],
+  ['Fractions of amounts','⅗ of 40',ofAmt([3,4,5,6,8,10,12],12)],
+  ['Fractions, decimals and percentages','½ as a decimal, 0.25 as a percentage',()=>{const L=[[1,2],[1,4],[3,4],[1,5],[2,5],[3,5],[4,5],[1,10],[3,10],[7,10],[9,10],[1,100]];const [n,d]=pk(L),t=R(0,2);if(t===0)return q_(`${n}/${d} as a decimal`,dec(n/d,2));if(t===1)return q_(`${n}/${d} as a percentage`,dec(100*n/d,1));return q_(`${dec(n/d,2)} as a percentage`,dec(100*n/d,1))}],
+  ['Doubles and halves','Double 3.6, half of 5.4, double 450',()=>{const t=R(0,3);if(t===0){const a=R(11,49)/10;return q_(`Double ${dec(a,1)}`,dec(2*a,1))}if(t===1){const a=R(11,49)/10;return q_(`Half of ${dec(2*a,1)}`,dec(a,1))}if(t===2){const a=R(11,99)*10+pk([0,5]);return q_(`Double ${a}`,2*a)}const a=R(11,99)*10;return q_(`Half of ${fmtC(2*a)}`,a)}]],
+ Y6:[
+  ['Order of operations','Brackets first, then × and ÷.',()=>{const a=R(2,9),b=R(2,9),c=R(2,9),t=R(0,3);if(t===0)return q_(`${a} + ${b} × ${c}`,a+b*c);if(t===1)return q_(`(${a} + ${b}) × ${c}`,(a+b)*c);if(t===2)return q_(`${a*b} ÷ ${a} + ${c}`,b+c);return q_(`${b*c} − ${a} × ${c}`,b*c-a*c)}],
+  ['Multiplying decimals','0.6 × 7, 1.2 × 3',()=>{const a=pk([R(1,9)/10,R(11,25)/10]),b=R(2,9);return Math.random()<.5?q_(`${dec(a,1)} × ${b}`,dec(a*b,1)):q_(`${b} × ${dec(a,1)}`,dec(a*b,1))}],
+  ['Dividing to get decimals','7 ÷ 2, 9 ÷ 4',()=>{const d=pk([2,4,5,10]),a=R(d+1,d*10);if(a%d===0)return q_(`${a+1} ÷ ${d}`,dec((a+1)/d,2));return q_(`${a} ÷ ${d}`,dec(a/d,2))}],
+  ['Using tables with large numbers','600 × 7, 4,800 ÷ 6, 0.8 × 5',()=>{const a=R(2,12),b=R(2,9),t=R(0,2);if(t===0){const s=pk([100,1000]);return q_(`${fmtC(b*s)} × ${a}`,a*b*s)}if(t===1){const s=pk([100,1000]);return q_(`${fmtC(a*b*s)} ÷ ${a}`,b*s)}return q_(`0.${b} × ${a}`,dec(a*b/10,1))}],
+  ['Adding and subtracting decimals','4.5 − 1.25, 3.7 + 0.45',()=>{const a=R(11,99)/10,b=R(11,199)/100;return Math.random()<.5?q_(`${dec(a,1)} + ${dec(b,2)}`,dec(a+b,2)):q_(`${dec(a+b,2)} − ${dec(b,2)}`,dec(a,1))}],
+  ['Percentages of amounts','15% of 60, 25% of 360',()=>{const p=pk([1,5,10,15,20,25,30,40,50,60,75]),b=pk([20,40,60,80,120,160,200,240,360,400,500,800]);return q_(`${p}% of ${b}`,dec(p*b/100,2))}],
+  ['Fractions of amounts','⅝ of 48',ofAmt([3,4,5,6,7,8,9,10,12],12)],
+  ['Squares, cubes and square roots','8², 4³, √81',()=>{const t=R(0,2);if(t===0){const a=R(2,15);return q_(`${a}²`,a*a)}if(t===1){const a=R(2,6);return q_(`${a}³`,a**3)}const a=R(2,12);return q_(`√${a*a}`,a)}],
+  ['Negative numbers','−3 + 7, 2 − 9',()=>{const t=R(0,2);if(t===0){const a=R(1,9),b=R(1,15);return q_(`−${a} + ${b}`,b-a)}if(t===1){const a=R(1,9),b=R(a+1,15);return q_(`${a} − ${b}`,a-b)}const a=R(1,9),b=R(1,9);return q_(`−${a} − ${b}`,-a-b)}],
+  ['× and ÷ by 10, 100 and 1000 with decimals','0.07 × 100, 3.4 ÷ 100',()=>{const p=pk([10,100,1000]);if(Math.random()<.5){const a=pk([R(1,9)/100,R(11,99)/100,R(1,9)/10]);return q_(`${dec(a,2)} × ${p}`,dec(a*p,3))}const a=pk([R(11,99)/10,R(1,9),R(11,99)]);return q_(`${dec(a,1)} ÷ ${p}`,dec(a/p,5))}]]};
+Object.keys(BC).forEach(y=>{const L=BC[y];const gs=L.map(x=>x[2]);L.push(['Mixed challenge','A bit of everything from this grade.',()=>pk(gs)()])});
+const BCKEY=(y,i)=>`fl:bc-${y}-${i+1}`;
+const bcTarget=y=>BC_CFG[y]||[20,100];
+function bcMedal(y,s,n,secs){const tg=bcTarget(y)[1];if(s>=n-1&&secs<=tg)return 3;if(s>=Math.ceil(.8*n)&&secs<=tg*1.5)return 2;if(s>=Math.ceil(.6*n))return 1;return 0}
+const MEDAL=['','Bronze','Silver','Gold'],MCOL=['#ccc','#C77B3A','#8D9BA3','#E2A900'];
+const fmtT=s=>s>=60?`${Math.floor(s/60)} min ${s%60} s`:`${s} s`;
+function bcUnlocked(y,F){const L=BC[y];let u=1;for(let i=0;i<L.length;i++){const r=F[BCKEY(y,i)];if(r&&r.m>=2)u=i+2;else break}return Math.min(u,L.length)}
+function medalSVG(m,sz){sz=sz||30;return `<svg width="${sz}" height="${sz}" viewBox="0 0 32 32" aria-label="${MEDAL[m]||'No medal'}"><path d="M10 2h5l3 9h-5zM22 2h-5l-3 9h5z" fill="${m?'#1D5FD1':'#ddd'}"/><circle cx="16" cy="20" r="10" fill="${MCOL[m]}" stroke="#16323A" stroke-width="2"/>${m?`<path d="M16 14l1.8 3.7 4 .5-3 2.8.8 4L16 23l-3.6 2 .8-4-3-2.8 4-.5z" fill="#fff"/>`:''}</svg>`}
+let BY=null;
+function clockHome(){const my=BC[myYear()]?myYear():'Y1';const y=BY&&BC[BY]?BY:my;const L=BC[y],un=bcUnlocked(y,FL),[n,tg]=bcTarget(y);
+ const golds=L.filter((_,i)=>(FL[BCKEY(y,i)]||{}).m===3).length;
+ $('#app').innerHTML=wrap(head('Maths Lab','Beat the Clock',`Fast mental maths. Answer ${n} questions as quickly as you can. Beat ${fmtT(tg)} with no more than one mistake for gold. Silver or gold opens the next level.`)+`
+ <div class="flu-yrs">${Object.keys(BC).map(v=>`<button data-by="${v}" class="${v===y?'on':''}">${E((G.YEARS.find(a=>a[0]===v)||[])[1]||v)}</button>`).join('')}</div>
+ <p style="font:800 16px Nunito;margin:4px 0 10px">${golds} of ${L.length} gold medals</p>
+ <div class="flu-list">${L.map((lv,i)=>{const r=FL[BCKEY(y,i)]||{},lock=i>=un;return `<button class="flu-it bc-it" data-bl="${i}" ${lock?'disabled style="opacity:.55;cursor:default"':''}><div style="display:flex;align-items:center;gap:10px"><span class="bc-n">${i+1}</span><h3 style="flex:1">${E(lv[0])}</h3>${lock?'<span aria-label="Locked" style="font-size:20px">🔒</span>':medalSVG(r.m||0)}</div><p>${E(lv[1])}</p>${r.bt!=null?`<span class="bst">Best: ${r.bs}/${n} in ${fmtT(r.bt)}</span>`:''}</button>`}).join('')}</div>`);
+ $('#fbk').onclick=()=>{V={s:'lab'};render()};document.querySelectorAll('[data-by]').forEach(b=>b.onclick=()=>{BY=b.dataset.by;clockHome()});
+ document.querySelectorAll('[data-bl]').forEach(b=>{if(b.disabled)return;b.onclick=()=>bcCountdown(y,+b.dataset.bl)})}
+function bcCountdown(y,i){cleanup();let c=3;const lv=BC[y][i];
+ const show=()=>{$('#app').innerHTML=wrap(`<div class="lab-head"><button class="lbk" id="fbk">← Back</button></div><div class="flu-res"><div style="font:600 24px Fredoka,Nunito">Level ${i+1}: ${E(lv[0])}</div><p style="font:800 17px Nunito;color:#5B7177">${bcTarget(y)[0]} questions. Type your answer and press Enter.</p><div class="big" style="font-size:96px">${c||'Go!'}</div></div>`);$('#fbk').onclick=()=>{cleanup();clockHome()}};
+ show();const iv=setInterval(()=>{c--;if(c<0){clearInterval(iv);bcPlay(y,i);return}show()},800);CLEAN.push(()=>clearInterval(iv))}
+function bcPlay(y,i){cleanup();const lv=BC[y][i],[total,tg]=bcTarget(y);let n=0,ok=0,cur='',q=null,busy=false,done=false,miss=[],seen=new Set();const t0=Date.now();
+ const gen=()=>{let x;for(let k=0;k<12;k++){x=lv[2]();if(!seen.has(x.q))break}seen.add(x.q);return x};
+ $('#app').innerHTML=wrap(`<div class="lab-head"><button class="lbk" id="fbk">← Stop</button></div><div class="flu-top"><span class="flu-pill">Level ${i+1}: ${E(lv[0])}</span><span class="flu-pill" id="fsc"></span><span style="flex:1"></span><span class="flu-pill t" id="ftm">0:00</span></div>
+  <div class="bc-bar"><i id="fbar"></i></div>
+  <div class="flu-play"><div class="flu-card" id="fcd"><div class="flu-q" id="fq"></div><div class="flu-a" id="fa"></div><div class="flu-fb" id="ffb"></div></div>
+  <div class="flu-pad">${['7','8','9','4','5','6','1','2','3','0','.','−'].map(k=>`<button data-k="${k}">${k}</button>`).join('')}<button class="del" data-k="del" aria-label="Delete">⌫</button><button class="go" data-k="go">Enter ✓</button></div></div>`);
+ const fq=$('#fq'),fa=$('#fa'),ffb=$('#ffb'),fcd=$('#fcd'),fsc=$('#fsc'),ftm=$('#ftm'),fbar=$('#fbar');
+ const secs=()=>Math.floor((Date.now()-t0)/1000);
+ const next=()=>{if(done)return;if(n>=total)return finish();q=gen();cur='';fq.innerHTML=pretty(q.q)+(/☐|=$|than|of |as a/.test(q.q)?'':' =');fa.textContent='';ffb.textContent='';fcd.className='flu-card';busy=false;fsc.textContent=`${n+1} of ${total}`;fbar.style.width=(100*n/total)+'%'};
+ const submit=()=>{if(busy||done||!q||!cur||cur==='-')return;busy=true;const right=same(cur,q.a);n++;if(right)ok++;else miss.push({q:q.q,a:q.a,g:cur});
+  fcd.className='flu-card '+(right?'ok':'no');ffb.innerHTML=right?'':`The answer is <b>${E(q.a)}</b>`;setTimeout(next,right?120:1000)};
+ const key=k=>{if(done||busy)return;if(k==='go')return submit();if(k==='del')cur=cur.slice(0,-1);else{if(cur.length>=10)return;if(k==='−'||k==='-'){if(!cur)cur='-';fa.textContent=cur.replace('-','−');return}if(k==='.'&&cur.includes('.'))return;cur+=k}fa.textContent=cur.replace('-','−')};
+ document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>key(b.dataset.k));
+ const kd=e=>{if(e.target&&/input|textarea/i.test(e.target.tagName))return;if(/^[0-9]$/.test(e.key)){key(e.key);e.preventDefault()}else if(e.key==='.'||e.key==='-')key(e.key);else if(e.key==='Backspace'){key('del');e.preventDefault()}else if(e.key==='Enter'){key('go');e.preventDefault()}};
+ document.addEventListener('keydown',kd);CLEAN.push(()=>document.removeEventListener('keydown',kd));
+ const iv=setInterval(()=>{const s=secs();ftm.textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;ftm.classList.toggle('low',s>tg);if(s>=600)finish()},250);CLEAN.push(()=>clearInterval(iv));
+ $('#fbk').onclick=()=>{cleanup();clockHome()};
+ function finish(){if(done)return;done=true;cleanup();const t=secs(),m=bcMedal(y,ok,total,t),key=BCKEY(y,i);const r=Object.assign({},FL[key]||{});const prevM=r.m||0;
+  const better=r.bs==null||ok>r.bs||(ok===r.bs&&t<r.bt);if(better){r.bs=ok;r.bt=t}r.m=Math.max(prevM,m);r.ls=ok;r.lt=t;r.n=(r.n||0)+1;delete r.t;store(key,r);
+  const opened=m>=2&&prevM<2&&i<BC[y].length-1;
+  $('#app').innerHTML=wrap(`<div class="lab-head"><button class="lbk" id="fbk">← Beat the Clock</button></div><div class="flu-res"><div style="font:600 22px Fredoka,Nunito">Level ${i+1}: ${E(lv[0])}</div>
+   <div style="margin:10px auto">${medalSVG(m,84)}</div><div style="font:600 26px Fredoka,Nunito">${m?MEDAL[m]+'!':'Keep going!'}</div>
+   <div class="big">${ok}/${total}</div><div style="font:800 18px Nunito;color:#5B7177">in ${fmtT(t)} · gold is ${total-1}+ in ${fmtT(tg)}</div>
+   ${better&&r.n>1?'<div class="new">New personal best!</div>':''}${opened?'<div class="new" style="background:#E5F6EC;color:#1F6B42">Level '+(i+2)+' is open!</div>':''}
+   ${m<2?`<p style="font:800 16px Nunito">${ok<Math.ceil(.8*total)?'Get more right to win silver.':'Try to be a little faster to win silver.'}</p>`:''}
+   ${miss.length?`<div class="lab-sec" style="text-align:left">Look again at these</div><div class="flu-miss">${miss.map(x=>`<div>${pretty(x.q)} = <b>${E(x.a)}</b> <small style="color:#A3291B">(you put ${E(x.g)})</small></div>`).join('')}</div>`:'<p style="font:800 18px Nunito;color:#2F9E5B">No mistakes. Brilliant!</p>'}
+   <div style="display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap"><button class="lbtn pri" id="fag">Go again</button>${opened||(m>=2&&i<BC[y].length-1)?`<button class="lbtn pri" id="fnl">Next level →</button>`:''}<button class="lbtn" id="fbk2">All levels</button></div></div>`);
+  $('#fbk').onclick=$('#fbk2').onclick=()=>clockHome();$('#fag').onclick=()=>bcCountdown(y,i);const nl=$('#fnl');if(nl)nl.onclick=()=>bcCountdown(y,i+1);
+  try{if(typeof praise==='function'&&m>=2)praise(true)}catch(e){}}
+ next()}
+
+async function render(){css();cleanup();await loadFL();if(V.s==='labtests')await loadAssess();if(V.s==='labflu')return fluHome();if(V.s==='labflud')return drillMenu();if(V.s==='labtests')return testsHome();if(V.s==='labclock')return clockHome();return fluHome()}
+const owns=s=>['labflu','labflud','labtests','labclock'].includes(s);
 
 /* ---------- printable test (teachers) ---------- */
 function printTest(T,o){o=o||{};const w=window.open('','_blank');if(!w){alert('Allow pop-ups to print');return}const title=`${T.title||(T.kind==='ar'?'Arithmetic test':'Reasoning test')} · ${(G.YEARS.find(a=>a[0]===T.y)||[])[1]||T.y}`;
@@ -335,5 +480,5 @@ function printTest(T,o){o=o||{};const w=window.open('','_blank');if(!w){alert('A
  <div class="pg"><h1>Answers: ${E(title)}</h1><ol>${T.qs.map(q=>`<li>${E(q.a)}${q.unit&&!/[a-z%°²³]$/i.test(q.a)?' '+E(q.unit):''}${q.code?` <small style="color:#888">${E(q.code)}</small>`:''}</li>`).join('')}</ol></div>
  <script>setTimeout(()=>print(),500)<\/script></body></html>`);w.document.close()}
 
-window.LabFlu={TERMS,PAPERS,AKEY,assessment,arithQ,reasonQ,topicOf,DR,DBY,drillsFor,arithTest,reasonTest,same,toNum,pretty,css,render,owns,printTest,runTest,AR_CFG,RE_CFG};
+window.LabFlu={BC,BCKEY,BC_CFG,bcUnlocked,medalSVG,MEDAL,fmtT,TERMS,PAPERS,AKEY,assessment,arithQ,reasonQ,topicOf,DR,DBY,drillsFor,arithTest,reasonTest,same,toNum,pretty,css,render,owns,printTest,runTest,AR_CFG,RE_CFG};
 })();

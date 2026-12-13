@@ -30,7 +30,7 @@ function css(){if(document.getElementById('labtcss'))return;const st=document.cr
 const sc=s=>s==null?'lsc0':s>=100?'lsc4':s>=90?'lsc3':s>=50?'lsc2':'lsc1';
 function grades(){return [...new Set(KIDS.map(k=>typeof PG==='function'?PG(k):k.grade))].sort((a,b)=>a-b)}
 function defYear(){if(LYEAR)return LYEAR;const gs=grades();LYEAR=gs.length?G.gradeYear(gs[0]):'Y1';return LYEAR}
-function tabs(){return sideSwitch()+`<div class="tabs">${[['obj','Objectives'],['class','Class progress'],['flu','Fluency and tests'],['tasks','Tasks'],['board','Whiteboard'],['paper','Maths paper']].map(([k,l])=>`<button class="${LV===k||(LV==='try'&&k==='obj')?'on':''}" data-lv="${k}">${l}</button>`).join('')}</div>`}
+function tabs(){return sideSwitch()+`<div class="tabs">${[['obj','Objectives'],['class','Class progress'],['flu','Fluency and tests'],['clock','Beat the Clock'],['tasks','Tasks'],['board','Whiteboard'],['paper','Maths paper']].map(([k,l])=>`<button class="${LV===k||(LV==='try'&&k==='obj')?'on':''}" data-lv="${k}">${l}</button>`).join('')}</div>`}
 function bindTabs(){bindSide();document.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{LV=b.dataset.lv;TRY=null;renderLab()})}
 function renderSides(){css();U.css();const card=(id,cls,pic,h,p,go)=>`<button class="lab-side ${cls}" id="${id}"><div class="lpic">${pic}</div><div class="txt"><h2>${h}</h2><p>${p}</p><span class="go">${go}</span></div></button>`;
  const pic=(ic,bg)=>`<div style="position:absolute;inset:0;background:${bg};display:flex;align-items:center;justify-content:center"><div style="width:120px;height:120px">${ic}</div></div>`;
@@ -47,6 +47,7 @@ function renderLab(){css();U.css();const a=$('#app');
  if(LV==='class')return renderClassGrid();
  if(LV==='tasks')return renderTasks();
  if(LV==='flu')return renderFlu();
+ if(LV==='clock')return renderClock();
  renderObjs()}
 function renderObjs(){const y=defYear(),kids=KIDS.filter(k=>kidYear(k)===y);
  $('#app').innerHTML=tabs()+`<div class="card"><div class="row"><h2 style="color:var(--sea);font-size:22px">National Curriculum objectives</h2><div class="spacer"></div><button class="b1" id="lnt">+ New Maths Lab task</button></div>
@@ -74,6 +75,19 @@ function renderClassGrid(){const gs=grades();if(LGRADE==null||!gs.includes(LGRAD
  bindTabs();$('#lg').onchange=e=>{LGRADE=+e.target.value;LCLS='all';LSTRAND=null;renderClassGrid()};$('#lc').onchange=e=>{LCLS=e.target.value;renderClassGrid()};$('#ls').onchange=e=>{LSTRAND=e.target.value;renderClassGrid()}}
 const fluOf=k=>((PROG[k.id]||{}).fluency)||{};
 let FPY=null;
+function renderClock(){const F=window.LabFlu;if(!F||!F.BC){$('#app').innerHTML=tabs()+'<div class="card"><p class="muted">Refresh the page to load this section.</p></div>';bindTabs();return}F.css();
+ const gs=grades();if(LGRADE==null||!gs.includes(LGRADE))LGRADE=gs[0];const y=LGRADE!=null?G.gradeYear(LGRADE):'Y3';const L=F.BC[y]||[],[n,tg]=F.BC_CFG[y]||[20,100];
+ const cls=[...new Set(KIDS.filter(k=>(typeof PG==='function'?PG(k):k.grade)===LGRADE).map(k=>k.class_name||''))].sort();
+ const kids=KIDS.filter(k=>(typeof PG==='function'?PG(k):k.grade)===LGRADE&&(LCLS==='all'||(k.class_name||'')===LCLS)).sort((a,b)=>(a.class_name+a.first_name).localeCompare(b.class_name+b.first_name));
+ const mm=m=>`<span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${['#E3EEF1','#C77B3A','#8D9BA3','#E2A900'][m||0]};border:1.5px solid #16323A;vertical-align:-1px"></span>`;
+ const row=k=>{const f=fluOf(k);const un=F.bcUnlocked(y,f);let g=0,sv=0,br=0;const cells=L.map((lv,i)=>{const r=f[F.BCKEY(y,i)];if(r&&r.m===3)g++;else if(r&&r.m===2)sv++;else if(r&&r.m===1)br++;return r&&r.bt!=null?`<td title="${esc(lv[0])}: best ${r.bs}/${n} in ${F.fmtT(r.bt)}, ${r.n} ${r.n===1?'go':'goes'}" style="white-space:nowrap">${mm(r.m)} <span class="small">${r.bs}/${n}<br>${Math.floor(r.bt/60)}:${String(r.bt%60).padStart(2,'0')}</span></td>`:`<td class="lsc0" title="${esc(lv[0])}">${i<un?'–':'<span class="muted small">locked</span>'}</td>`}).join('');
+  return `<tr><td>${esc(k.first_name)} <span class="muted small">${esc(k.class_name||'')}</span></td><td><b>${Math.min(un,L.length)}</b> of ${L.length}</td><td style="white-space:nowrap">${mm(3)} ${g} ${mm(2)} ${sv} ${mm(1)} ${br}</td>${cells}</tr>`};
+ $('#app').innerHTML=tabs()+`<div class="card"><div class="row" style="gap:8px;flex-wrap:wrap"><h2 style="color:var(--sea);font-size:22px">Beat the Clock</h2><div class="spacer"></div>
+  ${gs.length?`<select id="lg" aria-label="Grade" style="width:auto">${gs.map(g=>`<option value="${g}" ${g===LGRADE?'selected':''}>${GL(g)}</option>`).join('')}</select><select id="lc" aria-label="Class" style="width:auto"><option value="all">All classes</option>${cls.map(c=>`<option value="${esc(c)}" ${c===LCLS?'selected':''}>${c?'Class '+esc(c):'No class'}</option>`).join('')}</select>`:''}</div>
+  <p class="muted small" style="margin:6px 0 10px">Timed mental maths that follows the National Curriculum for ${esc(GL(LGRADE))}. Each go is ${n} questions. <b>Gold:</b> ${n-1} or more right within ${F.fmtT(tg)}. <b>Silver:</b> ${Math.ceil(.8*n)} or more within ${F.fmtT(Math.round(tg*1.5))}. <b>Bronze:</b> ${Math.ceil(.6*n)} or more. Silver or gold opens the next level. Each cell shows the child's best score and time.</p>
+  ${kids.length?`<div class="lgrid"><table><thead><tr><th>Child</th><th>Level</th><th>Medals</th>${L.map((lv,i)=>`<th title="${esc(lv[0])}">L${i+1}</th>`).join('')}</tr></thead><tbody>${kids.map(row).join('')}</tbody></table></div>`:'<p class="muted">No children in this grade yet.</p>'}
+  <h3 style="color:var(--sea);font-family:Fredoka;margin-top:18px">Levels for ${esc(GL(LGRADE))}</h3><div class="small" style="columns:2 260px;column-gap:24px">${L.map((lv,i)=>`<div style="break-inside:avoid;margin-bottom:4px"><b>L${i+1} ${esc(lv[0])}</b> <span class="muted">${esc(lv[1])}</span></div>`).join('')}</div></div>`;
+ bindTabs();const lg=$('#lg');if(lg)lg.onchange=e=>{LGRADE=+e.target.value;LCLS='all';renderClock()};const lc=$('#lc');if(lc)lc.onchange=e=>{LCLS=e.target.value;renderClock()}}
 function renderFlu(){const F=window.LabFlu;if(!F){$('#app').innerHTML=tabs()+'<div class="card"><p class="muted">Refresh the page to load this section.</p></div>';bindTabs();return}F.css();
  const gs=grades();if(LGRADE==null||!gs.includes(LGRADE))LGRADE=gs[0];const y=LGRADE!=null?G.gradeYear(LGRADE):'Y4';
  const cls=[...new Set(KIDS.filter(k=>(typeof PG==='function'?PG(k):k.grade)===LGRADE).map(k=>k.class_name||''))].sort();
