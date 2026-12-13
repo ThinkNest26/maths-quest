@@ -102,12 +102,12 @@ const AQ=[
  [6,6,()=>{const p=pk([15,35,45,12,60,80]),b=pk([200,300,400,500,600,800]);return {q:`${p}% of ${b} =`,a:dec(p*b/100,2)}}],
  [6,6,()=>{const a=R(112,499),b=R(21,49);return {q:`${a} × ${b} =`,a:String(a*b)}}],
  [6,6,()=>{const b=pk([3,4,5,6]),d=pk([2,3,4,5,6]);if(b===d)return {q:`3/4 − 1/3 =`,a:'5/12'};const a=R(1,b-1),c=R(1,d-1);const v=a*d-c*b;return v>0?{q:`${a}/${b} − ${c}/${d} =`,a:fr(v,b*d)}:{q:`${a}/${b} + ${c}/${d} =`,a:mixed(a*d+c*b,b*d)}}]];
-const AR_CFG={EY:[12,15],Y1:[20,20],Y2:[25,20],Y3:[25,25],Y4:[30,30],Y5:[32,30],Y6:[36,30]};
-const RE_CFG={EY:[10,20],Y1:[15,25],Y2:[18,30],Y3:[20,35],Y4:[20,35],Y5:[22,40],Y6:[24,40]};
+const AR_CFG={EY:[20,20],Y1:[25,20],Y2:[30,25],Y3:[36,30],Y4:[36,30],Y5:[36,30],Y6:[36,30]};
+const RE_CFG={EY:[15,20],Y1:[18,25],Y2:[20,30],Y3:[22,35],Y4:[22,40],Y5:[22,40],Y6:[22,40]};
 function arithTest(y){const n=Math.max(1,yn(y)),[cnt,min]=AR_CFG[y]||[25,25];let pool=AQ.filter(x=>x[0]<=n&&n<=x[1]+1&&x[0]>=Math.max(1,n-2));if(yn(y)===0)pool=AQ.filter(x=>x[0]===1);if(!pool.length)pool=AQ.filter(x=>x[0]===1);
  const lst=[];let sh=shuffle(pool.slice());let guard=0;while(lst.length<cnt&&guard++<2000){if(!sh.length)sh=shuffle(pool.slice());const it=sh.pop();const q=it[2]();if(q.a===''||lst.some(o=>o.q===q.q))continue;q.lvl=it[0];lst.push(q)}
  lst.sort((a,b)=>a.lvl-b.lvl);return {kind:'ar',y,mins:min,qs:lst.map(q=>({q:q.q,a:q.a,t:'number',ar:1}))}}
-function reasonTest(y){const [cnt,min]=RE_CFG[y]||[20,35];const objs=G.OBJ.filter(o=>o.y===y);const by={};objs.forEach(o=>{(by[o.s]=by[o.s]||[]).push(o)});Object.values(by).forEach(a=>shuffle(a));
+function reasonTest(y,many){let [cnt,min]=RE_CFG[y]||[20,35];if(many)cnt*=many;const objs=G.OBJ.filter(o=>o.y===y);const by={};objs.forEach(o=>{(by[o.s]=by[o.s]||[]).push(o)});Object.values(by).forEach(a=>shuffle(a));
  const strands=Object.keys(by);const out=[];let i=0,guard=0;while(out.length<cnt&&guard++<500){const s=strands[i++%strands.length],o=by[s].shift();if(!o)continue;by[s].push(o);
   let q=null;for(let k=0;k<6;k++){const x=G.make(o.code);if(x.t==='open')continue;if(!q||(x.v&&!q.v)||(/how|explain|which|there|has|buys|costs/i.test(x.q)&&!/how|which/i.test(q.q)))q=x;if(q.v&&k>1)break}
   if(q&&!out.some(z=>z.q===q.q))out.push(Object.assign({},q,{code:o.code}))}
@@ -232,8 +232,12 @@ function play(d,mode,tb){cleanup();const total=mode==='prac'?20:mode==='mtc'?25:
 
 /* ---------- termly assessments: the same paper for everyone ---------- */
 const TERMS=[[1,'Autumn'],[2,'Spring'],[3,'Summer']];
-const AKEY=(kind,y,t)=>`${kind}:${y}-T${t}`;
-function assessment(kind,y,t){const T=withSeed(`mq-assess:${kind}:${y}:T${t}:v1`,()=>kind==='ar'?arithTest(y):reasonTest(y));T.term=t;T.key=AKEY(kind,y,t);T.title=`${TERMS[t-1][1]} ${kind==='ar'?'arithmetic':'reasoning'} assessment`;return T}
+/* SATs style: Paper 1 arithmetic, Papers 2 and 3 reasoning */
+const PAPERS=[['ar','Paper 1','Arithmetic'],['re','Paper 2','Reasoning'],['rb','Paper 3','Reasoning']];
+const AKEY=(kind,y,t)=>kind==='rb'?`re:${y}-T${t}b`:`${kind}:${y}-T${t}`;
+function assessment(kind,y,t){let T;if(kind==='ar')T=withSeed(`mq-assess:ar:${y}:T${t}:v2`,()=>arithTest(y));
+ else{const both=withSeed(`mq-assess:re:${y}:T${t}:v2`,()=>reasonTest(y,2)),h=Math.ceil(both.qs.length/2);T=Object.assign({},both,{qs:kind==='re'?both.qs.slice(0,h):both.qs.slice(h)})}
+ const P=PAPERS.find(p=>p[0]===kind);T.term=t;T.key=AKEY(kind,y,t);T.paper=P[1];T.title=`${TERMS[t-1][1]} ${P[1]}: ${P[2].toLowerCase()}`;return T}
 
 /* ---------- practice questions (untimed, as many as you like) ---------- */
 const ATOP=[['add','Addition'],['sub','Subtraction'],['mul','Multiplication'],['div','Division'],['fr','Fractions'],['dc','Decimals'],['pc','Percentages'],['pw','Squares and cubes'],['ord','Order of operations']];
@@ -272,12 +276,12 @@ let TY=null;
 function testsHome(){const my=AR_CFG[myYear()]?myYear():'Y1';const y=TY&&AR_CFG[TY]?TY:my;const ys=Object.keys(AR_CFG);
  const last=k=>{const a=FL[k];return Array.isArray(a)&&a.length?a[a.length-1]:null};const la=last('ar:'+y),lr=last('re:'+y);
  const open=key=>(ATASKS||[]).some(t=>(t.kinds||[]).includes(key));
- const acard=(kind,t)=>{const key=AKEY(kind,my,t),d=last(key),o=open(key);return `<button class="flu-it" ${d||!o?'disabled style="cursor:default;opacity:'+(d?1:.6)+'"':''} data-as="${kind}:${t}"><h3>${TERMS[t-1][1]}</h3>${d?`<span class="bst">Done · ${d.s}/${d.m}</span>`:o?'<p style="color:#1D5FD1">Ready to start</p>':'<p>Your teacher will open this.</p>'}</button>`};
+ const acard=(kind,t)=>{const key=AKEY(kind,my,t),d=last(key),o=open(key);return `<button class="flu-it" ${d||!o?'disabled style="cursor:default;opacity:'+(d?1:.6)+'"':''} data-as="${kind}:${t}"><h3>${TERMS[t-1][1]}${kind==='ar'?'':` · ${kind==='re'?'Paper 2':'Paper 3'}`}</h3>${d?`<span class="bst">Done · ${d.s}/${d.m}</span>`:o?'<p style="color:#1D5FD1">Ready to start</p>':'<p>Your teacher will open this.</p>'}</button>`};
  $('#app').innerHTML=wrap(head('Maths Lab','Tests and practice','Assessments from your teacher, practice tests and lots of practice questions.')+`
  <div class="lab-sec" style="margin-top:6px">My assessments · ${E((G.YEARS.find(a=>a[0]===my)||[])[1]||'')}</div>
  <p class="small" style="font-weight:700;color:#5B7177;margin:2px 0 6px">Three times a year, to show how much you have grown.</p>
- <div style="font:800 16px Nunito;margin:8px 0 4px">Arithmetic</div><div class="flu-list" style="margin-top:0">${[1,2,3].map(t=>acard('ar',t)).join('')}</div>
- <div style="font:800 16px Nunito;margin:12px 0 4px">Reasoning</div><div class="flu-list" style="margin-top:0">${[1,2,3].map(t=>acard('re',t)).join('')}</div>
+ <div style="font:800 16px Nunito;margin:8px 0 4px">Paper 1: Arithmetic</div><div class="flu-list" style="margin-top:0">${[1,2,3].map(t=>acard('ar',t)).join('')}</div>
+ <div style="font:800 16px Nunito;margin:12px 0 4px">Papers 2 and 3: Reasoning</div><div class="flu-list" style="margin-top:0">${[1,2,3].map(t=>acard('re',t)+acard('rb',t)).join('')}</div>
  <div class="lab-sec" style="margin-top:22px">Practice</div><div class="flu-yrs">${ys.map(v=>`<button data-ty="${v}" class="${v===y?'on':''}">${E(G.YEARS.find(a=>a[0]===v)[1])}</button>`).join('')}</div>
  <div class="flu-modes"><button class="flu-mode" data-pq="ar"><h3>Arithmetic practice</h3><p>As many calculations as you like, with instant feedback. Choose a topic.</p></button>
  <button class="flu-mode" data-pq="re"><h3>Reasoning practice</h3><p>Word problems and pictures from every topic, with hints.</p></button>
@@ -331,5 +335,5 @@ function printTest(T,o){o=o||{};const w=window.open('','_blank');if(!w){alert('A
  <div class="pg"><h1>Answers: ${E(title)}</h1><ol>${T.qs.map(q=>`<li>${E(q.a)}${q.unit&&!/[a-z%°²³]$/i.test(q.a)?' '+E(q.unit):''}${q.code?` <small style="color:#888">${E(q.code)}</small>`:''}</li>`).join('')}</ol></div>
  <script>setTimeout(()=>print(),500)<\/script></body></html>`);w.document.close()}
 
-window.LabFlu={TERMS,AKEY,assessment,arithQ,reasonQ,topicOf,DR,DBY,drillsFor,arithTest,reasonTest,same,toNum,pretty,css,render,owns,printTest,runTest,AR_CFG,RE_CFG};
+window.LabFlu={TERMS,PAPERS,AKEY,assessment,arithQ,reasonQ,topicOf,DR,DBY,drillsFor,arithTest,reasonTest,same,toNum,pretty,css,render,owns,printTest,runTest,AR_CFG,RE_CFG};
 })();
