@@ -102,10 +102,10 @@ const AQ=[
  [6,6,()=>{const p=pk([15,35,45,12,60,80]),b=pk([200,300,400,500,600,800]);return {q:`${p}% of ${b} =`,a:dec(p*b/100,2)}}],
  [6,6,()=>{const a=R(112,499),b=R(21,49);return {q:`${a} × ${b} =`,a:String(a*b)}}],
  [6,6,()=>{const b=pk([3,4,5,6]),d=pk([2,3,4,5,6]);if(b===d)return {q:`3/4 − 1/3 =`,a:'5/12'};const a=R(1,b-1),c=R(1,d-1);const v=a*d-c*b;return v>0?{q:`${a}/${b} − ${c}/${d} =`,a:fr(v,b*d)}:{q:`${a}/${b} + ${c}/${d} =`,a:mixed(a*d+c*b,b*d)}}]];
-const AR_CFG={Y1:[20,20],Y2:[25,20],Y3:[25,25],Y4:[30,30],Y5:[32,30],Y6:[36,30]};
-const RE_CFG={Y1:[15,25],Y2:[18,30],Y3:[20,35],Y4:[20,35],Y5:[22,40],Y6:[24,40]};
-function arithTest(y){const n=yn(y),[cnt,min]=AR_CFG[y]||[25,25];const pool=AQ.filter(x=>x[0]<=n&&n<=x[1]+1&&x[0]>=Math.max(1,n-2));
- const lst=[];let sh=shuffle(pool.slice());while(lst.length<cnt){if(!sh.length)sh=shuffle(pool.slice());const it=sh.pop();const q=it[2]();if(q.a===''||lst.some(o=>o.q===q.q))continue;q.lvl=it[0];lst.push(q)}
+const AR_CFG={EY:[12,15],Y1:[20,20],Y2:[25,20],Y3:[25,25],Y4:[30,30],Y5:[32,30],Y6:[36,30]};
+const RE_CFG={EY:[10,20],Y1:[15,25],Y2:[18,30],Y3:[20,35],Y4:[20,35],Y5:[22,40],Y6:[24,40]};
+function arithTest(y){const n=Math.max(1,yn(y)),[cnt,min]=AR_CFG[y]||[25,25];let pool=AQ.filter(x=>x[0]<=n&&n<=x[1]+1&&x[0]>=Math.max(1,n-2));if(yn(y)===0)pool=AQ.filter(x=>x[0]===1);if(!pool.length)pool=AQ.filter(x=>x[0]===1);
+ const lst=[];let sh=shuffle(pool.slice());let guard=0;while(lst.length<cnt&&guard++<2000){if(!sh.length)sh=shuffle(pool.slice());const it=sh.pop();const q=it[2]();if(q.a===''||lst.some(o=>o.q===q.q))continue;q.lvl=it[0];lst.push(q)}
  lst.sort((a,b)=>a.lvl-b.lvl);return {kind:'ar',y,mins:min,qs:lst.map(q=>({q:q.q,a:q.a,t:'number',ar:1}))}}
 function reasonTest(y){const [cnt,min]=RE_CFG[y]||[20,35];const objs=G.OBJ.filter(o=>o.y===y);const by={};objs.forEach(o=>{(by[o.s]=by[o.s]||[]).push(o)});Object.values(by).forEach(a=>shuffle(a));
  const strands=Object.keys(by);const out=[];let i=0,guard=0;while(out.length<cnt&&guard++<500){const s=strands[i++%strands.length],o=by[s].shift();if(!o)continue;by[s].push(o);
@@ -238,7 +238,7 @@ function assessment(kind,y,t){const T=withSeed(`mq-assess:${kind}:${y}:T${t}:v1`
 /* ---------- practice questions (untimed, as many as you like) ---------- */
 const ATOP=[['add','Addition'],['sub','Subtraction'],['mul','Multiplication'],['div','Division'],['fr','Fractions'],['dc','Decimals'],['pc','Percentages'],['pw','Squares and cubes'],['ord','Order of operations']];
 function topicOf(q){const s=q.q;if(/%/.test(s))return 'pc';if(/[²³]/.test(s))return 'pw';if(/\(|[+−].*[×÷]|[×÷].*[+−]/.test(s))return 'ord';if(/\d\/\d/.test(s))return 'fr';if(/\d\.\d/.test(s))return 'dc';if(/×|double/i.test(s))return 'mul';if(/÷/.test(s))return 'div';if(/−/.test(s))return 'sub';return 'add'}
-function arithPool(y){const n=yn(y);return AQ.filter(x=>x[0]<=n&&n<=x[1]+1)}
+function arithPool(y){const n=Math.max(1,yn(y));return yn(y)===0?AQ.filter(x=>x[0]===1):AQ.filter(x=>x[0]<=n&&n<=x[1]+1)}
 function arithQ(y,topic){const P=arithPool(y);for(let k=0;k<80;k++){const it=pk(P),q=it[2]();if(q.a==='')continue;if(!topic||topicOf(q)===topic)return {q:q.q,a:q.a,t:'number',ar:1}}return null}
 function arithTopics(y){const seen=new Set();for(let k=0;k<400;k++){const q=arithQ(y);if(q)seen.add(topicOf(q))}return ATOP.filter(t=>seen.has(t[0]))}
 function reasonQ(y,strand){const objs=G.OBJ.filter(o=>o.y===y&&(!strand||o.s===strand));for(let k=0;k<20;k++){const o=pk(objs);const q=G.make(o.code);if(q.t==='open')continue;return Object.assign({},q,{code:o.code})}return null}
