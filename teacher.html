@@ -216,8 +216,8 @@ table.heat{border-collapse:separate;border-spacing:3px;width:auto}table.heat th{
 <script src="lab-board.js?v=6"></script>
 <script src="lab-gen.js?v=3"></script>
 <script src="lab.js?v=12"></script>
-<script src="lab-teacher.js?v=10"></script>
-<script src="lab-fluency.js?v=5"></script>
+<script src="lab-teacher.js?v=11"></script>
+<script src="lab-fluency.js?v=6"></script>
 <script src="lq-visual.js?v=2"></script>
 <script src="lq.js?v=9"></script>
 <script src="lq-teacher.js?v=11"></script>
@@ -306,6 +306,7 @@ async function start(){if(!sb){renderLogin('Could not connect.');return}
  if(!SCHOOL){const m=USER.user_metadata&&USER.user_metadata.new_school;if(m&&m.name&&!start.made){start.made=1;$('#app').innerHTML='<div class="card">Setting up your school…</div>';
   let {data:r}=await sb.rpc('mq_create_school',{p_name:m.name,p_slug:m.slug,p_contact_name:m.contact||'',p_phone:m.phone||'',p_city:m.city||''});
   if(r&&r.error==='taken')await sb.rpc('mq_create_school',{p_name:m.name,p_slug:(m.slug||'school')+'-'+Math.floor(Math.random()*900+100),p_contact_name:m.contact||'',p_phone:m.phone||'',p_city:m.city||''});
+  if(m.family==='single'||m.family==='family'){try{await sb.rpc('mq_set_family',{p_plan:m.family})}catch(e){}}
   start();return}
   $('#app').innerHTML=`<div class="card login"><h2 style="color:var(--sea)">This email isn't on a school's teacher list yet</h2><p>Ask your Maths Quest coordinator to add your email in the <b>Teachers</b> tab, or start a free trial for a new school on the <a href="signup.html">sign-up page</a>.</p></div>`;return}
  if(!SCHOOL.plan){$('#app').innerHTML=`<div class="card" style="max-width:640px;margin:30px auto;text-align:center"><svg viewBox="0 0 220 220" style="width:140px"><use href="#zaza"/></svg><h1 style="color:var(--sea)">Start Maths Quest at ${esc(SCHOOL.name)}</h1><p>Try everything free for 7 days: the quest map, 7 maths lands, over 3,000 questions, stars and teacher reports.</p><button class="b1" id="trial" style="font-size:20px">Start the free trial</button></div>`;
@@ -334,13 +335,22 @@ function supModal(kid){const u=Object.assign({},kid.support||{});const pg=PG(kid
   if(g!==pg&&Object.keys((PROG[kid.id]||{}).done||{}).length&&!confirm(`${kid.first_name} will start at ${GL(g)} content. Progress at ${GL(pg)} is kept and comes back if you change it back. Continue?`))return;
   const ext=$('#sext').value.trim()||null;const {error}=await sb.from('mq_students').update({support:n,ext_ref:ext}).eq('id',kid.id);if(error){const m=$('#supMsg');m.textContent=/ext_ref/.test(error.message||'')?'The student number needs a quick database update first.':'Could not save. Please try again.';m.classList.add('show');return}
   kid.support=n;kid.ext_ref=ext;$('#modal').innerHTML='';await content(PG(kid));toast('Support settings saved. They apply next time '+kid.first_name+' signs in.');render()}}
-async function planModal(){const {data}=await sb.from('mq_plans').select('*').order('sort');const P=data||[];
- $('#modal').innerHTML=`<div class="modal"><div class="card" style="max-width:760px"><h2 style="color:var(--sea)">Choose a Maths Quest plan</h2><p class="muted small">Per school, per year. We’ll email an invoice to your school. Your children, classes and progress are kept.</p>
-  <div class="plg">${P.map(p=>`<label class="plc"><input type="radio" name="pl" value="${p.id}" ${p.id==='premium'?'checked':''}><b class="f" style="font-size:22px;color:var(--sea)">${esc(p.name)}</b><div class="f" style="font-size:26px">${p.currency==='USD'?'$'+p.price.toLocaleString('en-US'):p.price.toLocaleString('en-GB')+' '+esc(p.currency)}<span class="small muted"> / year</span></div><div class="small muted">${esc(p.blurb)}</div><ul class="small">${(p.features||[]).map(f=>`<li>${esc(f)}</li>`).join('')}</ul></label>`).join('')||'<p>Plans are not available right now.</p>'}</div>
-  <label class="supl"><b>Anything we should know? (optional)</b><textarea id="pln" rows="2" maxlength="500" placeholder="e.g. number of children, invoice details"></textarea></label>
-  <div class="row" style="margin-top:12px"><div class="spacer"></div><button class="b2" id="plc">Cancel</button><button class="b1" id="pls">Send request</button></div></div></div>`;
- $('#plc').onclick=()=>$('#modal').innerHTML='';$('#pls').onclick=async()=>{const v=(document.querySelector('[name=pl]:checked')||{}).value;if(!v)return;const {data:r}=await sb.rpc('mq_request_plan',{p_plan:v,p_note:$('#pln').value});
-  $('#modal').innerHTML='';toast(r&&r.ok?'Thank you! We’ll email your invoice soon.':'Could not send. Please email info@thinknesthub.com')}}
+/* PAYMENT_LINKS: when a payment service is chosen, put each checkout link here and families pay straight away, e.g. {'single-month':'https://…'} */
+const PAYMENT_LINKS={};
+async function planModal(){const {data}=await sb.from('mq_plans').select('*').order('sort');const FAMV=!!(SCHOOL&&SCHOOL.family);
+ const P=(data||[]).filter(p=>FAMV?p.audience==='family':(p.audience||'school')!=='family');const money=(v,c)=>c==='USD'?'$'+Number(v).toLocaleString('en-US',{minimumFractionDigits:Number(v)%1?2:0}):Number(v).toLocaleString('en-GB')+' '+esc(c);
+ const card=p=>`<label class="plc"><input type="radio" name="pl" value="${p.id}" ${(FAMV?p.id===(SCHOOL.family||'family'):p.id==='premium')?'checked':''}><b class="f" style="font-size:22px;color:var(--sea)">${esc(p.name)}</b>
+   ${FAMV&&p.price_month!=null?`<div class="f" style="font-size:24px">${money(p.price_month,p.currency)}<span class="small muted"> a month</span></div><div class="small">or <b>${money(p.price,p.currency)}</b> a year</div>`:`<div class="f" style="font-size:26px">${money(p.price,p.currency)}<span class="small muted"> / year</span></div>`}
+   <div class="small muted">${esc(p.blurb)}</div><ul class="small">${(p.features||[]).map(f=>`<li>${esc(f)}</li>`).join('')}</ul></label>`;
+ $('#modal').innerHTML=`<div class="modal"><div class="card" style="max-width:760px"><h2 style="color:var(--sea)">Choose a Maths Quest plan</h2><p class="muted small">${FAMV?'Your children, their codes and all their progress are kept.':'Per school, per year. We’ll email an invoice to your school. Your children, classes and progress are kept.'}</p>
+  <div class="plg">${P.map(card).join('')||'<p>Plans are not available right now.</p>'}</div>
+  ${FAMV?`<div class="row" style="gap:16px;margin:12px 0 4px;flex-wrap:wrap"><b>Pay</b><label style="display:inline-flex;gap:6px;align-items:center;white-space:nowrap;margin:0;font-weight:700;width:auto"><input type="radio" name="bill" value="year" checked style="width:auto;margin:0"> Yearly (best value)</label><label style="display:inline-flex;gap:6px;align-items:center;white-space:nowrap;margin:0;font-weight:700;width:auto"><input type="radio" name="bill" value="month" style="width:auto;margin:0"> Monthly</label></div>`:''}
+  <label class="supl"><b>Anything we should know? (optional)</b><textarea id="pln" rows="2" maxlength="500" placeholder="${FAMV?'e.g. a question about your plan':'e.g. number of children, invoice details'}"></textarea></label>
+  <div class="row" style="margin-top:12px"><div class="spacer"></div><button class="b2" id="plc">Cancel</button><button class="b1" id="pls">${FAMV?'Continue':'Send request'}</button></div></div></div>`;
+ $('#plc').onclick=()=>$('#modal').innerHTML='';$('#pls').onclick=async()=>{const v=(document.querySelector('[name=pl]:checked')||{}).value;if(!v)return;const bill=FAMV?((document.querySelector('[name=bill]:checked')||{}).value||'year'):'';
+  const link=PAYMENT_LINKS[v+'-'+bill];if(link){location.href=link+(link.includes('?')?'&':'?')+'client_reference_id='+encodeURIComponent(SCHOOL.slug||'');return}
+  const {data:r}=await sb.rpc('mq_request_plan',{p_plan:v,p_note:(bill?'['+(bill==='month'?'Monthly':'Yearly')+'] ':'')+$('#pln').value});
+  $('#modal').innerHTML='';toast(r&&r.ok?(FAMV?'Thank you! We’ll email you a secure payment link soon.':'Thank you! We’ll email your invoice soon.'):'Could not send. Please email info@thinknesthub.com')}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-plan]');if(b)planModal()});
 async function renderTeachers(){$('#app').innerHTML=tabsBar()+'<div class="card">Loading…</div>';bindTabsT();
  const {data,error}=await sb.from('teachers').select('email').order('email');if(TV!=='teachers')return;const T=(data||[]).map(t=>t.email.toLowerCase()),me=(USER.email||'').toLowerCase();

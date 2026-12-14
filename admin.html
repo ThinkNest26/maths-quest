@@ -23,7 +23,7 @@ footer{text-align:center;color:var(--muted);font-size:14px;padding:22px}footer a
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}.tabs button{border:2px solid #E3D9C2;background:#fff;border-radius:999px;padding:8px 16px;font:700 15px Fredoka;color:var(--navy);cursor:pointer}.tabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 14px}.stat{background:#fff;border:2px solid var(--line);border-radius:16px;padding:12px}.stat b{display:block;font:700 28px Fredoka;color:var(--sea)}
 table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;font-size:12px;color:var(--muted);text-transform:uppercase;padding:6px}td{padding:8px 6px;border-top:1px solid var(--line);vertical-align:top}
-.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800}.p-trial{background:#E6F0FF;color:#1D4E89}.p-standard{background:#E2F6EA;color:#166534}.p-premium{background:#FFF3C4;color:#7A5600}.p-none{background:#EEE;color:#555}.p-ended{background:#FDE3DD;color:#9B2C12}
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800}.p-trial{background:#E6F0FF;color:#1D4E89}.p-standard{background:#E2F6EA;color:#166534}.p-premium{background:#FFF3C4;color:#7A5600}.p-single,.p-family{background:#F1EEFF;color:#5B3FA8}.p-none{background:#EEE;color:#555}.p-ended{background:#FDE3DD;color:#9B2C12}
 .modal{position:fixed;inset:0;background:rgba(15,40,70,.45);display:flex;align-items:center;justify-content:center;padding:14px;z-index:9}.modal .card{max-width:520px;width:100%}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 18px;border-radius:12px}
 input.inl{width:110px;padding:6px 8px}
@@ -92,7 +92,7 @@ function render(){const S=D.schools||[],R=(D.requests||[]),I=(D.interest||[]),td
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+L.join('\n')],{type:'text/csv'}));a.download='maths-quest-schools-'+today()+'.csv';a.click()}}
 function planModal(s,pre){if(!s)return;const d=new Date();const yEnd=(d.getMonth()>=7?d.getFullYear()+1:d.getFullYear())+'-07-31';
  $('#modal').innerHTML=`<div class="modal"><div class="card"><h2 style="margin:0 0 6px">${esc(s.name)}</h2><p class="small muted">Now: ${status(s)}</p>
-  <label>Maths Quest plan</label><select id="mp"><option value="">No Maths Quest (turn off)</option>${['trial','standard','premium'].map(p=>`<option value="${p}" ${(pre||s.mq_plan)===p?'selected':''}>${p}</option>`).join('')}</select>
+  <label>Maths Quest plan</label><select id="mp"><option value="">No Maths Quest (turn off)</option>${[['trial','trial'],['standard','standard (school)'],['premium','premium (school)'],['single','One child (family)'],['family','Family (family)']].map(([p,l])=>`<option value="${p}" ${(pre||s.mq_plan)===p?'selected':''}>${l}</option>`).join('')}</select>
   <label>Active until</label><input type="date" id="mu" value="${(pre&&pre!=='trial')?yEnd:(s.mq_until||yEnd)}"><p class="small muted">Tip: paid plans usually run to 31 July (end of the school year).</p>
   <div style="display:flex;gap:10px;margin-top:14px"><div class="sp"></div><button class="btn b2" id="mc">Cancel</button><button class="btn" id="ms">Save</button></div></div></div>`;
  $('#mc').onclick=()=>$('#modal').innerHTML='';$('#ms').onclick=async()=>{const pl=$('#mp').value||null,u=$('#mu').value||null;if(pl&&!u){toast('Choose a date');return}

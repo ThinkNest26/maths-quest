@@ -271,13 +271,16 @@ function practiceMenu(kind,y){const T=kind==='ar'?arithTopics(y):reasonTopics(y)
  $('#app').innerHTML=wrap(head('Tests and practice',`${kind==='ar'?'Arithmetic':'Reasoning'} practice`,`${(G.YEARS.find(a=>a[0]===y)||[])[1]||y}. Choose a topic, or mix them all. New questions every time.`)+`<div class="flu-list"><button class="flu-it" data-pt=""><h3>Mixed</h3><p>A bit of everything.</p></button>${T.map(([k,l])=>`<button class="flu-it" data-pt="${k}"><h3>${E(l)}</h3><p>${kind==='ar'?'Calculations':'Problems'} on ${E(l.toLowerCase())}.</p></button>`).join('')}</div>`);
  $('#fbk').onclick=()=>{V={s:'labtests'};render()};document.querySelectorAll('[data-pt]').forEach(b=>b.onclick=()=>{const t=b.dataset.pt;practice(kind,y,t||null,t?(T.find(x=>x[0]===t)||[])[1]:'Mixed')})}
 let ATASKS=null;
+/* families have no teacher: each term's papers open by date (Autumn 1 Dec, Spring 1 Mar, Summer 1 Jun) and stay open until the end of August */
+function familyTerm(d){d=d||new Date();const m=d.getMonth()+1;return m===12||m<=2?1:m<=5?2:m<=8?3:0}
+function familyOpen(key){const m=/-T(\d)b?$/.exec(key);if(!m)return false;const t=+m[1],cur=familyTerm();return cur>0&&t<=cur}
 async function loadAssess(){try{const r=await rpc('mq_my_tasks',{p_code:ME.code});ATASKS=(Array.isArray(r&&r.data)?r.data:[]).filter(t=>t.land==='ASSESS')}catch(e){ATASKS=[]}}
 
 /* ---------- tests ---------- */
 let TY=null;
 function testsHome(){const my=AR_CFG[myYear()]?myYear():'Y1';const y=TY&&AR_CFG[TY]?TY:my;const ys=Object.keys(AR_CFG);
  const last=k=>{const a=FL[k];return Array.isArray(a)&&a.length?a[a.length-1]:null};const la=last('ar:'+y),lr=last('re:'+y);
- const open=key=>(ATASKS||[]).some(t=>(t.kinds||[]).includes(key));
+ const open=key=>(ATASKS||[]).some(t=>(t.kinds||[]).includes(key))||(ME&&ME.family&&familyOpen(key));
  const acard=(kind,t)=>{const key=AKEY(kind,my,t),d=last(key),o=open(key);return `<button class="flu-it" ${d||!o?'disabled style="cursor:default;opacity:'+(d?1:.6)+'"':''} data-as="${kind}:${t}"><h3>${TERMS[t-1][1]}${kind==='ar'?'':` · ${kind==='re'?'Paper 2':'Paper 3'}`}</h3>${d?`<span class="bst">Done · ${d.s}/${d.m}</span>`:o?'<p style="color:#1D5FD1">Ready to start</p>':'<p>Your teacher will open this.</p>'}</button>`};
  $('#app').innerHTML=wrap(head('Maths Lab','Tests and practice','Assessments from your teacher, practice tests and lots of practice questions.')+`
  <div class="lab-sec" style="margin-top:6px">My assessments · ${E((G.YEARS.find(a=>a[0]===my)||[])[1]||'')}</div>
@@ -480,5 +483,5 @@ function printTest(T,o){o=o||{};const w=window.open('','_blank');if(!w){alert('A
  <div class="pg"><h1>Answers: ${E(title)}</h1><ol>${T.qs.map(q=>`<li>${E(q.a)}${q.unit&&!/[a-z%°²³]$/i.test(q.a)?' '+E(q.unit):''}${q.code?` <small style="color:#888">${E(q.code)}</small>`:''}</li>`).join('')}</ol></div>
  <script>setTimeout(()=>print(),500)<\/script></body></html>`);w.document.close()}
 
-window.LabFlu={BC,BCKEY,BC_CFG,bcUnlocked,medalSVG,MEDAL,fmtT,TERMS,PAPERS,AKEY,assessment,arithQ,reasonQ,topicOf,DR,DBY,drillsFor,arithTest,reasonTest,same,toNum,pretty,css,render,owns,printTest,runTest,AR_CFG,RE_CFG};
+window.LabFlu={familyTerm,familyOpen,BC,BCKEY,BC_CFG,bcUnlocked,medalSVG,MEDAL,fmtT,TERMS,PAPERS,AKEY,assessment,arithQ,reasonQ,topicOf,DR,DBY,drillsFor,arithTest,reasonTest,same,toNum,pretty,css,render,owns,printTest,runTest,AR_CFG,RE_CFG};
 })();
