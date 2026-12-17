@@ -1,0 +1,40 @@
+/* Maths Quest front page: brighter look to match the children's and teacher pages.
+   Colours, backgrounds and card edges only. Logo, words and content are not changed.
+   Remove the <link href="theme-landing.css"> line to switch it off. */
+
+/* backgrounds: soft dotted sky instead of cream */
+.wave{background:#E8F6FF!important}
+.worlds{background:linear-gradient(180deg,#E8F6FF 0%,#E3F4EA 100%)!important}
+.feat,.plans{background-color:#E8F6FF!important;background-image:radial-gradient(#CDE9F7 1.6px,transparent 1.6px)!important;background-size:20px 20px!important}
+.how{background:linear-gradient(180deg,#0597E4 0%,#0478BA 100%)!important;color:#fff}
+.how h2,.how .lead{color:#fff!important}
+.how .kick{background:#FFBC04;color:#1B2445!important;text-shadow:none!important}
+
+/* section labels become bright pills */
+.kick{display:inline-block;background:#1B2445;color:#FFBC04!important;border-radius:999px;padding:6px 14px;letter-spacing:.14em!important;text-shadow:none!important}
+.hero .kick{background:#fff;color:#0478BA!important}
+
+/* feature cards: white with a coloured top edge and a game-style edge */
+.cards>.card{background:#fff!important;border-top:6px solid var(--cc,#0597E4);box-shadow:0 6px 0 var(--ce,#B9E2F4),0 12px 24px rgba(27,36,69,.07)!important;transition:transform .15s}
+.cards>.card:hover{transform:translateY(-3px)}
+.cards>.card:nth-child(5n+1){--cc:#0597E4;--ce:#B9E2F4;--ct:#E8F6FF}
+.cards>.card:nth-child(5n+2){--cc:#FF910C;--ce:#FFD4A3;--ct:#FFF0DE}
+.cards>.card:nth-child(5n+3){--cc:#2DBE6C;--ce:#BDE9CF;--ct:#E3F6EA}
+.cards>.card:nth-child(5n+4){--cc:#FFBC04;--ce:#FFE3A0;--ct:#FFF3DA}
+.cards>.card:nth-child(5n+5){--cc:#1B2445;--ce:#C9D3F0;--ct:#E6E9F3}
+.cards>.card .ico{background:var(--ct,#E8F6FF)!important;border-radius:16px}
+.how .cards>.card{color:#1B2445}
+
+/* buttons: chunky edge */
+.btn.gold{box-shadow:0 5px 0 #E6A800!important}
+.btn.gold:active{transform:translateY(3px);box-shadow:0 2px 0 #E6A800!important}
+
+/* price cards */
+.mqp-card{border-top:6px solid #0597E4!important;box-shadow:0 6px 0 #CFE3F5,0 12px 24px rgba(27,36,69,.07)!important}
+.mqp-card.best{border-top-color:#FFBC04!important;box-shadow:0 6px 0 #FFE3A0,0 12px 24px rgba(27,36,69,.08)!important}
+.mqp-card.school{border-top-color:#1B2445!important}
+
+/* worlds: name tags pop */
+.world .tag{box-shadow:0 4px 0 #E6A800}
+
+@media (prefers-reduced-motion:reduce){.cards>.card{transition:none}}
