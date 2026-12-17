@@ -315,4 +315,5 @@ function glCard(){if(D.pg===-1)return '';const L=(D.gl||[]).filter(r=>r.grade===
   :'<p class="muted">No GL practice tests yet. Results will appear here.</p>'}</div>`}
 function ago(t){const d=Math.floor((Date.now()-Date.parse(t))/864e5);return d<=0?'today':d===1?'yesterday':d+' days ago'}
 (async()=>{let c=null;try{c=sessionStorage.getItem('mq-parent')}catch(e){}const q=new URLSearchParams(location.search).get('code');if(q)c=q.toUpperCase().replace(/[^A-Z0-9]/g,'');if(c){$('#app').innerHTML='<p class="center muted">Loading…</p>';await open(c)}else view()})();
-</script></body></html>
+</script><script src="parent-organise.js?v=1"></script>
+</body></html>
