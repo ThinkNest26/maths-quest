@@ -120,7 +120,7 @@ function pretty(s){return E(s).replace(/(\d+)\/(\d+)/g,'<span class="frc"><i>$1<
 let cssDone=false;function css(){if(cssDone)return;cssDone=true;const st=document.createElement('style');st.textContent=`
 .flu-wrap{max-width:1000px;margin:0 auto}
 .flu-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:10px}
-.flu-it{text-align:left;background:#fff;border:2px solid var(--labline,#D5E6EA);border-radius:20px;padding:14px 16px;cursor:pointer;font-family:Nunito,sans-serif;display:flex;flex-direction:column;gap:4px;color:var(--labink,#16323A)}
+.flu-it{text-align:left;background:#fff;border:2px solid var(--labline,#D5E6EA);border-radius:20px;padding:14px 16px;cursor:pointer;font-family:Nunito,sans-serif;display:flex;flex-direction:column;gap:4px;color:var(--labink,#1B2445)}
 .flu-it:hover{border-color:#1D5FD1;transform:translateY(-1px)}
 .flu-it h3{font:600 20px Fredoka,Nunito,sans-serif;margin:0}
 .bc-n{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#1D5FD1;color:#fff;font:700 17px Fredoka,Nunito,sans-serif;flex:none}
@@ -128,32 +128,32 @@ let cssDone=false;function css(){if(cssDone)return;cssDone=true;const st=documen
 .flu-it p{margin:0;font-weight:700;color:#5B7177;font-size:14px}
 .flu-it .bst{margin-top:6px;font:800 13px Nunito;color:#1F6B42;background:#E8F8EE;border-radius:999px;padding:3px 10px;align-self:flex-start}
 .flu-yrs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 4px}
-.flu-yrs button{border:2px solid var(--labline,#D5E6EA);background:#fff;border-radius:999px;padding:5px 14px;font:800 14px Nunito;cursor:pointer;color:var(--labink,#16323A)}
-.flu-yrs button.on{background:#16323A;color:#fff;border-color:#16323A}
+.flu-yrs button{border:2px solid var(--labline,#D5E6EA);background:#fff;border-radius:999px;padding:5px 14px;font:800 14px Nunito;cursor:pointer;color:var(--labink,#1B2445)}
+.flu-yrs button.on{background:#1B2445;color:#fff;border-color:#1B2445}
 .flu-play{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
 @media(max-width:780px){.flu-play{grid-template-columns:1fr}}
-.flu-card{background:#fff;border-radius:28px;padding:26px;text-align:center;box-shadow:0 6px 22px rgba(22,50,58,.08);border:3px solid #E8F0FF;transition:background .2s}
+.flu-card{background:#fff;border-radius:28px;padding:26px;text-align:center;box-shadow:0 6px 22px rgba(27,36,69,.08);border:3px solid #E8F0FF;transition:background .2s}
 .flu-card.ok{background:#E8F8EE;border-color:#2F9E5B}.flu-card.no{background:#FDECEA;border-color:#D9472B}
-.flu-q{font:600 clamp(40px,7vw,72px)/1.15 Fredoka,Nunito,sans-serif;color:#16323A;margin:6px 0 14px}
+.flu-q{font:600 clamp(40px,7vw,72px)/1.15 Fredoka,Nunito,sans-serif;color:#1B2445;margin:6px 0 14px}
 .flu-a{display:inline-block;min-width:200px;font:700 clamp(34px,5vw,56px) Fredoka,Nunito,sans-serif;border-bottom:5px solid #1D5FD1;padding:0 12px;color:#1D5FD1;min-height:1.2em}
 .flu-fb{font:800 20px Nunito;min-height:30px;margin-top:12px}
 .flu-top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
 .flu-pill{background:#fff;border:2px solid var(--labline,#D5E6EA);border-radius:999px;padding:6px 14px;font:800 16px Nunito}
-.flu-pill.t{background:#16323A;color:#fff;border-color:#16323A;font-size:20px;min-width:80px;text-align:center}
+.flu-pill.t{background:#1B2445;color:#fff;border-color:#1B2445;font-size:20px;min-width:80px;text-align:center}
 .flu-pill.t.low{background:#D9472B;border-color:#D9472B}
 .flu-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.flu-pad button{font:700 28px Fredoka,Nunito,sans-serif;padding:14px 0;border-radius:16px;border:2px solid var(--labline,#D5E6EA);background:#fff;cursor:pointer;color:#16323A;touch-action:manipulation}
+.flu-pad button{font:700 28px Fredoka,Nunito,sans-serif;padding:14px 0;border-radius:16px;border:2px solid var(--labline,#D5E6EA);background:#fff;cursor:pointer;color:#1B2445;touch-action:manipulation}
 .flu-pad button:active{transform:scale(.96)}
 .flu-pad .go{background:#2F9E5B;color:#fff;border-color:#2F9E5B;grid-column:span 2}
 .flu-pad .del{background:#FFF1C2}
 .flu-modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:14px 0}
-.flu-mode{background:#fff;border:3px solid #E8F0FF;border-radius:22px;padding:18px;text-align:left;cursor:pointer;font-family:Nunito;color:#16323A}
+.flu-mode{background:#fff;border:3px solid #E8F0FF;border-radius:22px;padding:18px;text-align:left;cursor:pointer;font-family:Nunito;color:#1B2445}
 .flu-mode:hover{border-color:#1D5FD1}.flu-mode h3{font:600 22px Fredoka,Nunito;margin:0 0 4px}.flu-mode p{margin:0;font-weight:700;color:#5B7177}
 .flu-tbl{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
-.flu-tbl button{width:52px;height:46px;border-radius:14px;border:2px solid var(--labline,#D5E6EA);background:#fff;font:700 20px Fredoka;cursor:pointer;color:#16323A}
+.flu-tbl button{width:52px;height:46px;border-radius:14px;border:2px solid var(--labline,#D5E6EA);background:#fff;font:700 20px Fredoka;cursor:pointer;color:#1B2445}
 .flu-tbl button.on{background:#1D5FD1;color:#fff;border-color:#1D5FD1}
 .flu-tbl button.mix{width:auto;padding:0 14px}
-.flu-res{background:#fff;border-radius:26px;padding:24px;text-align:center;box-shadow:0 6px 22px rgba(22,50,58,.08)}
+.flu-res{background:#fff;border-radius:26px;padding:24px;text-align:center;box-shadow:0 6px 22px rgba(27,36,69,.08)}
 .flu-res .big{font:600 64px Fredoka,Nunito;color:#1D5FD1;line-height:1}
 .flu-res .new{display:inline-block;background:#FFD23F;color:#5A3B00;border-radius:999px;padding:4px 14px;font:800 16px Nunito;margin:8px 0}
 .flu-miss{text-align:left;margin-top:14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
@@ -163,7 +163,7 @@ let cssDone=false;function css(){if(cssDone)return;cssDone=true;const st=documen
 .tst{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
 .tst.noW{grid-template-columns:minmax(0,1fr)}
 @media(max-width:900px){.tst{grid-template-columns:1fr}}
-.tst-q{background:#fff;border-radius:24px;padding:22px;box-shadow:0 6px 22px rgba(22,50,58,.08)}
+.tst-q{background:#fff;border-radius:24px;padding:22px;box-shadow:0 6px 22px rgba(27,36,69,.08)}
 .tst-q .n{font:800 14px Nunito;color:#5B7177}
 .tst-q .qq{font:600 clamp(24px,3vw,34px)/1.3 Fredoka,Nunito,sans-serif;margin:6px 0 14px}
 .tst-q.ar .qq{font-size:clamp(34px,4.5vw,50px)}
@@ -173,7 +173,7 @@ let cssDone=false;function css(){if(cssDone)return;cssDone=true;const st=documen
 .tst-q .chs button.on{border-color:#1D5FD1;background:#E8F0FF}
 .tst-pal{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
 .tst-pal button{width:38px;height:38px;border-radius:10px;border:2px solid var(--labline,#D5E6EA);background:#fff;font:800 14px Nunito;cursor:pointer;position:relative}
-.tst-pal button.dn{background:#DDEBFF;border-color:#1D5FD1}.tst-pal button.cur{outline:3px solid #16323A}.tst-pal button.fl::after{content:'';position:absolute;top:-4px;right:-4px;width:10px;height:10px;border-radius:50%;background:#E07B12}
+.tst-pal button.dn{background:#DDEBFF;border-color:#1D5FD1}.tst-pal button.cur{outline:3px solid #1B2445}.tst-pal button.fl::after{content:'';position:absolute;top:-4px;right:-4px;width:10px;height:10px;border-radius:50%;background:#E07B12}
 .tst-rev{display:grid;gap:8px;margin-top:14px;text-align:left}
 .tst-rev div{display:flex;gap:10px;align-items:center;background:#fff;border-radius:14px;padding:10px 14px;border:2px solid #E8F8EE;font:700 16px Nunito}
 .tst-rev div.x{border-color:#FDE3DF}.tst-rev div .k{font:800 18px Nunito;width:28px}.tst-rev div.x .k{color:#D9472B}.tst-rev div .k.ok{color:#2F9E5B}
@@ -427,7 +427,7 @@ function bcMedal(y,s,n,secs){const tg=bcTarget(y)[1];if(s>=n-1&&secs<=tg)return 
 const MEDAL=['','Bronze','Silver','Gold'],MCOL=['#ccc','#C77B3A','#8D9BA3','#E2A900'];
 const fmtT=s=>s>=60?`${Math.floor(s/60)} min ${s%60} s`:`${s} s`;
 function bcUnlocked(y,F){const L=BC[y];let u=1;for(let i=0;i<L.length;i++){const r=F[BCKEY(y,i)];if(r&&r.m>=2)u=i+2;else break}return Math.min(u,L.length)}
-function medalSVG(m,sz){sz=sz||30;return `<svg width="${sz}" height="${sz}" viewBox="0 0 32 32" aria-label="${MEDAL[m]||'No medal'}"><path d="M10 2h5l3 9h-5zM22 2h-5l-3 9h5z" fill="${m?'#1D5FD1':'#ddd'}"/><circle cx="16" cy="20" r="10" fill="${MCOL[m]}" stroke="#16323A" stroke-width="2"/>${m?`<path d="M16 14l1.8 3.7 4 .5-3 2.8.8 4L16 23l-3.6 2 .8-4-3-2.8 4-.5z" fill="#fff"/>`:''}</svg>`}
+function medalSVG(m,sz){sz=sz||30;return `<svg width="${sz}" height="${sz}" viewBox="0 0 32 32" aria-label="${MEDAL[m]||'No medal'}"><path d="M10 2h5l3 9h-5zM22 2h-5l-3 9h5z" fill="${m?'#1D5FD1':'#ddd'}"/><circle cx="16" cy="20" r="10" fill="${MCOL[m]}" stroke="#1B2445" stroke-width="2"/>${m?`<path d="M16 14l1.8 3.7 4 .5-3 2.8.8 4L16 23l-3.6 2 .8-4-3-2.8 4-.5z" fill="#fff"/>`:''}</svg>`}
 let BY=null;
 function clockHome(){const my=BC[myYear()]?myYear():'Y1';const y=BY&&BC[BY]?BY:my;const L=BC[y],un=bcUnlocked(y,FL),[n,tg]=bcTarget(y);
  const golds=L.filter((_,i)=>(FL[BCKEY(y,i)]||{}).m===3).length;
@@ -476,8 +476,8 @@ const owns=s=>['labflu','labflud','labtests','labclock'].includes(s);
 
 /* ---------- printable test (teachers) ---------- */
 function printTest(T,o){o=o||{};const w=window.open('','_blank');if(!w){alert('Allow pop-ups to print');return}const title=`${T.title||(T.kind==='ar'?'Arithmetic test':'Reasoning test')} · ${(G.YEARS.find(a=>a[0]===T.y)||[])[1]||T.y}`;
- const head=`${o.logo?`<div style="text-align:center"><img src="${o.logo}" alt="" style="max-height:64px;max-width:240px"></div>`:''}${o.school?`<div style="text-align:center;font-weight:800;color:#0E5E6F">${E(o.school)}</div>`:''}`;
- w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${E(title)}</title><style>body{font-family:Nunito,Arial,sans-serif;margin:24px;color:#16323A}h1{text-align:center;margin:6px 0}.top{display:flex;gap:24px;flex-wrap:wrap;margin:10px 0 16px;font-weight:700}.q{break-inside:avoid;border:1px solid #ccc;border-radius:8px;padding:10px 12px;margin:0 0 10px;display:flex;gap:10px}.q .n{font-weight:800;width:26px}.q .b{flex:1}.q .t{font-size:20px;font-weight:700}.q svg{max-width:320px!important;max-height:200px}.ab{margin-top:8px;border:1px solid #999;width:140px;height:30px;margin-left:auto}.wk{height:${T.kind==='ar'?'70':'40'}px}.pg+.pg{page-break-before:always}.frc{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1;margin:0 3px}.frc i{font-style:normal}.frc i:first-child{border-bottom:2px solid #000}.box{display:inline-block;width:1.2em;height:1.1em;border:2px solid #000;vertical-align:middle}</style></head><body>
+ const head=`${o.logo?`<div style="text-align:center"><img src="${o.logo}" alt="" style="max-height:64px;max-width:240px"></div>`:''}${o.school?`<div style="text-align:center;font-weight:800;color:#0478BA">${E(o.school)}</div>`:''}`;
+ w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${E(title)}</title><style>body{font-family:Nunito,Arial,sans-serif;margin:24px;color:#1B2445}h1{text-align:center;margin:6px 0}.top{display:flex;gap:24px;flex-wrap:wrap;margin:10px 0 16px;font-weight:700}.q{break-inside:avoid;border:1px solid #ccc;border-radius:8px;padding:10px 12px;margin:0 0 10px;display:flex;gap:10px}.q .n{font-weight:800;width:26px}.q .b{flex:1}.q .t{font-size:20px;font-weight:700}.q svg{max-width:320px!important;max-height:200px}.ab{margin-top:8px;border:1px solid #999;width:140px;height:30px;margin-left:auto}.wk{height:${T.kind==='ar'?'70':'40'}px}.pg+.pg{page-break-before:always}.frc{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1;margin:0 3px}.frc i{font-style:normal}.frc i:first-child{border-bottom:2px solid #000}.box{display:inline-block;width:1.2em;height:1.1em;border:2px solid #000;vertical-align:middle}</style></head><body>
  <div class="pg">${head}<h1>${E(title)}</h1><div class="top"><span>Name: ______________________</span><span>Class: ________</span><span>Date: ____________</span><span>Time: ${T.mins} minutes</span><span>Score: ____ / ${T.qs.length}</span></div>
  ${T.qs.map((q,k)=>`<div class="q"><div class="n">${k+1}</div><div class="b"><div class="t">${pretty(q.q)}</div>${q.v?`<div>${q.v}</div>`:''}${q.t==='choice'&&q.c?`<div>${q.c.map(c=>'☐ '+E(c)).join('&nbsp;&nbsp;&nbsp;')}</div>`:''}<div class="wk"></div></div><div class="ab"></div></div>`).join('')}</div>
  <div class="pg"><h1>Answers: ${E(title)}</h1><ol>${T.qs.map(q=>`<li>${E(q.a)}${q.unit&&!/[a-z%°²³]$/i.test(q.a)?' '+E(q.unit):''}${q.code?` <small style="color:#888">${E(q.code)}</small>`:''}</li>`).join('')}</ol></div>

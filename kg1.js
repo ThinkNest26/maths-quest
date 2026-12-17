@@ -5,7 +5,7 @@
    answers in "cp"); this file turns those codes into drawings.
    ===================================================================== */
 (function(){
-const INK='#1D4E89',SW='stroke="#1D4E89" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"';
+const INK='#1B2445',SW='stroke="#1B2445" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"';
 const COL={r:'#F2483A',b:'#2F9BE0',y:'#FFD23F',g:'#2DBE6C',p:'#8E5BD6',o:'#FF8A3D',k:'#F28DBB'};
 const CNAME={r:'red',b:'blue',y:'yellow',g:'green',p:'purple',o:'orange',k:'pink'};
 const e=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -68,7 +68,7 @@ function fiveFrame(a,b){const s=80;let o='';for(let i=0;i<5;i++){const x=10+i*s;
 
 /* number track */
 function track(a,b,gap){const n=b-a+1,s=Math.min(78,Math.floor(760/n));let o='';
- for(let i=0;i<n;i++){const v=a+i,x=10+i*s,hid=v===gap;o+=`<rect x="${x}" y="10" width="${s-6}" height="${s-6}" rx="10" fill="${hid?'#FFF3C4':['#E6F2FF','#E3F7EA','#FDE8EE','#F0E8FD'][i%4]}" stroke="${hid?'#F7B538':INK}" stroke-width="${hid?5:3}"/>`+txt(x+(s-6)/2,10+(s-6)/2+s*.17,hid?'?':v,s*.46,hid?'#E08A00':INK)}
+ for(let i=0;i<n;i++){const v=a+i,x=10+i*s,hid=v===gap;o+=`<rect x="${x}" y="10" width="${s-6}" height="${s-6}" rx="10" fill="${hid?'#FFF3C4':['#E6F2FF','#E3F7EA','#FDE8EE','#F0E8FD'][i%4]}" stroke="${hid?'#FFBC04':INK}" stroke-width="${hid?5:3}"/>`+txt(x+(s-6)/2,10+(s-6)/2+s*.17,hid?'?':v,s*.46,hid?'#E08A00':INK)}
  return wrapSvg(n*s+14,s+14,o,'Number track')}
 
 /* comparing length, height and weight: same frame size so pictures compare fairly */
@@ -124,7 +124,7 @@ function position(p,thing){thing=thing||'teddy';let o='';const T=(x,y,s)=>ico(th
  return wrapSvg(400,240,o,'Where is the '+thing+'?')}
 
 /* repeating patterns */
-function patItem(x,cx,cy,sz){if(x==='?')return `<rect x="${cx-sz/2}" y="${cy-sz/2}" width="${sz}" height="${sz}" rx="14" fill="#FFF3C4" stroke="#F7B538" stroke-width="5" stroke-dasharray="10 7"/>`+txt(cx,cy+sz*.18,'?',sz*.55,'#E08A00');
+function patItem(x,cx,cy,sz){if(x==='?')return `<rect x="${cx-sz/2}" y="${cy-sz/2}" width="${sz}" height="${sz}" rx="14" fill="#FFF3C4" stroke="#FFBC04" stroke-width="5" stroke-dasharray="10 7"/>`+txt(cx,cy+sz*.18,'?',sz*.55,'#E08A00');
  if(COL[x])return `<circle cx="${cx}" cy="${cy}" r="${sz*.42}" fill="${COL[x]}" ${SW}/>`;
  if(/^(circle|triangle|square|star|oval|rectangle|hexagon)$/.test(x))return flatAt(x,cx,cy,sz*.92);
  const m=x.match(/^(circle|triangle|square|star)-([a-z])$/);if(m)return flatAt(m[1],cx,cy,sz*.92,COL[m[2]]);

@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Maths Quest — teachers</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2730%27 fill=%27%23127C8C%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2724%27 fill=%27%23FFF6E6%27/%3E%3Cpath d=%27M32 9L37 32L32 55L27 32Z%27 fill=%27%23F2704E%27/%3E%3Cpath d=%27M9 32L32 27L55 32L32 37Z%27 fill=%27%23FFC845%27/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" href="favicon.png"><link rel="apple-touch-icon" href="favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--sea:#0E5E6F;--sea2:#127C8C;--sky:#E3F4F4;--sand:#FFF6E6;--coral:#F2704E;--coral2:#D9553A;--sun:#FFC845;--leaf:#3FA06B;--ink:#16323A;--muted:#5B7177;--line:#EADCC0}
+:root{--sea:#0478BA;--sea2:#0597E4;--sky:#E8F6FF;--sand:#FEF6E1;--coral:#FF910C;--coral2:#E07800;--sun:#FFBC04;--leaf:#3FA06B;--ink:#1B2445;--muted:#5B7177;--line:#EADCC0}
 *{box-sizing:border-box}body{margin:0;font-family:Nunito,system-ui,sans-serif;color:var(--ink);background:var(--sand);font-size:16px}
 h1,h2,h3,.f{font-family:Fredoka,Nunito,sans-serif;margin:0}
 button{font-family:Fredoka,sans-serif;font-size:16px;font-weight:600;border:0;border-radius:14px;padding:9px 16px;cursor:pointer}
@@ -30,7 +30,7 @@ table{width:100%;border-collapse:collapse;font-size:14.5px}th{text-align:left;fo
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:12px;font-weight:800;z-index:60}
 #cards{display:none}
 @media print{header,main,.toast,.modal{display:none!important}#cards{display:block}body{background:#fff}}
-.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ccard{border:3px solid var(--sea2);border-radius:18px;padding:14px;text-align:center;break-inside:avoid;background:#E3F4F4}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ccard{border:3px solid var(--sea2);border-radius:18px;padding:14px;text-align:center;break-inside:avoid;background:#E8F6FF}
 .ccard .cd{font-family:ui-monospace,Menlo,monospace;font-size:30px;font-weight:800;color:var(--sea);letter-spacing:2px;margin:6px 0}.ccard .n{font-family:Fredoka;font-size:26px;color:var(--coral)}
 @media(max-width:700px){.stats{grid-template-columns:1fr 1fr}.hide-sm{display:none}}
 .tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}.tabs button{background:#fff;border:2px solid var(--line);color:var(--ink)}.tabs button.on{background:var(--sea);border-color:var(--sea);color:#fff}
@@ -57,8 +57,8 @@ table{width:100%;border-collapse:collapse;font-size:14.5px}th{text-align:left;fo
 .tk{border:2px solid var(--line);border-radius:16px;padding:10px 12px;margin-bottom:8px;background:#FFFDF8}.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
 .picklist{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:4px;max-height:220px;overflow:auto;border:2px solid var(--line);border-radius:12px;padding:8px}.picklist label,.qchk{display:flex;gap:6px;align-items:center;font-weight:700;font-size:14px;margin:0}.picklist input,.qchk input{width:auto}
 .qchk{background:var(--sky);border-radius:999px;padding:5px 10px}
-.trophy{font-size:18px}.chipk{background:#fff;border:2px solid #FFC93C;border-radius:999px;padding:4px 12px;font-weight:800;color:#1D4E89;text-decoration:none}.spark{display:flex;align-items:flex-end;gap:4px;height:64px;margin-top:6px}.spark i{flex:1;max-width:22px;background:#2F9BE0;border-radius:4px 4px 0 0}
-.supb{font-size:16px;cursor:help}.suptags{margin-top:6px;background:#EEF6FF;border:1px solid #CFE3F7;border-radius:999px;padding:3px 12px;display:inline-block;font-size:13px;font-weight:800;color:#1D4E89}.supl{display:flex;flex-direction:column;gap:4px;margin:12px 0}.supc{display:flex;gap:10px;align-items:flex-start;margin:10px 0;cursor:pointer}.supc input{width:20px;height:20px;margin-top:3px}
+.trophy{font-size:18px}.chipk{background:#fff;border:2px solid #FFBC04;border-radius:999px;padding:4px 12px;font-weight:800;color:#1B2445;text-decoration:none}.spark{display:flex;align-items:flex-end;gap:4px;height:64px;margin-top:6px}.spark i{flex:1;max-width:22px;background:#2F9BE0;border-radius:4px 4px 0 0}
+.supb{font-size:16px;cursor:help}.suptags{margin-top:6px;background:#EEF6FF;border:1px solid #CFE3F7;border-radius:999px;padding:3px 12px;display:inline-block;font-size:13px;font-weight:800;color:#1B2445}.supl{display:flex;flex-direction:column;gap:4px;margin:12px 0}.supc{display:flex;gap:10px;align-items:flex-start;margin:10px 0;cursor:pointer}.supc input{width:20px;height:20px;margin-top:3px}
 .ckrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:2px solid #EFE6D2;border-radius:16px;padding:10px 14px;margin:8px 0}
 .cktab{border-collapse:collapse;font-size:14px}.cktab th,.cktab td{border-bottom:1px solid #EFE6D2;padding:6px 8px;white-space:nowrap}.cktab .ckh{font-size:13px;cursor:help;text-align:center}.cktab .ckc{text-align:center;font-weight:800;font-size:12px;min-width:34px}
 .ckhist{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.ckh1{border:2px solid #EFE6D2;border-radius:16px;padding:10px 14px;min-width:170px}.big2{font-family:Fredoka;font-size:30px;font-weight:700;color:var(--sea)}.ckarrow{font-size:24px;color:#9AA}
@@ -68,40 +68,40 @@ table{width:100%;border-collapse:collapse;font-size:14.5px}th{text-align:left;fo
 .pbar{position:relative;background:#F1ECDD;border-radius:999px;height:20px;min-width:90px}.pbar i{position:absolute;left:0;top:0;bottom:0;border-radius:999px}.pbar span{position:relative;font-size:12px;font-weight:800;padding-left:8px;line-height:20px}
 .idle{display:flex;flex-wrap:wrap;gap:6px}.idlek{border:2px solid #EFE6D2;border-radius:999px;padding:3px 10px;text-decoration:none;color:var(--ink,#1D2B36)}
 .cklink{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#EEF6FF;border:2px solid #CFE3F7;border-radius:14px;padding:8px 12px;margin:0 0 12px}.cklink span{flex:1}
-.plg{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:12px 0}.plc{border:2px solid #EFE6D2;border-radius:18px;padding:14px;cursor:pointer;display:block}.plc:has(input:checked){border-color:#F2704E;background:#FFF6F2}.plc input{float:right}.plc ul{padding-left:18px;margin:8px 0 0}
-.tfoot{text-align:center;color:#5B7177;font-size:13px;padding:24px}.tfoot a{color:#127C8C}
+.plg{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:12px 0}.plc{border:2px solid #EFE6D2;border-radius:18px;padding:14px;cursor:pointer;display:block}.plc:has(input:checked){border-color:#FF910C;background:#FFF6F2}.plc input{float:right}.plc ul{padding-left:18px;margin:8px 0 0}
+.tfoot{text-align:center;color:#5B7177;font-size:13px;padding:24px}.tfoot a{color:#0597E4}
 @media print{.tfoot{display:none}}
-.tabadm{display:inline-flex;align-items:center;border:2px solid #1D3A5F;background:#1D3A5F;color:#fff!important;border-radius:999px;padding:8px 16px;font-weight:800;text-decoration:none;margin-left:auto}
-.cupcard{border:3px solid #FFC93C;background:linear-gradient(180deg,#FFFBEA,#fff)}
+.tabadm{display:inline-flex;align-items:center;border:2px solid #1B2445;background:#1B2445;color:#fff!important;border-radius:999px;padding:8px 16px;font-weight:800;text-decoration:none;margin-left:auto}
+.cupcard{border:3px solid #FFBC04;background:linear-gradient(180deg,#FEF6E1,#fff)}
 .cupbarsT{display:flex;flex-direction:column;gap:6px;margin-top:10px}.cuprT{display:flex;align-items:center;gap:10px}.cupnT{width:28px;text-align:center;font-weight:800}.cupcT{color:#fff;font-weight:800;border-radius:10px;padding:4px 10px;min-width:70px;text-align:center;font-size:14px}
-.cuptT{flex:1;height:18px;background:#F1ECDD;border-radius:999px;overflow:hidden;min-width:80px}.cuptT i{display:block;height:100%;border-radius:999px}.cupvT{width:46px;text-align:right;font-size:18px;color:#1D3A5F}
-.cupboard{position:fixed;inset:0;z-index:100;background:linear-gradient(180deg,#DDF0FA,#FFF8EA);padding:40px 60px;display:flex;flex-direction:column;gap:24px;overflow:auto}
+.cuptT{flex:1;height:18px;background:#F1ECDD;border-radius:999px;overflow:hidden;min-width:80px}.cuptT i{display:block;height:100%;border-radius:999px}.cupvT{width:46px;text-align:right;font-size:18px;color:#1B2445}
+.cupboard{position:fixed;inset:0;z-index:100;background:linear-gradient(180deg,#DDF0FA,#FEF6E1);padding:40px 60px;display:flex;flex-direction:column;gap:24px;overflow:auto}
 .cupx{position:absolute;top:18px;right:22px;font-size:26px;background:#fff;border:2px solid #E3D9C2;border-radius:50%;width:52px;height:52px;cursor:pointer}
 .cuph{display:flex;align-items:center;gap:18px}.cupbb{display:flex;flex-direction:column;gap:16px;flex:1;justify-content:center}.cupbr{display:flex;align-items:center;gap:18px}
-.cupbn{font-size:44px;width:64px;text-align:center;font-family:Fredoka;font-weight:700;color:#1D3A5F}.cupbc{color:#fff;font-family:Fredoka;font-weight:700;font-size:34px;border-radius:18px;padding:8px 20px;min-width:150px;text-align:center}
+.cupbn{font-size:44px;width:64px;text-align:center;font-family:Fredoka;font-weight:700;color:#1B2445}.cupbc{color:#fff;font-family:Fredoka;font-weight:700;font-size:34px;border-radius:18px;padding:8px 20px;min-width:150px;text-align:center}
 .cupbt{flex:1;height:46px;background:#fff;border-radius:999px;overflow:hidden;box-shadow:inset 0 2px 6px rgba(0,0,0,.08)}.cupbt i{display:block;height:100%;border-radius:999px;transition:width 1.2s cubic-bezier(.2,.9,.3,1)}
-.cupbv{font-family:Fredoka;font-size:44px;color:#1D3A5F;width:120px;text-align:right}.cupbl{text-align:center;font-size:28px;font-family:Fredoka;color:#7A5600}.cupbf{text-align:center;color:#5B7177;font-weight:800}
+.cupbv{font-family:Fredoka;font-size:44px;color:#1B2445;width:120px;text-align:right}.cupbl{text-align:center;font-size:28px;font-family:Fredoka;color:#7A5600}.cupbf{text-align:center;color:#5B7177;font-weight:800}
 @keyframes pin{50%{transform:scale(1.08)}}
 .crrun{gap:10px!important}.crrun .cupbt{height:36px}.crrun .cupbn,.crrun .cupbv{font-size:34px}
-.crjoin{text-align:center;font-size:30px;color:#1D3A5F;font-weight:800}.crcode{font-family:Fredoka;font-size:140px;letter-spacing:18px;color:#F2483A;line-height:1.1;margin:6px 0}
+.crjoin{text-align:center;font-size:30px;color:#1B2445;font-weight:800}.crcode{font-family:Fredoka;font-size:140px;letter-spacing:18px;color:#F2483A;line-height:1.1;margin:6px 0}
 .crkids{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;max-height:34vh;overflow:auto}.crkids span{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:18px;width:96px}.crkids svg{border-radius:50%;border:3px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.1)}
 .crgo{font-size:30px!important;padding:16px 48px!important}.crgo:disabled{opacity:.5}.crbig{font-family:Fredoka;font-size:260px;color:#F2483A;text-align:center;line-height:1;margin-top:8vh;animation:pin .6s infinite}
-.crtime{font-family:Fredoka;font-size:64px;color:#F2483A}.crname{font-family:Fredoka;font-size:30px;color:#1D3A5F;width:170px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cupbr svg{border-radius:50%;flex:none}
-.podium{display:flex;justify-content:center;align-items:flex-end;gap:26px;margin-top:10px}.pod{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:26px;color:#1D3A5F}.pod svg{border-radius:50%;border:5px solid #FFC93C}.pod span{font-size:20px;color:#5B7177;font-weight:800}
-.pblock{background:#FFE7A0;border-radius:14px 14px 0 0;width:170px;text-align:center;font-size:54px}.p1 .pblock{height:170px;background:#FFC93C}.p2 .pblock{height:120px}.p3 .pblock{height:90px;background:#FAD7A0}
-.crrest{display:flex;flex-wrap:wrap;gap:10px 22px;justify-content:center;font-size:22px;color:#1D3A5F}
+.crtime{font-family:Fredoka;font-size:64px;color:#F2483A}.crname{font-family:Fredoka;font-size:30px;color:#1B2445;width:170px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cupbr svg{border-radius:50%;flex:none}
+.podium{display:flex;justify-content:center;align-items:flex-end;gap:26px;margin-top:10px}.pod{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:26px;color:#1B2445}.pod svg{border-radius:50%;border:5px solid #FFBC04}.pod span{font-size:20px;color:#5B7177;font-weight:800}
+.pblock{background:#FFE7A0;border-radius:14px 14px 0 0;width:170px;text-align:center;font-size:54px}.p1 .pblock{height:170px;background:#FFBC04}.p2 .pblock{height:120px}.p3 .pblock{height:90px;background:#FAD7A0}
+.crrest{display:flex;flex-wrap:wrap;gap:10px 22px;justify-content:center;font-size:22px;color:#1B2445}
 .crcf{position:absolute;top:-20px;width:14px;height:18px;border-radius:3px;animation:crfall linear forwards;pointer-events:none}@keyframes crfall{to{transform:translateY(110vh) rotate(600deg)}}
 
 /* GL practice */
 .glstats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.glstats div{background:#F6FBFF;border:2px solid #DCEFFB;border-radius:16px;padding:10px 14px}.glstats b{display:block;font-family:Fredoka;font-size:30px;color:var(--sea)}.glstats span{font-size:13px;color:var(--muted)}
-.glcols{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}.glh3{font-family:Fredoka;color:#1D4E89;font-size:20px;margin:0 0 10px}
+.glcols{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}.glh3{font-family:Fredoka;color:#1B2445;font-size:20px;margin:0 0 10px}
 .glr{display:grid;grid-template-columns:1fr 130px 44px;gap:10px;align-items:center;margin:7px 0;font-size:14px}.glbar{height:12px;background:#F1E8D4;border-radius:99px;overflow:hidden}.glbar i{display:block;height:100%;border-radius:99px}
 @media(max-width:760px){.glcols,.glstats{grid-template-columns:1fr}}
 table.heat{border-collapse:separate;border-spacing:3px;width:auto}table.heat th{font-size:13px;color:var(--muted);padding:2px 6px;text-align:center}table.heat td{width:42px;height:34px;text-align:center;border-radius:8px;font-size:12px;font-weight:800;padding:0}
 .hm0{background:#EEF1F5;color:#9AA5B5}.hmG{background:#2E9E5B;color:#fff}.hmg{background:#9ED6AE;color:#18502C}.hma{background:#FFD166;color:#6B4A00}.hmr{background:#F0857A;color:#fff}
 .hmk{display:inline-block;border-radius:8px;padding:1px 8px;font-weight:700;margin-right:4px}
 .ncbs{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 3px}.ncb{display:inline-block;font:800 11px/1.5 Menlo,Consolas,monospace;color:var(--sea);background:var(--sky);border:1px solid #BFE0E0;border-radius:6px;padding:0 6px;white-space:nowrap}
-</style>
+.logo img.mqlogo{width:40px;height:40px;flex:none;object-fit:contain}</style>
 <style>
   .kt-wrap{margin:8px 0}
   table.kt{width:100%;border-collapse:collapse}
@@ -124,91 +124,91 @@ table.heat{border-collapse:separate;border-spacing:3px;width:auto}table.heat th{
  <path d="M150 116 Q172 84 168 52" stroke="#EDBD78" stroke-width="27" fill="none" stroke-linecap="round"/>
  <ellipse cx="174" cy="52" rx="29" ry="24" fill="#F2C88C"/>
  <ellipse cx="193" cy="61" rx="13" ry="10" fill="#F8DDB2"/><circle cx="198" cy="58" r="2" fill="#6B4E2A"/>
- <circle cx="171" cy="45" r="8" fill="#fff"/><circle cx="173" cy="46" r="4.6" fill="#16323A"/><circle cx="174.8" cy="44.2" r="1.6" fill="#fff"/>
+ <circle cx="171" cy="45" r="8" fill="#fff"/><circle cx="173" cy="46" r="4.6" fill="#1B2445"/><circle cx="174.8" cy="44.2" r="1.6" fill="#fff"/>
  <path d="M183 67 Q190 72 197 67" stroke="#6B4E2A" stroke-width="2.6" fill="none" stroke-linecap="round"/>
  <ellipse cx="160" cy="59" rx="6" ry="3.5" fill="#F59C7E" opacity=".75"/>
- <path d="M146 33 Q174 0 202 33Z" fill="#0E5E6F"/><rect x="140" y="29" width="68" height="8" rx="4" fill="#0E5E6F"/><rect x="151" y="24" width="46" height="6" fill="#FFC845"/>
- <path d="M84 108 h56 v24 a6 6 0 0 1-6 6 h-44 a6 6 0 0 1-6-6z" fill="#F2704E"/><circle cx="112" cy="121" r="6" fill="#FFC845"/><path d="M109 121h6M112 118v6" stroke="#B9562B" stroke-width="1.6"/>
+ <path d="M146 33 Q174 0 202 33Z" fill="#0478BA"/><rect x="140" y="29" width="68" height="8" rx="4" fill="#0478BA"/><rect x="151" y="24" width="46" height="6" fill="#FFBC04"/>
+ <path d="M84 108 h56 v24 a6 6 0 0 1-6 6 h-44 a6 6 0 0 1-6-6z" fill="#FF910C"/><circle cx="112" cy="121" r="6" fill="#FFBC04"/><path d="M109 121h6M112 118v6" stroke="#B9562B" stroke-width="1.6"/>
  <path d="M52 150 Q34 150 40 128" stroke="#C99558" stroke-width="6" fill="none" stroke-linecap="round"/>
 </symbol>
 <symbol id="kidA" viewBox="0 0 60 92">
  <ellipse cx="30" cy="89" rx="18" ry="3" fill="#000" opacity=".1"/>
- <rect x="20" y="66" width="8" height="22" rx="4" fill="#0E5E6F"/><rect x="32" y="66" width="8" height="22" rx="4" fill="#0E5E6F"/>
- <rect x="10" y="40" width="12" height="20" rx="5" fill="#FFC845"/>
- <path d="M16 44 Q16 36 30 36 Q44 36 44 44 V70 H16Z" fill="#F2704E"/>
+ <rect x="20" y="66" width="8" height="22" rx="4" fill="#0478BA"/><rect x="32" y="66" width="8" height="22" rx="4" fill="#0478BA"/>
+ <rect x="10" y="40" width="12" height="20" rx="5" fill="#FFBC04"/>
+ <path d="M16 44 Q16 36 30 36 Q44 36 44 44 V70 H16Z" fill="#FF910C"/>
  <path d="M44 44 Q54 36 54 24" stroke="#C98B5E" stroke-width="7" fill="none" stroke-linecap="round"/>
  <circle cx="30" cy="22" r="14" fill="#C98B5E"/>
  <path d="M16 20 Q16 6 30 6 Q44 6 44 20 Q38 13 30 14 Q22 13 16 20Z" fill="#2B1B12"/>
  <path d="M12 14 Q30 -6 48 14Z" fill="#3FA06B"/><rect x="9" y="12" width="42" height="5" rx="2.5" fill="#2E8556"/>
- <circle cx="25" cy="23" r="2" fill="#16323A"/><circle cx="35" cy="23" r="2" fill="#16323A"/>
- <path d="M25 29 Q30 33 35 29" stroke="#16323A" stroke-width="2" fill="none" stroke-linecap="round"/>
+ <circle cx="25" cy="23" r="2" fill="#1B2445"/><circle cx="35" cy="23" r="2" fill="#1B2445"/>
+ <path d="M25 29 Q30 33 35 29" stroke="#1B2445" stroke-width="2" fill="none" stroke-linecap="round"/>
  <circle cx="21" cy="27" r="2.4" fill="#F59C7E" opacity=".7"/><circle cx="39" cy="27" r="2.4" fill="#F59C7E" opacity=".7"/>
 </symbol>
 <symbol id="kidB" viewBox="0 0 60 92">
  <ellipse cx="30" cy="89" rx="18" ry="3" fill="#000" opacity=".1"/>
  <rect x="20" y="66" width="8" height="22" rx="4" fill="#5B4A8B"/><rect x="32" y="66" width="8" height="22" rx="4" fill="#5B4A8B"/>
- <path d="M14 46 Q14 36 30 36 Q46 36 46 46 V72 H14Z" fill="#127C8C"/>
+ <path d="M14 46 Q14 36 30 36 Q46 36 46 46 V72 H14Z" fill="#0597E4"/>
  <path d="M14 48 Q6 40 8 28" stroke="#F1C9A5" stroke-width="7" fill="none" stroke-linecap="round"/>
- <path d="M14 30 Q12 4 30 4 Q48 4 46 30 Q46 42 30 44 Q14 42 14 30Z" fill="#F2704E"/>
+ <path d="M14 30 Q12 4 30 4 Q48 4 46 30 Q46 42 30 44 Q14 42 14 30Z" fill="#FF910C"/>
  <circle cx="30" cy="24" r="11.5" fill="#F1C9A5"/>
- <circle cx="25.5" cy="24" r="2" fill="#16323A"/><circle cx="34.5" cy="24" r="2" fill="#16323A"/>
- <path d="M25.5 29.5 Q30 33 34.5 29.5" stroke="#16323A" stroke-width="2" fill="none" stroke-linecap="round"/>
+ <circle cx="25.5" cy="24" r="2" fill="#1B2445"/><circle cx="34.5" cy="24" r="2" fill="#1B2445"/>
+ <path d="M25.5 29.5 Q30 33 34.5 29.5" stroke="#1B2445" stroke-width="2" fill="none" stroke-linecap="round"/>
  <circle cx="22" cy="28" r="2.2" fill="#F59C7E" opacity=".7"/><circle cx="38" cy="28" r="2.2" fill="#F59C7E" opacity=".7"/>
- <circle cx="8" cy="22" r="6" fill="none" stroke="#FFC845" stroke-width="2.4"/><path d="M12 26 L17 31" stroke="#FFC845" stroke-width="3" stroke-linecap="round"/>
+ <circle cx="8" cy="22" r="6" fill="none" stroke="#FFBC04" stroke-width="2.4"/><path d="M12 26 L17 31" stroke="#FFBC04" stroke-width="3" stroke-linecap="round"/>
 </symbol>
 <symbol id="parrot" viewBox="0 0 50 60">
  <path d="M18 44 L14 58 M26 46 L28 58" stroke="#E0A82A" stroke-width="3" stroke-linecap="round"/>
  <ellipse cx="24" cy="32" rx="14" ry="17" fill="#3FA06B"/>
- <path d="M14 30 Q6 44 18 50 Q24 40 22 30Z" fill="#F2704E"/><path d="M14 38 Q10 46 18 50" stroke="#FFC845" stroke-width="3" fill="none"/>
+ <path d="M14 30 Q6 44 18 50 Q24 40 22 30Z" fill="#FF910C"/><path d="M14 38 Q10 46 18 50" stroke="#FFBC04" stroke-width="3" fill="none"/>
  <circle cx="26" cy="16" r="11" fill="#4CB878"/>
- <circle cx="29" cy="14" r="4" fill="#fff"/><circle cx="30" cy="14.5" r="2.2" fill="#16323A"/>
- <path d="M35 15 Q44 17 38 25 Q35 21 33 20Z" fill="#FFC845"/>
- <path d="M22 6 Q20 0 26 1 Q24 4 26 6" fill="#F2704E"/>
+ <circle cx="29" cy="14" r="4" fill="#fff"/><circle cx="30" cy="14.5" r="2.2" fill="#1B2445"/>
+ <path d="M35 15 Q44 17 38 25 Q35 21 33 20Z" fill="#FFBC04"/>
+ <path d="M22 6 Q20 0 26 1 Q24 4 26 6" fill="#FF910C"/>
 </symbol>
 <symbol id="turtle" viewBox="0 0 70 44">
  <ellipse cx="35" cy="40" rx="26" ry="4" fill="#7FCBD3"/>
  <ellipse cx="14" cy="34" rx="7" ry="4" fill="#7CC59A"/><ellipse cx="54" cy="34" rx="7" ry="4" fill="#7CC59A"/>
- <circle cx="60" cy="24" r="9" fill="#7CC59A"/><circle cx="63" cy="22" r="2" fill="#16323A"/><path d="M60 28 Q63 30 66 27" stroke="#16323A" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+ <circle cx="60" cy="24" r="9" fill="#7CC59A"/><circle cx="63" cy="22" r="2" fill="#1B2445"/><path d="M60 28 Q63 30 66 27" stroke="#1B2445" stroke-width="1.6" fill="none" stroke-linecap="round"/>
  <path d="M10 32 Q12 8 35 8 Q56 8 58 32Z" fill="#3FA06B"/>
  <path d="M24 14 L35 10 L46 14 L46 26 L35 30 L24 26Z" fill="#2E8556"/><path d="M35 10V30M24 20H46" stroke="#3FA06B" stroke-width="1.6"/>
 </symbol>
 <symbol id="fox" viewBox="0 0 60 60">
- <path d="M44 46 Q62 40 56 24 Q50 36 40 38Z" fill="#F2704E"/><path d="M56 24 Q58 30 52 34" fill="#fff"/>
- <ellipse cx="28" cy="44" rx="15" ry="13" fill="#F2704E"/><ellipse cx="28" cy="48" rx="8" ry="8" fill="#FFE7D6"/>
+ <path d="M44 46 Q62 40 56 24 Q50 36 40 38Z" fill="#FF910C"/><path d="M56 24 Q58 30 52 34" fill="#fff"/>
+ <ellipse cx="28" cy="44" rx="15" ry="13" fill="#FF910C"/><ellipse cx="28" cy="48" rx="8" ry="8" fill="#FFE7D6"/>
  <path d="M12 8 L18 24 L24 16Z" fill="#E25E3C"/><path d="M44 8 L38 24 L32 16Z" fill="#E25E3C"/>
  <path d="M10 24 Q28 4 46 24 Q46 38 28 40 Q10 38 10 24Z" fill="#F7864F"/>
  <path d="M14 28 Q28 44 42 28 Q36 36 28 36 Q20 36 14 28Z" fill="#FFE7D6"/>
- <circle cx="22" cy="25" r="2.4" fill="#16323A"/><circle cx="34" cy="25" r="2.4" fill="#16323A"/><circle cx="28" cy="31" r="2.4" fill="#16323A"/>
+ <circle cx="22" cy="25" r="2.4" fill="#1B2445"/><circle cx="34" cy="25" r="2.4" fill="#1B2445"/><circle cx="28" cy="31" r="2.4" fill="#1B2445"/>
 </symbol>
 <symbol id="owl" viewBox="0 0 50 60">
  <path d="M8 18 L6 4 L18 12Z M42 18 L44 4 L32 12Z" fill="#8A6A3F"/>
  <ellipse cx="25" cy="34" rx="19" ry="23" fill="#A07A48"/><ellipse cx="25" cy="42" rx="12" ry="13" fill="#E9D3AE"/>
  <circle cx="17" cy="24" r="8" fill="#fff"/><circle cx="33" cy="24" r="8" fill="#fff"/>
- <circle cx="17" cy="24" r="8" fill="none" stroke="#0E5E6F" stroke-width="2"/><circle cx="33" cy="24" r="8" fill="none" stroke="#0E5E6F" stroke-width="2"/><path d="M25 24h0" stroke="#0E5E6F" stroke-width="2"/>
- <circle cx="18" cy="25" r="3.4" fill="#16323A"/><circle cx="32" cy="25" r="3.4" fill="#16323A"/>
- <path d="M22 31 L25 36 L28 31Z" fill="#FFC845"/>
+ <circle cx="17" cy="24" r="8" fill="none" stroke="#0478BA" stroke-width="2"/><circle cx="33" cy="24" r="8" fill="none" stroke="#0478BA" stroke-width="2"/><path d="M25 24h0" stroke="#0478BA" stroke-width="2"/>
+ <circle cx="18" cy="25" r="3.4" fill="#1B2445"/><circle cx="32" cy="25" r="3.4" fill="#1B2445"/>
+ <path d="M22 31 L25 36 L28 31Z" fill="#FFBC04"/>
  <path d="M20 57 v3 M30 57 v3" stroke="#E0A82A" stroke-width="3" stroke-linecap="round"/>
 </symbol>
 <symbol id="chest" viewBox="0 0 70 56">
- <circle cx="16" cy="8" r="5" fill="#FFC845"/><circle cx="34" cy="4" r="5" fill="#FFD866"/><circle cx="52" cy="9" r="5" fill="#FFC845"/>
+ <circle cx="16" cy="8" r="5" fill="#FFBC04"/><circle cx="34" cy="4" r="5" fill="#FFD866"/><circle cx="52" cy="9" r="5" fill="#FFBC04"/>
  <path d="M6 22 Q6 6 35 6 Q64 6 64 22Z" fill="#B7793B"/>
  <rect x="6" y="22" width="58" height="30" rx="4" fill="#9A6230"/>
- <rect x="6" y="20" width="58" height="6" fill="#FFC845"/><rect x="14" y="6" width="5" height="46" fill="#FFC845" opacity=".9"/><rect x="51" y="6" width="5" height="46" fill="#FFC845" opacity=".9"/>
- <rect x="29" y="26" width="12" height="12" rx="3" fill="#FFC845"/><circle cx="35" cy="32" r="2.2" fill="#9A6230"/>
+ <rect x="6" y="20" width="58" height="6" fill="#FFBC04"/><rect x="14" y="6" width="5" height="46" fill="#FFBC04" opacity=".9"/><rect x="51" y="6" width="5" height="46" fill="#FFBC04" opacity=".9"/>
+ <rect x="29" y="26" width="12" height="12" rx="3" fill="#FFBC04"/><circle cx="35" cy="32" r="2.2" fill="#9A6230"/>
 </symbol>
-<symbol id="star" viewBox="0 0 20 20"><path d="M10 1 L12.6 7 L19 7.6 L14.2 11.8 L15.6 18.4 L10 15 L4.4 18.4 L5.8 11.8 L1 7.6 L7.4 7Z" fill="#FFC845"/></symbol>
+<symbol id="star" viewBox="0 0 20 20"><path d="M10 1 L12.6 7 L19 7.6 L14.2 11.8 L15.6 18.4 L10 15 L4.4 18.4 L5.8 11.8 L1 7.6 L7.4 7Z" fill="#FFBC04"/></symbol>
 <symbol id="logo" viewBox="0 0 64 64">
- <circle cx="32" cy="32" r="30" fill="#127C8C"/><circle cx="32" cy="32" r="24" fill="#FFF6E6"/><circle cx="32" cy="32" r="24" fill="none" stroke="#0E5E6F" stroke-width="2" stroke-dasharray="3 4"/>
- <path d="M32 9 L37 32 L32 55 L27 32Z" fill="#F2704E"/><path d="M32 32 L37 32 L32 55 L27 32Z" fill="#0E5E6F"/>
- <path d="M9 32 L32 27 L55 32 L32 37Z" fill="#FFC845" opacity=".95"/>
- <circle cx="32" cy="32" r="4.5" fill="#fff" stroke="#0E5E6F" stroke-width="2"/>
+ <circle cx="32" cy="32" r="30" fill="#0597E4"/><circle cx="32" cy="32" r="24" fill="#FEF6E1"/><circle cx="32" cy="32" r="24" fill="none" stroke="#0478BA" stroke-width="2" stroke-dasharray="3 4"/>
+ <path d="M32 9 L37 32 L32 55 L27 32Z" fill="#FF910C"/><path d="M32 32 L37 32 L32 55 L27 32Z" fill="#0478BA"/>
+ <path d="M9 32 L32 27 L55 32 L32 37Z" fill="#FFBC04" opacity=".95"/>
+ <circle cx="32" cy="32" r="4.5" fill="#fff" stroke="#0478BA" stroke-width="2"/>
  <text x="32" y="20.5" text-anchor="middle" font-family="Fredoka,Arial" font-weight="700" font-size="9" fill="#fff">+</text>
  <text x="45" y="35.5" text-anchor="middle" font-family="Fredoka,Arial" font-weight="700" font-size="9" fill="#7A5600">×</text>
  <text x="19" y="35.5" text-anchor="middle" font-family="Fredoka,Arial" font-weight="700" font-size="9" fill="#7A5600">−</text>
  <text x="32" y="49" text-anchor="middle" font-family="Fredoka,Arial" font-weight="700" font-size="9" fill="#fff">÷</text>
 </symbol>
 </defs></svg>
-<header><div class="w"><a class="logo" href="./"><svg aria-hidden="true"><use href="#logo"/></svg>Maths Quest — Teachers</a><div id="who"></div></div></header>
+<header><div class="w"><a class="logo" href="./"><img class="mqlogo" src="img/logo-mark.png" alt="">Maths Quest — Teachers</a><div id="who"></div></div></header>
 <main id="app"><p>Loading…</p></main>
 <div id="cards"></div><div id="modal"></div>
 <footer class="tfoot noprint"><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Powered by ThinkNest</footer>
@@ -366,7 +366,7 @@ async function renderTeachers(){$('#app').innerHTML=tabsBar()+'<div class="card"
  document.querySelectorAll('[data-tdel]').forEach(b=>b.onclick=async()=>{if(!confirm(`Remove ${b.dataset.tdel} from your school’s teachers?`))return;const {error}=await sb.from('teachers').delete().eq('email',b.dataset.tdel);toast(error?'Couldn’t remove':'Removed');renderTeachers()});
  $('#tcopy').onclick=()=>{const t=`Maths Quest for ${SCHOOL.name}\n1. Go to ${location.origin}/teacher.html\n2. Click “First time? Create your password”\n3. Type your school email and choose a password (8+ characters)\n4. Click the link in the email you receive, then sign in.\nForgot your password? Click “Forgot password?” on the same page.`;try{navigator.clipboard.writeText(t);toast('Instructions copied')}catch(e){toast('Could not copy')}}}
 /* ---------- 🏆 Class Cup ---------- */
-const CUPCOLT=['#F2483A','#2F9BE0','#2DBE6C','#F7B538','#9B6BE0','#FF8A3D','#1D9E9A','#E35D9C'];let CUPW=0,CUPG='all';
+const CUPCOLT=['#F2483A','#2F9BE0','#2DBE6C','#FFBC04','#9B6BE0','#FF8A3D','#1D9E9A','#E35D9C'];let CUPW=0,CUPG='all';
 async function loadCupT(){const box=$('#cupT');if(!box)return;const [{data:a},{data:b}]=await Promise.all([sb.rpc('mq_class_cup_school',{p_week_offset:CUPW}),sb.rpc('mq_class_cup_school',{p_week_offset:CUPW+1})]);
  if(!$('#cupT'))return;if(!a){box.innerHTML='';return}const all=a.table||[],grades=[...new Set(all.map(t=>t.grade))].sort();const T=all.filter(t=>CUPG==='all'||t.grade===+CUPG),mx=Math.max(1,...T.map(t=>+t.avg));
  const lastW=(b&&b.table||[]).filter(t=>(CUPG==='all'||t.grade===+CUPG)&&+t.total>0)[0];const fd=d=>new Date(d+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short'});
@@ -378,7 +378,7 @@ async function loadCupT(){const box=$('#cupT');if(!box)return;const [{data:a},{d
   <p class="small muted" style="margin:10px 0 0">1 point for every right answer and 5 for every quest finished, Monday to Sunday. Classes are ranked by the average per child, so class size doesn’t matter. Children see their own grade’s Cup on their map.</p></div>`;
  $('#cupg').onchange=e=>{CUPG=e.target.value;loadCupT()};$('#cupw').onchange=e=>{CUPW=+e.target.value;loadCupT()};$('#cupbig').onclick=()=>cupBoard(T,a,lastW);$('#craceb').onclick=craceSetup}
 function cupBoard(T,a,lastW){const ov=document.createElement('div');ov.className='cupboard';const mx=Math.max(1,...T.map(t=>+t.avg));
- ov.innerHTML=`<button class="cupx" title="Close">✕</button><div class="cuph"><svg viewBox="0 0 64 64" style="width:70px;height:70px"><use href="#logo"/></svg><div><div class="f" style="font-size:54px;color:#1D3A5F">Class Cup</div><div style="font-size:22px;color:#5B7177;font-weight:800">${CUPG==='all'?'Whole school':GL(+CUPG)} · ${new Date(a.week_start+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'long'})} – ${new Date(a.week_end+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'long'})}</div></div></div>
+ ov.innerHTML=`<button class="cupx" title="Close">✕</button><div class="cuph"><img src="img/logo-mark.png" alt="" style="width:70px;height:70px;object-fit:contain"><div><div class="f" style="font-size:54px;color:#1B2445">Class Cup</div><div style="font-size:22px;color:#5B7177;font-weight:800">${CUPG==='all'?'Whole school':GL(+CUPG)} · ${new Date(a.week_start+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'long'})} – ${new Date(a.week_end+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'long'})}</div></div></div>
   <div class="cupbb">${T.slice(0,10).map((t,i)=>`<div class="cupbr"><span class="cupbn">${['🥇','🥈','🥉'][i]||i+1}</span><span class="cupbc" style="background:${CUPCOLT[i%8]}">${CUPG==='all'?GL(t.grade).replace('Grade ','G')+' · ':''}${esc(t.class_name)}</span><div class="cupbt"><i style="width:0%;background:${CUPCOLT[i%8]}" data-w="${Math.max(3,100*t.avg/mx)}"></i></div><b class="cupbv">${t.avg}</b></div>`).join('')}</div>
   ${lastW?`<div class="cupbl">Last week’s winner: <b>${esc(lastW.class_name)}</b></div>`:''}<div class="cupbf">1 point per right answer · 5 points per quest · average per child · Powered by ThinkNest</div>`;
  document.body.appendChild(ov);ov.querySelector('.cupx').onclick=()=>{ov.remove();try{document.exitFullscreen()}catch(e){}};try{ov.requestFullscreen&&ov.requestFullscreen()}catch(e){}
@@ -398,16 +398,16 @@ function craceBoard(code,g,cls){CRACE={code,g,cls,d:null,st:''};let ov=document.
  const close=()=>{clearInterval(CRPOLL);CRACE=null;ov.remove();try{document.exitFullscreen()}catch(e){}};
  const title=`${GL(g)}${cls?' · '+esc(cls):''}`;
  const paint=()=>{const d=CRACE&&CRACE.d;if(!d)return;const P=d.players||[];const st=d.status==='run'&&d.starts_in>0?'count':d.status;
-  if(st==='wait'){ov.innerHTML=`<button class="cupx" title="Close">✕</button><div class="cuph"><svg viewBox="0 0 64 64" style="width:70px;height:70px"><use href="#logo"/></svg><div><div class="f" style="font-size:48px;color:#1D3A5F">Class race</div><div style="font-size:22px;color:#5B7177;font-weight:800">${title}</div></div></div>
+  if(st==='wait'){ov.innerHTML=`<button class="cupx" title="Close">✕</button><div class="cuph"><img src="img/logo-mark.png" alt="" style="width:70px;height:70px;object-fit:contain"><div><div class="f" style="font-size:48px;color:#1B2445">Class race</div><div style="font-size:22px;color:#5B7177;font-weight:800">${title}</div></div></div>
    <div class="crjoin"><div>Go to <b>${esc(location.host)}/race</b><br>and type this code:</div><div class="crcode">${esc(code)}</div><div class="small" style="font-size:18px">or tap ⚡ Beat the clock → 🏁 Race a friend → Join</div></div>
    <div class="crkids">${P.map(p=>`<span>${avatarSVG(p.avatar,54)}<b>${esc(p.name)}</b></span>`).join('')||'<span class="muted" style="font-size:22px">Waiting for explorers to join…</span>'}</div>
-   <div style="text-align:center"><div style="font-size:24px;font-weight:800;color:#1D3A5F;margin-bottom:10px">${P.length} joined</div><button class="b1 crgo" ${P.length?'':'disabled'}>Start the race!</button></div>`}
-  else if(st==='count'){ov.innerHTML=`<button class="cupx">✕</button><div class="crbig">${Math.max(1,Math.ceil(d.starts_in))}</div><div style="text-align:center;font-size:30px;font-weight:800;color:#1D3A5F">Get ready, ${P.length} explorers!</div>`}
+   <div style="text-align:center"><div style="font-size:24px;font-weight:800;color:#1B2445;margin-bottom:10px">${P.length} joined</div><button class="b1 crgo" ${P.length?'':'disabled'}>Start the race!</button></div>`}
+  else if(st==='count'){ov.innerHTML=`<button class="cupx">✕</button><div class="crbig">${Math.max(1,Math.ceil(d.starts_in))}</div><div style="text-align:center;font-size:30px;font-weight:800;color:#1B2445">Get ready, ${P.length} explorers!</div>`}
   else if(st==='run'){const left=Math.max(0,Math.ceil(60+d.starts_in)),mx=Math.max(10,...P.map(p=>p.score));
-   ov.innerHTML=`<button class="cupx">✕</button><div class="cuph" style="justify-content:space-between"><div class="f" style="font-size:44px;color:#1D3A5F">${title}</div><div class="crtime">${left}s</div></div>
+   ov.innerHTML=`<button class="cupx">✕</button><div class="cuph" style="justify-content:space-between"><div class="f" style="font-size:44px;color:#1B2445">${title}</div><div class="crtime">${left}s</div></div>
    <div class="cupbb crrun">${P.slice(0,8).map((p,i)=>`<div class="cupbr"><span class="cupbn">${['🥇','🥈','🥉'][i]||i+1}</span>${avatarSVG(p.avatar,50)}<span class="crname">${esc(p.name)}</span><div class="cupbt"><i style="width:${Math.max(2,100*p.score/mx)}%;background:${CUPCOLT[i%8]}"></i></div><b class="cupbv">${p.score}</b></div>`).join('')}</div>
    <div class="cupbf">${P.length} racing${P.length>8?' · top 8 shown':''}</div>`}
-  else{const top=P.slice(0,3);ov.innerHTML=`<button class="cupx">✕</button><div class="f" style="font-size:52px;color:#1D3A5F;text-align:center">Results · ${title}</div>
+  else{const top=P.slice(0,3);ov.innerHTML=`<button class="cupx">✕</button><div class="f" style="font-size:52px;color:#1B2445;text-align:center">Results · ${title}</div>
    <div class="podium">${[1,0,2].map(i=>top[i]?`<div class="pod p${i+1}">${avatarSVG(top[i].avatar,i?90:120)}<b>${esc(top[i].name)}</b><span>${top[i].score} right</span><div class="pblock">${['🥇','🥈','🥉'][i]}</div></div>`:'').join('')}</div>
    <div class="crrest">${P.slice(3).map((p,i)=>`<span>${i+4}. ${esc(p.name)} <b>${p.score}</b></span>`).join('')}</div>
    <div style="text-align:center;display:flex;gap:12px;justify-content:center"><button class="b1 cragain" style="font-size:22px">Race again</button><button class="b2 crclose" style="font-size:22px">Close</button></div>`;
@@ -416,12 +416,12 @@ function craceBoard(code,g,cls){CRACE={code,g,cls,d:null,st:''};let ov=document.
   const ag=ov.querySelector('.cragain');if(ag)ag.onclick=async()=>{clearInterval(CRPOLL);const {data}=await sb.rpc('mq_crace_create',{p_grade:g,p_class:cls});if(data&&data.ok)craceBoard(data.code,g,cls)}};
  const poll=async()=>{if(!CRACE||CRACE.code!==code)return;const {data}=await sb.rpc('mq_crace_board',{p_race:code});if(!CRACE||!data||data.error)return;CRACE.d=data;paint()};
  clearInterval(CRPOLL);CRPOLL=setInterval(poll,1000);poll()}
-function crConfetti(ov){const cols=['#F2483A','#2F9BE0','#2DBE6C','#F7B538','#9B6BE0'];for(let i=0;i<70;i++){const c=document.createElement('i');c.className='crcf';c.style.cssText=`left:${Math.random()*100}%;background:${cols[i%5]};animation-delay:${Math.random()*.6}s;animation-duration:${2+Math.random()*1.5}s`;ov.appendChild(c)}}
+function crConfetti(ov){const cols=['#F2483A','#2F9BE0','#2DBE6C','#FFBC04','#9B6BE0'];for(let i=0;i<70;i++){const c=document.createElement('i');c.className='crcf';c.style.cssText=`left:${Math.random()*100}%;background:${cols[i%5]};animation-delay:${Math.random()*.6}s;animation-duration:${2+Math.random()*1.5}s`;ov.appendChild(c)}}
 function isFinisher(kid){const c=CONT[PG(kid)];if(!c||!c.lands||!c.lands.length)return false;return analyse(kid,c).every(l=>l.stops.length&&l.stops.every(s=>s.qd===s.qt))}
 function trophy(kid){return isFinisher(kid)?' <span title="Finished every land" class="trophy">🏆</span>':''}
 function speedOf(kid){const L=SPEED[kid.id]||[];if(!L.length)return null;const td=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Dubai'}).format(new Date());const t=L.find(x=>x.day===td);const B=L.slice().sort((a,b)=>b.best-a.best||a.avg_ms-b.avg_ms)[0];return {pb:B.best,pb_s:B.avg_ms?(B.avg_ms/1000).toFixed(1):null,today_s:t&&t.avg_ms?(t.avg_ms/1000).toFixed(1):null,today:t?t.best:null,days:L.length,last:L.map(x=>x.day).sort().pop(),list:L.slice().sort((a,b)=>a.day<b.day?-1:1)}}
 function champOf(kid){const d=(PROG[kid.id]||{}).done||{},o={};for(const k in d){const m=k.match(/^G-?\d-([A-Z]{2})-C-(\d)$/);if(m)o[m[1]]=Math.max(o[m[1]]||0,+m[2])}return o}
-function finCard(list){const f=list.filter(isFinisher);if(!f.length)return '';return `<div class="card" style="background:linear-gradient(180deg,#FFF6D6,#fff);border:3px solid #FFC93C"><b style="font-size:18px">${f.length} explorer${f.length>1?'s have':' has'} finished every land!</b> <span class="muted">They can now earn ⭐⭐⭐ in each Champion challenge and race in ⚡ Beat the clock. Ideas: a certificate in assembly, a harder task, or helping a friend.</span><div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap">${f.map(k=>`<a href="#" data-kid="${k.id}" class="chipk">${esc(k.first_name)}${k.class_name?' · '+esc(k.class_name):''}</a>`).join('')}</div></div>`}
+function finCard(list){const f=list.filter(isFinisher);if(!f.length)return '';return `<div class="card" style="background:linear-gradient(180deg,#FFF6D6,#fff);border:3px solid #FFBC04"><b style="font-size:18px">${f.length} explorer${f.length>1?'s have':' has'} finished every land!</b> <span class="muted">They can now earn ⭐⭐⭐ in each Champion challenge and race in ⚡ Beat the clock. Ideas: a certificate in assembly, a harder task, or helping a friend.</span><div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap">${f.map(k=>`<a href="#" data-kid="${k.id}" class="chipk">${esc(k.first_name)}${k.class_name?' · '+esc(k.class_name):''}</a>`).join('')}</div></div>`}
 let VIDS=[];const LANDN={NI:'Number Island',TT:'Times Table Town',FF:'Fraction Falls',MM:'Measure Market',SF:'Shape Forest',DD:'Data Desert',PP:'Pattern Peaks'};
 function ytId(u){u=String(u||'').trim();const m=u.match(/(?:youtu\.be\/|v=|\/embed\/|\/shorts\/|\/live\/)([A-Za-z0-9_-]{11})/)||u.match(/^([A-Za-z0-9_-]{11})$/);return m?m[1]:null}
 function videosCard(){return `<div class="card"><div class="row"><h2 style="color:var(--sea);font-size:22px">Videos for each land</h2></div>
@@ -440,7 +440,7 @@ const TGLCAT={N:'Number and place value',C:'Addition, subtraction, multiplicatio
 const TGLPROC={F:'Fluency in facts and procedures',U:'Fluency in conceptual understanding',R:'Mathematical reasoning',P:'Problem solving'};
 async function glCont(g){if(!(g in GLCONT)){try{const r=await fetch(`content/gl-grade${g}.json`,{cache:'no-cache'});GLCONT[g]=await r.json()}catch(e){GLCONT[g]=null}}return GLCONT[g]}
 function glP(r,n){return n?Math.round(100*r/n):0}
-function glC(p){return p>=80?'#2DBE6C':p>=50?'#E9A800':'#E8502F'}
+function glC(p){return p>=80?'#2DBE6C':p>=50?'#E9A800':'#E07800'}
 function glLatest(kid,f){return GLR.find(r=>r.student_id===kid.id&&r.form===f&&r.grade===PG(kid))}
 function glCell(r,n){if(!r)return '<span class="muted">—</span>';const p=glP(r.score,r.total);
  return `<b style="color:${glC(p)}">${r.score}/${r.total}</b> <span class="small">(${p}%)</span><div class="muted small">${new Date(r.created_at).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}${n>1?` · ${n} tries`:''}</div>`}
@@ -726,11 +726,11 @@ function timeView(rows){const td=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia
   Object.entries(p.days||{}).forEach(([d,v])=>{const w=weekStart(d);if(w in a){a[w]+=+v[0]||0;c[w]+=+v[1]||0;act[w].add(r.k.id)}})});
  const mq=Math.max(5,...W.map(w=>q[w])),H=260,Wd=720,x0=50,y0=H-40,bw=(Wd-x0-20)/W.length;let o='';
  for(let i=0;i<=4;i++){const v=Math.round(mq*i/4),y=y0-(y0-20)*i/4;o+=`<path d="M${x0} ${y} H${Wd-10}" stroke="#EEE6D2"/><text x="${x0-8}" y="${y+4}" text-anchor="end" font-size="11" fill="#5B7177">${v}</text>`}
- W.forEach((w,i)=>{const x=x0+i*bw,h=(y0-20)*q[w]/mq;o+=`<rect x="${x+bw*.18}" y="${y0-h}" width="${bw*.64}" height="${h}" rx="6" fill="#127C8C"/>${q[w]?`<text x="${x+bw/2}" y="${y0-h-6}" text-anchor="middle" font-size="12" font-weight="700" fill="#127C8C">${q[w]}</text>`:''}<text x="${x+bw/2}" y="${y0+18}" text-anchor="middle" font-size="11" fill="#5B7177">${new Date(w+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</text>`});
+ W.forEach((w,i)=>{const x=x0+i*bw,h=(y0-20)*q[w]/mq;o+=`<rect x="${x+bw*.18}" y="${y0-h}" width="${bw*.64}" height="${h}" rx="6" fill="#0597E4"/>${q[w]?`<text x="${x+bw/2}" y="${y0-h-6}" text-anchor="middle" font-size="12" font-weight="700" fill="#0597E4">${q[w]}</text>`:''}<text x="${x+bw/2}" y="${y0+18}" text-anchor="middle" font-size="11" fill="#5B7177">${new Date(w+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</text>`});
  const pts=W.map((w,i)=>a[w]?[x0+i*bw+bw/2,y0-(y0-20)*c[w]/a[w],Math.round(100*c[w]/a[w])]:null);
- const seg=pts.filter(Boolean);if(seg.length>1)o+=`<polyline points="${seg.map(p=>p[0]+','+p[1]).join(' ')}" fill="none" stroke="#F2704E" stroke-width="3"/>`;seg.forEach(p=>{o+=`<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="#F2704E"/><text x="${p[0]+8}" y="${p[1]-6}" font-size="11" font-weight="700" fill="#D9553A">${p[2]}%</text>`});
- o+=`<path d="M${x0} 20 V${y0} H${Wd-10}" fill="none" stroke="#16323A" stroke-width="2"/>`;
- return `<div class="legend"><span class="chip" style="background:#DCEFF1;color:#127C8C">▮ quests finished</span><span class="chip" style="background:#FDE7E1;color:#D9553A">● % answers correct</span><span class="small muted">Weeks start on Monday. % correct is counted from today onwards.</span></div>
+ const seg=pts.filter(Boolean);if(seg.length>1)o+=`<polyline points="${seg.map(p=>p[0]+','+p[1]).join(' ')}" fill="none" stroke="#FF910C" stroke-width="3"/>`;seg.forEach(p=>{o+=`<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="#FF910C"/><text x="${p[0]+8}" y="${p[1]-6}" font-size="11" font-weight="700" fill="#E07800">${p[2]}%</text>`});
+ o+=`<path d="M${x0} 20 V${y0} H${Wd-10}" fill="none" stroke="#1B2445" stroke-width="2"/>`;
+ return `<div class="legend"><span class="chip" style="background:#DCEFF1;color:#0597E4">▮ quests finished</span><span class="chip" style="background:#FDE7E1;color:#E07800">● % answers correct</span><span class="small muted">Weeks start on Monday. % correct is counted from today onwards.</span></div>
  <svg viewBox="0 0 ${Wd} ${H}" style="width:100%;max-width:820px;height:auto">${o}</svg>
  <table class="ttab" style="margin-top:10px"><thead><tr><th>Week of</th>${W.map(w=>`<th>${new Date(w+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</th>`).join('')}</tr></thead><tbody>
  <tr><td>Children who played</td>${W.map(w=>`<td>${act[w].size}</td>`).join('')}</tr><tr><td>Quests finished</td>${W.map(w=>`<td>${q[w]}</td>`).join('')}</tr><tr><td>Answers</td>${W.map(w=>`<td>${a[w]}</td>`).join('')}</tr></tbody></table>`}
@@ -825,11 +825,11 @@ async function renderChild(){const kid=KIDS.find(k=>k.id===RKID);if(!kid){TV='li
  ${A.map(l=>`<div class="card"><h3 style="color:var(--sea)">${LANDE[l.code]} ${esc(l.name)}</h3><table><thead><tr><th>Stop</th><th>Quests</th><th>Correct</th><th>Status</th></tr></thead><tbody>${l.stops.map(s=>`<tr><td><b>${s.n}.</b> ${esc(s.topic)}</td><td><div class="bar"><i style="width:${Math.round(100*s.qd/s.qt)}%"></i></div><span class="small">${s.qd}/${s.qt}</span></td><td>${s.acc===null?'—':s.acc+'% <span class="small muted">('+s.ans+')</span>'}</td><td>${chip(s.s)}</td></tr>`).join('')}</tbody></table></div>`).join('')}`;
  bindTabsT();$('#rback').onclick=()=>{TV='list';render()};$('#rsup').onclick=()=>supModal(kid);document.querySelectorAll('[data-asg]').forEach(b=>b.onclick=()=>{const [l,n]=b.dataset.asg.split('|');taskModal({grade:PG(kid),land:l,stop:+n,ids:[kid.id],kinds:['learn','practise'],due:new Date(Date.now()+7*864e5).toISOString().slice(0,10)})});$('#rprint').onclick=()=>printParent(kid,A,strong,next)}
 function printParent(kid,A,strong,next){const p=PROG[kid.id]||{},sch=SCHOOL&&SCHOOL.name?esc(SCHOOL.name):'';
- $('#cards').innerHTML=`<div class="prep"><div class="ph"><svg viewBox="0 0 64 64" style="width:54px;height:54px"><use href="#logo"/></svg><div><div class="f" style="font-size:28px;color:var(--sea)">Maths Quest progress report</div><div>${sch}${sch?' · ':''}${new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}</div></div></div>
+ $('#cards').innerHTML=`<div class="prep"><div class="ph"><img src="img/logo-mark.png" alt="" style="width:54px;height:54px;object-fit:contain"><div><div class="f" style="font-size:28px;color:var(--sea)">Maths Quest progress report</div><div>${sch}${sch?' · ':''}${new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}</div></div></div>
  <h2 style="font-size:30px;color:var(--coral);margin:14px 0 2px">${esc(kid.first_name)}</h2><div>${GL(kid.grade)}${kid.class_name?' · '+esc(kid.class_name):''}</div>
  <div class="pstats"><div><b>${A.flatMap(l=>l.stops).reduce((a,s)=>a+s.qd,0)}</b>quests completed</div><div><b>${p.answered?Math.round(100*p.correct/p.answered)+'%':'—'}</b>answers correct</div><div><b>${p.stars||0}</b>stars earned</div></div>
  <div class="pcols"><div class="pbox" style="border-color:#2DBE6C"><h3 style="color:#1E7B4E">⭐ ${esc(kid.first_name)} is doing well with</h3>${strong.length?`<ul>${strong.slice(0,6).map(s=>`<li>${esc(s.topic)}</li>`).join('')}</ul>`:'<p>Keep exploring — strengths will show here soon!</p>'}</div>
- <div class="pbox" style="border-color:#F2704E"><h3 style="color:#B23A1E">Next steps to practise</h3>${next.length?`<ul>${next.slice(0,5).map(s=>`<li>${esc(s.topic)}</li>`).join('')}</ul>`:'<p>Wonderful — nothing tricky right now!</p>'}</div></div>
+ <div class="pbox" style="border-color:#FF910C"><h3 style="color:#B23A1E">Next steps to practise</h3>${next.length?`<ul>${next.slice(0,5).map(s=>`<li>${esc(s.topic)}</li>`).join('')}</ul>`:'<p>Wonderful — nothing tricky right now!</p>'}</div></div>
  <table class="ptab"><thead><tr><th>Land</th><th>Topic</th><th>Progress</th></tr></thead><tbody>${A.flatMap(l=>l.stops.map((s,i)=>`<tr><td>${i?'':LANDE[l.code]+' '+esc(l.name)}</td><td>${esc(s.topic)}</td><td>${SCOL[s.s][3]} ${SCOL[s.s][2]}</td></tr>`)).join('')}</tbody></table>
  <p class="ptip"><b>How to help at home:</b> ask ${esc(kid.first_name)} to show you a quest on Maths Quest, and talk about the maths together. Little and often works best — 10 minutes a day is plenty.</p>
  <div class="pfoot">Parents can see ${esc(kid.first_name)}’s progress any time at <b>${esc(location.host)}/parent</b> using the code ${fmtCode(kid.code)}.<br>Powered by ThinkNest</div></div>`;setTimeout(()=>window.print(),150)}
@@ -853,7 +853,7 @@ async function renderClass(){const grades=[...new Set(KIDS.map(k=>k.grade))].sor
   <p class="small muted" style="margin-top:8px;${CV==='grid'?'':'display:none'}">Hover over a square to see the topic. Stop numbers match the stops in each land.</p></div>`;
  bindTabsT();bindNC(rows,cont);document.querySelectorAll('[data-cv]').forEach(b=>b.onclick=()=>{CV=b.dataset.cv;renderClass()});$('#cg').onchange=e=>{CG=+e.target.value;CCLS='all';renderClass()};$('#cc').onchange=e=>{CCLS=e.target.value;renderClass()};
  document.querySelectorAll('[data-kid]').forEach(a=>a.onclick=e=>{e.preventDefault();RKID=a.dataset.kid;TV='child';render()});
- $('#cprint').onclick=()=>{$('#cards').innerHTML=`<div class="prep wide"><div class="ph"><svg viewBox="0 0 64 64" style="width:44px;height:44px"><use href="#logo"/></svg><div class="f" style="font-size:24px;color:var(--sea)">Class progress · ${GL(CG)}${CCLS!=='all'?' · '+esc(CCLS):''}</div></div>${(document.querySelector('.legend')||{outerHTML:''}).outerHTML}${CV==='grid'?document.querySelector('.hwrap').outerHTML:(document.querySelector('.lgrid,.ttab,.kgrid,svg[viewBox^="0 0 720"]')?[...document.querySelectorAll('.lgrid,.kgrid,.card > .ttab,.card > svg')].map(e=>e.outerHTML).join(''):'')}<div class="pfoot">Powered by ThinkNest</div></div>`;setTimeout(()=>window.print(),150)}}
+ $('#cprint').onclick=()=>{$('#cards').innerHTML=`<div class="prep wide"><div class="ph"><img src="img/logo-mark.png" alt="" style="width:44px;height:44px;object-fit:contain"><div class="f" style="font-size:24px;color:var(--sea)">Class progress · ${GL(CG)}${CCLS!=='all'?' · '+esc(CCLS):''}</div></div>${(document.querySelector('.legend')||{outerHTML:''}).outerHTML}${CV==='grid'?document.querySelector('.hwrap').outerHTML:(document.querySelector('.lgrid,.ttab,.kgrid,svg[viewBox^="0 0 720"]')?[...document.querySelectorAll('.lgrid,.kgrid,.card > .ttab,.card > svg')].map(e=>e.outerHTML).join(''):'')}<div class="pfoot">Powered by ThinkNest</div></div>`;setTimeout(()=>window.print(),150)}}
 
 /* ---------- 📋 maths checks and 📘 National Curriculum links ---------- */
 let CHECKS=[],CRES=[],NC={},CKID=null,CKCMP=null,CKCLS='all';
@@ -870,7 +870,7 @@ function ckKids(ck){return KIDS.filter(k=>k.grade===ck.grade&&(!ck.class_name||k
 function pctCol(p){return p===null?'#F1ECDD':p>=75?'#DDF5E7':p>=50?'#FFF1C9':'#FDE3DD'}
 async function renderChecks(){await loadNC();if(CKID){renderCheckRes();return}
  const rows=CHECKS.map(ck=>{const ks=ckKids(ck),done=ks.filter(k=>{const r=resOf(ck,k);return r&&r.done}).length,go=ks.filter(k=>{const r=resOf(ck,k);return r&&!r.done}).length;
-  return `<div class="ckrow"><div style="flex:1"><b class="f" style="font-size:20px;color:var(--sea)">${esc(ck.name)}</b> <span class="chip" style="background:${ck.kind==='start'?'#E6F0FF':'#F3E8FF'};color:#1D4E89">${CKIND[ck.kind]||'Check'}</span> ${ck.open?'<span class="chip" style="background:#DDF5E7;color:#1E7B4E">Open</span>':'<span class="chip" style="background:#EEE;color:#555">Closed</span>'}
+  return `<div class="ckrow"><div style="flex:1"><b class="f" style="font-size:20px;color:var(--sea)">${esc(ck.name)}</b> <span class="chip" style="background:${ck.kind==='start'?'#E6F0FF':'#F3E8FF'};color:#1B2445">${CKIND[ck.kind]||'Check'}</span> ${ck.open?'<span class="chip" style="background:#DDF5E7;color:#1E7B4E">Open</span>':'<span class="chip" style="background:#EEE;color:#555">Closed</span>'}
    <div class="muted small">${GL(ck.grade)}${ck.class_name?' · '+esc(ck.class_name):' · all classes'} · ${new Date(ck.created_at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})} · <b>${done}</b> of ${ks.length} finished${go?` · ${go} in progress`:''}</div></div>
    <button class="b1 sm" data-ckres="${ck.id}">Results</button><button class="b2 sm" data-ckopen="${ck.id}">${ck.open?'Close':'Reopen'}</button><button class="b2 sm" data-ckdel="${ck.id}">✕</button></div>`}).join('');
  $('#app').innerHTML=tabsBar()+`<div class="card"><div class="row"><h2 style="color:var(--sea);font-size:22px">Maths checks</h2><div class="spacer"></div><button class="b1" id="cknew">+ New check</button></div>
@@ -918,7 +918,7 @@ function renderCheckRes(){const ck=CHECKS.find(c=>c.id===CKID);if(!ck){CKID=null
   ${obj.slice().sort((a,b)=>(a.pct===null)-(b.pct===null)||a.pct-b.pct).map(o=>{const nc=ncOf(ck.grade,o.code,o.n);return `<tr><td>${ncBadges(nc)}<div class="small muted">${esc(nc?nc.s:'')}</div>${esc(nc?nc.o:o.topic)}</td><td class="small">${LANDE[o.code]} ${esc(o.topic)}</td><td style="background:${pctCol(o.pct)};font-weight:800;text-align:center">${o.pct===null?'—':o.pct+'%'}</td><td class="small">${o.tried?`${o.sec} of ${o.tried} children`:'—'}</td></tr>`}).join('')}</tbody></table></div>`;
  bindTabsT();$('#ckback').onclick=()=>{CKID=null;renderChecks()};$('#ckcls').onchange=e=>{CKCLS=e.target.value;renderCheckRes()};$('#ckcmp').onchange=e=>{CKCMP=+e.target.value||null;renderCheckRes()};
  document.querySelectorAll('[data-kid]').forEach(a=>a.onclick=e=>{e.preventDefault();RKID=a.dataset.kid;TV='child';render()});
- $('#ckprint').onclick=()=>{$('#cards').innerHTML=`<div class="prep wide"><div class="ph"><svg viewBox="0 0 64 64" style="width:44px;height:44px"><use href="#logo"/></svg><div class="f" style="font-size:24px;color:var(--sea)">${esc(ck.name)} · ${GL(ck.grade)}${CKCLS!=='all'?' · '+esc(CKCLS):''}</div></div>${document.querySelector('.ckprint').outerHTML}${document.querySelector('.ckprint2').outerHTML}<div class="pfoot">Powered by ThinkNest</div></div>`;setTimeout(()=>window.print(),150)};
+ $('#ckprint').onclick=()=>{$('#cards').innerHTML=`<div class="prep wide"><div class="ph"><img src="img/logo-mark.png" alt="" style="width:44px;height:44px;object-fit:contain"><div class="f" style="font-size:24px;color:var(--sea)">${esc(ck.name)} · ${GL(ck.grade)}${CKCLS!=='all'?' · '+esc(CKCLS):''}</div></div>${document.querySelector('.ckprint').outerHTML}${document.querySelector('.ckprint2').outerHTML}<div class="pfoot">Powered by ThinkNest</div></div>`;setTimeout(()=>window.print(),150)};
  $('#ckcsv').onclick=()=>{const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';const head=['Child','Class','Score %','Correct','Answered',...(cmp?['Before %','Growth']:[]),...stops.map(s=>`${s.land} ${s.n}: ${s.topic}`)];
   const lines=[head.map(q).join(',')].concat(rows.map(x=>[x.k.first_name,x.k.class_name,x.sc?x.sc.pct:'',x.sc?x.sc.ok:'',x.sc?x.sc.n:'',...(cmp?[x.c2?x.c2.pct:'',x.c2&&x.sc&&x.c2.pct!=null&&x.sc.pct!=null?x.sc.pct-x.c2.pct:'']:[]),...stops.map(s=>{const b=x.bs[s.key];return b?`${b.ok}/${b.n}`:''})].map(q).join(',')));
   lines.push('');lines.push(['NC codes','Objective','Year','Strand','Topic','Class score %','All correct'].map(q).join(','));obj.forEach(o=>{const nc=ncOf(ck.grade,o.code,o.n)||{};lines.push([ncCodes(nc),nc.o,nc.y,nc.s,o.topic,o.pct,`${o.sec} of ${o.tried}`].map(q).join(','))});
@@ -950,7 +950,7 @@ async function renderSchool(){$('#app').innerHTML=tabsBar()+'<div class="card">L
  const grow=L=>{const g=L.filter(x=>x.ckn>=2).map(x=>x.ckN-x.ck1);return g.length?Math.round(g.reduce((a,b)=>a+b,0)/g.length):null};
  const agg=L=>({n:L.length,week:L.filter(x=>x.week).length,month:L.filter(x=>x.month).length,quests:avg(L.map(x=>x.qt?100*x.qd/x.qt:null)),acc:avg(L.map(x=>x.acc)),secure:avg(L.map(x=>x.stops?100*x.sec/x.stops:null)),ck:avg(L.map(x=>x.ckN)),grow:grow(L),fin:L.filter(x=>isFinisher(x.k)).length,sup:L.filter(x=>supTags(x.k).length).length});
  const all=agg(K),grades=[...new Set(K.map(x=>x.k.grade))].sort(),classes=[...new Set(K.map(x=>x.k.grade+'|'+(x.k.class_name||'')))].sort();
- const cellP=v=>v===null?'<td>—</td>':`<td><div class="pbar"><i style="width:${v}%;background:${v>=75?'#2DBE6C':v>=50?'#FFC93C':'#F2704E'}"></i><span>${v}%</span></div></td>`;
+ const cellP=v=>v===null?'<td>—</td>':`<td><div class="pbar"><i style="width:${v}%;background:${v>=75?'#2DBE6C':v>=50?'#FFBC04':'#FF910C'}"></i><span>${v}%</span></div></td>`;
  const row=(label,a)=>`<tr><td><b>${label}</b></td><td>${a.n}</td>${cellP(pc(a.week,a.n))}${cellP(a.quests)}${cellP(a.acc)}${cellP(a.secure)}<td>${a.ck===null?'—':a.ck+'%'}</td><td style="font-weight:800;color:${a.grow>0?'#1E7B4E':a.grow<0?'#B23A1E':'#555'}">${a.grow===null?'—':(a.grow>0?'▲ +':a.grow<0?'▼ ':'')+a.grow+'%'}</td><td>${a.fin||''}</td></tr>`;
  const head=`<thead><tr><th></th><th>Children</th><th>Active this week</th><th>Quests done</th><th>Answers correct</th><th>Topics secure</th><th>Latest check</th><th>Check growth</th><th>🏆</th></tr></thead>`;
  /* tricky topics school-wide */
@@ -964,7 +964,7 @@ async function renderSchool(){$('#app').innerHTML=tabsBar()+'<div class="card">L
  const act={},ans={};W.forEach(w=>{act[w]=new Set();ans[w]=0});K.forEach(x=>{Object.entries(x.p.days||{}).forEach(([d,v])=>{const w=weekStart(d);if(w in act){act[w].add(x.k.id);ans[w]+=+v[0]||0}});Object.values(x.p.done||{}).forEach(d=>{if(typeof d==='string'){const w=weekStart(d);if(w in act)act[w].add(x.k.id)}})});
  const mx=Math.max(1,K.length);let svg='';const Wd=720,H=200,x0=40,y0=H-30,bw=(Wd-x0-10)/W.length;
  for(let i=0;i<=4;i++){const y=y0-(y0-26)*i/4;svg+=`<path d="M${x0} ${y} H${Wd-6}" stroke="#EEE6D2"/><text x="${x0-6}" y="${y+4}" text-anchor="end" font-size="11" fill="#5B7177">${Math.round(100*i/4)}%</text>`}
- W.forEach((w,i)=>{const v=act[w].size,h=(y0-26)*v/mx,x=x0+i*bw;svg+=`<rect x="${x+bw*.18}" y="${y0-h}" width="${bw*.64}" height="${h}" rx="6" fill="#127C8C"/><text x="${x+bw/2}" y="${y0-h-6}" text-anchor="middle" font-size="12" font-weight="700" fill="#127C8C">${v?Math.round(100*v/mx)+'%':''}</text><text x="${x+bw/2}" y="${y0+16}" text-anchor="middle" font-size="11" fill="#5B7177">${new Date(w+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</text>`});
+ W.forEach((w,i)=>{const v=act[w].size,h=(y0-26)*v/mx,x=x0+i*bw;svg+=`<rect x="${x+bw*.18}" y="${y0-h}" width="${bw*.64}" height="${h}" rx="6" fill="#0597E4"/><text x="${x+bw/2}" y="${y0-h-6}" text-anchor="middle" font-size="12" font-weight="700" fill="#0597E4">${v?Math.round(100*v/mx)+'%':''}</text><text x="${x+bw/2}" y="${y0+16}" text-anchor="middle" font-size="11" fill="#5B7177">${new Date(w+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</text>`});
  SOV.K=K;SOV.idle=idle;SOV.trick=trick;
  $('#app').innerHTML=tabsBar()+`<div class="card sov1"><div class="row"><h2 style="color:var(--sea);font-size:24px">School overview</h2><span class="muted">${esc((SCHOOL&&SCHOOL.name)||'')} · ${new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}</span><div class="spacer"></div><button class="b2 noprint" id="sovcsv">Excel (CSV)</button><button class="b2 noprint" id="sovprint">Print</button></div>
   <div class="stats" style="margin-top:12px"><div class="stat"><b>${all.n}</b>children with codes</div><div class="stat"><b>${pc(all.week,all.n)}%</b>active this week (${all.week})</div><div class="stat"><b>${all.quests===null?'—':all.quests+'%'}</b>of quests done</div><div class="stat"><b>${all.acc===null?'—':all.acc+'%'}</b>answers correct</div><div class="stat"><b>${all.secure===null?'—':all.secure+'%'}</b>of topics secure</div><div class="stat"><b>${all.grow===null?'—':(all.grow>0?'+':'')+all.grow+'%'}</b>check growth</div></div></div>
@@ -979,7 +979,7 @@ async function renderSchool(){$('#app').innerHTML=tabsBar()+'<div class="card">L
  ${all.sup?`<div class="card"><h3 style="color:var(--sea)">Children with support settings: ${all.sup}</h3><div class="idle">${K.filter(x=>supTags(x.k).length).map(x=>`<a href="#" data-kid="${x.k.id}" class="idlek"><b>${esc(x.k.first_name)}</b> <span class="muted small">${GL(x.k.grade)}${x.k.class_name?' · '+esc(x.k.class_name):''} · ${esc(supTags(x.k).join(', '))}</span></a>`).join('')}</div></div>`:''}`;
  bindTabsT();document.querySelectorAll('[data-kid]').forEach(a=>a.onclick=e=>{e.preventDefault();RKID=a.dataset.kid;TV='child';render()});
  $('#sovd').onchange=e=>{SOV.inactive=+e.target.value;renderSchool()};
- $('#sovprint').onclick=()=>{$('#cards').innerHTML=`<div class="prep wide"><div class="ph"><svg viewBox="0 0 64 64" style="width:44px;height:44px"><use href="#logo"/></svg><div class="f" style="font-size:24px;color:var(--sea)">School overview · ${esc((SCHOOL&&SCHOOL.name)||'')}</div></div>${['.sov1','.sov2','.sov3','.sov4'].map(s=>document.querySelector(s).outerHTML).join('')}<div class="pfoot">Powered by ThinkNest</div></div>`;setTimeout(()=>window.print(),150)};
+ $('#sovprint').onclick=()=>{$('#cards').innerHTML=`<div class="prep wide"><div class="ph"><img src="img/logo-mark.png" alt="" style="width:44px;height:44px;object-fit:contain"><div class="f" style="font-size:24px;color:var(--sea)">School overview · ${esc((SCHOOL&&SCHOOL.name)||'')}</div></div>${['.sov1','.sov2','.sov3','.sov4'].map(s=>document.querySelector(s).outerHTML).join('')}<div class="pfoot">Powered by ThinkNest</div></div>`;setTimeout(()=>window.print(),150)};
  $('#sovcsv').onclick=()=>{const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';const L=[['Child','Grade','Class','Works at','Last signed in (days)','Quests done','Quests total','Answers','Correct %','Topics secure','Topics tricky','Stars','First check %','Latest check %','Growth','Finished every land','Support'].map(q).join(',')];
   K.slice().sort((a,b)=>(a.k.grade-b.k.grade)||(a.k.class_name||'').localeCompare(b.k.class_name||'')||a.k.first_name.localeCompare(b.k.first_name)).forEach(x=>L.push([x.k.first_name,GL(x.k.grade),x.k.class_name,GL(PG(x.k)),x.days===null?'never':x.days,x.qd,x.qt,x.p.answered||0,x.acc===null?'':Math.round(x.acc),x.sec,x.tri.map(t=>t.topic).join('; '),x.p.stars||0,x.ck1,x.ckN,x.ckn>=2?x.ckN-x.ck1:'',isFinisher(x.k)?'yes':'',supTags(x.k).join('; ')].map(q).join(',')));
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+L.join('\n')],{type:'text/csv'}));a.download=`Maths Quest school overview ${td}.csv`;a.click()}}
@@ -989,7 +989,7 @@ let CLASSES=[],TASKS=[],SELCLASS=null;
 const KINDN={learn:'Learn',practise:'Practise',listen:'Listen',play:'Play',think:'Think',use:'Use'};
 function kidsIn(cls){return KIDS.filter(k=>k.class_name===cls.name&&k.grade===cls.grade).sort((a,b)=>a.first_name.localeCompare(b.first_name))}
 function printCardsFor(list){if(!list.length){toast('No children to print');return}
- $('#cards').innerHTML=`<div class="cards">${list.map(c=>`<div class="ccard"><svg viewBox="0 0 64 64" style="width:40px;height:40px"><use href="#logo"/></svg><div class="f" style="color:var(--sea);font-size:18px">Maths Quest</div><div class="n">${esc(c.first_name)}</div><div style="font-size:13px">${GL(c.grade)}${c.class_name?' · '+esc(c.class_name):''}</div><div style="font-size:12px;margin-top:6px">Your secret explorer code</div><div class="cd">${fmtCode(c.code)}</div><div style="font-size:12px">Go to <b>${esc(location.host)}/play.html</b> and type your code. Happy exploring!</div><div style="font-size:11px;margin-top:4px;color:#5B7177">Parents: see progress at <b>${esc(location.host)}/parent</b> with this code.</div></div>`).join('')}</div>`;setTimeout(()=>window.print(),150)}
+ $('#cards').innerHTML=`<div class="cards">${list.map(c=>`<div class="ccard"><img src="img/logo-mark.png" alt="" style="width:40px;height:40px;object-fit:contain"><div class="f" style="color:var(--sea);font-size:18px">Maths Quest</div><div class="n">${esc(c.first_name)}</div><div style="font-size:13px">${GL(c.grade)}${c.class_name?' · '+esc(c.class_name):''}</div><div style="font-size:12px;margin-top:6px">Your secret explorer code</div><div class="cd">${fmtCode(c.code)}</div><div style="font-size:12px">Go to <b>${esc(location.host)}/play.html</b> and type your code. Happy exploring!</div><div style="font-size:11px;margin-top:4px;color:#5B7177">Parents: see progress at <b>${esc(location.host)}/parent</b> with this code.</div></div>`).join('')}</div>`;setTimeout(()=>window.print(),150)}
 async function renderClasses(){await Promise.all([...new Set(KIDS.map(k=>k.grade).concat(CLASSES.map(c=>c.grade)))].map(g=>content(g)));if(TV!=='classes')return;
  if(SELCLASS){const cls=CLASSES.find(c=>c.id===SELCLASS);if(cls){renderOneClass(cls);return}SELCLASS=null}
  const unassigned=KIDS.filter(k=>!k.class_name).length;
@@ -1073,7 +1073,7 @@ async function suggestModal(){const grades=[...new Set(KIDS.map(k=>k.grade))].so
  draw()}
 
 function printCards(){const list=visible();if(!list.length){toast('No children to print');return}
- $('#cards').innerHTML=`<div class="cards">${list.map(c=>`<div class="ccard"><svg viewBox="0 0 64 64" style="width:40px;height:40px"><use href="#logo"/></svg><div class="f" style="color:var(--sea);font-size:18px">Maths Quest</div><div class="n">${esc(c.first_name)}</div><div style="font-size:13px">${GL(c.grade)}${c.class_name?' · '+esc(c.class_name):''}</div><div style="font-size:12px;margin-top:6px">Your secret explorer code</div><div class="cd">${fmtCode(c.code)}</div><div style="font-size:12px">Go to <b>${esc(location.host)}/play.html</b> and type your code. Happy exploring!</div><div style="font-size:11px;margin-top:4px;color:#5B7177">Parents: see progress at <b>${esc(location.host)}/parent</b> with this code.</div></div>`).join('')}</div>`;setTimeout(()=>window.print(),150)}
+ $('#cards').innerHTML=`<div class="cards">${list.map(c=>`<div class="ccard"><img src="img/logo-mark.png" alt="" style="width:40px;height:40px;object-fit:contain"><div class="f" style="color:var(--sea);font-size:18px">Maths Quest</div><div class="n">${esc(c.first_name)}</div><div style="font-size:13px">${GL(c.grade)}${c.class_name?' · '+esc(c.class_name):''}</div><div style="font-size:12px;margin-top:6px">Your secret explorer code</div><div class="cd">${fmtCode(c.code)}</div><div style="font-size:12px">Go to <b>${esc(location.host)}/play.html</b> and type your code. Happy exploring!</div><div style="font-size:11px;margin-top:4px;color:#5B7177">Parents: see progress at <b>${esc(location.host)}/parent</b> with this code.</div></div>`).join('')}</div>`;setTimeout(()=>window.print(),150)}
 start();
 </script>
 </body>
