@@ -19,7 +19,7 @@ button:disabled{opacity:.5;cursor:default}
 .b2{background:#fff;color:var(--sea);box-shadow:0 4px 0 var(--line);border:2px solid var(--line)}
 .b3{background:var(--sea2);color:#fff;box-shadow:0 4px 0 var(--sea)}
 .wrap{max-width:980px;margin:0 auto;padding:16px}
-.top{background:linear-gradient(90deg,#45C1FD,#2EC4B6);color:#fff;box-shadow:0 4px 0 #FFBC04}
+.top{background:linear-gradient(90deg,#45C1FD,#0597E4);color:#fff;box-shadow:0 4px 0 #FFBC04}
 .top .wrap{display:flex;align-items:center;gap:12px;padding:10px 16px}
 .logo{display:flex;align-items:center;gap:8px;font-family:Fredoka;font-weight:700;font-size:22px;color:#fff;text-decoration:none}
 .logo svg{width:38px;height:38px}
@@ -33,7 +33,7 @@ input.ans,textarea{font:inherit;font-size:26px;font-weight:800;text-align:center
 textarea{font-size:18px;text-align:left;max-width:100%;font-weight:600}
 input.ans:focus,textarea:focus{outline:none;border-color:var(--sea2)}
 .msg{margin-top:12px;font-weight:800;min-height:26px}
-.bad{color:#B4381B}.ok{color:#1F7A47}
+.bad{color:#E07800}.ok{color:#1F7A47}
 .signin{max-width:520px;margin:30px auto}
 .signin svg.z{width:150px;height:150px;display:block;margin:0 auto}
 /* map */
@@ -372,7 +372,7 @@ input.ans:focus,textarea:focus{outline:none;border-color:var(--sea2)}
 .playg{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:1000px;margin:0 auto 14px}.playg .advfun{grid-column:1/-1}.playg .glfun{grid-column:auto!important;flex-direction:column!important;text-align:center;justify-content:center;background:#fff}.playg .glfun .small{max-width:none}.spincard .tt .f{line-height:1.15}.spincard .b1{padding:10px 16px;font-size:18px;flex:none}
 @media(max-width:700px){.playg{grid-template-columns:1fr 1fr}}
 @media (prefers-reduced-motion: reduce){.spinready,.spinicon{animation:none}}
-.logo img.mqlogo{width:40px;height:40px;flex:none;object-fit:contain}.logo img.mqfull{height:58px;width:auto;background:#fff;border-radius:12px;padding:3px 6px;box-sizing:content-box}</style>
+.logo img.mqlogo{width:40px;height:40px;flex:none;object-fit:contain}.logo img.mqfull{height:78px;width:auto;background:none;padding:0}.top{background:#fff!important;color:#1B2445!important;box-shadow:0 4px 0 #FFBC04!important}.top .who{color:#1B2445}</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -2976,6 +2976,6 @@ function useView(){const st=stopObj();if(!Q){const p=usePick(st);Q={kind:'use',p
  let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
  if(saved&&saved.code){$('#app').innerHTML='<p class="center muted">Opening your map…</p>';const m=await signIn(saved.code);if(m){ME=null;render()}}else render()})();
 </script>
-<script src="adventures.js?v=13"></script>
+<script src="adventures.js?v=14"></script>
 </body>
 </html>

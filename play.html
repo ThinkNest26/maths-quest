@@ -19,7 +19,7 @@ button:disabled{opacity:.5;cursor:default}
 .b2{background:#fff;color:var(--sea);box-shadow:0 4px 0 var(--line);border:2px solid var(--line)}
 .b3{background:var(--sea2);color:#fff;box-shadow:0 4px 0 var(--sea)}
 .wrap{max-width:980px;margin:0 auto;padding:16px}
-.top{background:linear-gradient(90deg,#45C1FD,#2EC4B6);color:#fff;box-shadow:0 4px 0 #FFBC04}
+.top{background:linear-gradient(90deg,#45C1FD,#0597E4);color:#fff;box-shadow:0 4px 0 #FFBC04}
 .top .wrap{display:flex;align-items:center;gap:12px;padding:10px 16px}
 .logo{display:flex;align-items:center;gap:8px;font-family:Fredoka;font-weight:700;font-size:22px;color:#fff;text-decoration:none}
 .logo svg{width:38px;height:38px}
@@ -33,7 +33,7 @@ input.ans,textarea{font:inherit;font-size:26px;font-weight:800;text-align:center
 textarea{font-size:18px;text-align:left;max-width:100%;font-weight:600}
 input.ans:focus,textarea:focus{outline:none;border-color:var(--sea2)}
 .msg{margin-top:12px;font-weight:800;min-height:26px}
-.bad{color:#B4381B}.ok{color:#1F7A47}
+.bad{color:#E07800}.ok{color:#1F7A47}
 .signin{max-width:520px;margin:30px auto}
 .signin svg.z{width:150px;height:150px;display:block;margin:0 auto}
 /* map */
@@ -354,7 +354,7 @@ input.ans:focus,textarea:focus{outline:none;border-color:var(--sea2)}
 .ttbars div{display:flex;align-items:center;gap:8px;margin:4px 0}.ttbars b{min-width:60px}.ttbar{flex:1;height:14px;background:#fff;border-radius:99px;overflow:hidden}.ttbar i{display:block;height:100%;background:#3FA06B}.ttbar.them i{background:#FF910C}
 .ttchips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.ttchips span{background:#FFF1E8;color:#8A3A14;border-radius:12px;padding:5px 10px;font-weight:700}
 .ttranks{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.ttranks span{display:inline-flex;flex-direction:column;align-items:center;background:#F1F6FC;border-radius:14px;padding:6px 10px;font-weight:700}.ttranks span small{font-weight:400;font-size:12px;color:#5B6B85}.ttranks span.on{background:#2F9BE0;color:#fff}.ttranks span.on small{color:#fff}
-.homebar{display:flex;align-items:center;gap:12px;max-width:1000px;margin:0 auto 6px}.homebar .f{font-size:22px;color:#B4381B}
+.homebar{display:flex;align-items:center;gap:12px;max-width:1000px;margin:0 auto 6px}.homebar .f{font-size:22px;color:#E07800}
 .sech{max-width:1000px;margin:18px auto 8px;font-family:Fredoka;color:#1B2445;font-size:24px;padding:0 4px}
 .todayg{display:grid;grid-template-columns:1.15fr 1.7fr .9fr .9fr;gap:12px;max-width:1000px;margin:0 auto 6px;align-items:stretch}
 .todayg .fun{justify-content:center}
@@ -383,7 +383,7 @@ input.ans:focus,textarea:focus{outline:none;border-color:var(--sea2)}
 .kgbig .kgpic{max-height:320px;margin:0 auto}
 .kgbtn{font-size:24px!important;padding:12px 26px!important}
 .kgdots{display:flex;gap:8px;justify-content:center;margin-bottom:8px}.kgdots i{width:16px;height:16px;border-radius:50%;background:#E3D5B5}.kgdots i.c{background:#2DBE6C}.kgdots i.n{background:#FFB020;transform:scale(1.25)}
-.logo img.mqlogo{width:40px;height:40px;flex:none;object-fit:contain}.logo img.mqfull{height:58px;width:auto;background:#fff;border-radius:12px;padding:3px 6px;box-sizing:content-box}</style>
+.logo img.mqlogo{width:40px;height:40px;flex:none;object-fit:contain}.logo img.mqfull{height:78px;width:auto;background:none;padding:0}.top{background:#fff!important;color:#1B2445!important;box-shadow:0 4px 0 #FFBC04!important}.top .who{color:#1B2445}</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -483,13 +483,13 @@ input.ans:focus,textarea:focus{outline:none;border-color:var(--sea2)}
 <div class="foot">Powered by <a href="./">ThinkNest</a> · <a href="privacy.html">Privacy</a></div>
 <div id="fx"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="kg1.js?v=2"></script>
-<script src="lab-board.js?v=6"></script>
-<script src="lab-gen.js?v=3"></script>
-<script src="lab.js?v=12"></script>
-<script src="lab-fluency.js?v=6"></script>
-<script src="lq-visual.js?v=2"></script>
-<script src="lq.js?v=9"></script>
+<script src="kg1.js?v=3"></script>
+<script src="lab-board.js?v=7"></script>
+<script src="lab-gen.js?v=4"></script>
+<script src="lab.js?v=13"></script>
+<script src="lab-fluency.js?v=7"></script>
+<script src="lq-visual.js?v=3"></script>
+<script src="lq.js?v=10"></script>
 <script>
 const SUPABASE_URL='https://xpbkdnkfufkahaszfycd.supabase.co';
 const SUPABASE_KEY='sb_publishable_QIAV_9tLUBbDCu7FHqaTEw_zYQ0teEG';
@@ -3050,6 +3050,6 @@ function useView(){const st=stopObj();if(!Q){const p=usePick(st);Q={kind:'use',p
  let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
  if(saved&&saved.code){$('#app').innerHTML='<p class="center muted">Opening your map…</p>';const m=await signIn(saved.code);if(m){ME=null;render()}}else render()})();
 </script>
-<script src="adventures.js?v=14"></script>
+<script src="adventures.js?v=15"></script>
 </body>
 </html>

@@ -13,7 +13,7 @@ function css(){LabTeacher.css();if(document.getElementById('lqtcss'))return;cons
 @media(max-width:860px){.lqe{grid-template-columns:1fr}}
 .lqe .sl{display:flex;flex-direction:column;gap:6px}
 .lqe .sl button{text-align:left;background:#fff;border:2px solid var(--line);border-radius:12px;padding:8px 10px;color:var(--ink);font-size:14px;box-shadow:none;font-family:Nunito,sans-serif;font-weight:700}
-.lqe .sl button.on{border-color:var(--sea);background:#E3F1F3}
+.lqe .sl button.on{border-color:var(--sea);background:#E8F6FF}
 .lqe .sl small{display:block;color:var(--muted);font-weight:800;font-size:11px}
 .lqe label,.lqf label{display:block;font-weight:800;font-size:13px;color:var(--muted);margin:10px 0 4px}
 .lqe textarea{width:100%;min-height:110px;font:700 15px Nunito,sans-serif;border:2px solid var(--line);border-radius:12px;padding:8px 10px}
@@ -28,7 +28,7 @@ function css(){LabTeacher.css();if(document.getElementById('lqtcss'))return;cons
 .lqopts{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end;background:#F6FAFB;border:2px solid var(--line);border-radius:14px;padding:10px 14px;margin-top:12px}
 .lqopts label{margin:0 0 4px}.lqopts select{width:auto}
 .lvch{display:inline-block;font:800 11px Nunito,sans-serif;background:#EEEAFB;color:#4B3A8C;border-radius:999px;padding:2px 8px}
-.tch{display:inline-block;font:800 11px Nunito,sans-serif;border-radius:999px;padding:2px 8px;background:#E3F1F3;color:#0478BA}
+.tch{display:inline-block;font:800 11px Nunito,sans-serif;border-radius:999px;padding:2px 8px;background:#E8F6FF;color:#0478BA}
 .lsc5{background:#FFF1C2;color:#7A5600;cursor:pointer}
 .wdot{color:#2F6FD6;font-size:9px;margin-left:2px}
 `;document.head.appendChild(st)}

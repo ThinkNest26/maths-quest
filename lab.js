@@ -7,7 +7,7 @@ const E=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;
 const STATUS=s=>s>=100?['Mastered','lmast']:s>=90?['Excellent','lexc']:s>=1?['Practising','lprac']:['Not started','lnone'];
 let cssDone=false;
 function css(){if(cssDone)return;cssDone=true;const st=document.createElement('style');st.textContent=`
-.lab{--lab:#0478BA;--lab2:#0597E4;--labl:#E3F1F3;--labink:#1B2445;--labmut:#5B7177;--labline:#D3E2E6;color:var(--labink)}
+.lab{--lab:#0478BA;--lab2:#0597E4;--labl:#E8F6FF;--labink:#1B2445;--labmut:#5B7177;--labline:#D6EAF5;color:var(--labink)}
 .lab h1,.lab h2,.lab h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;margin:0}
 .lab .lbk{all:unset;cursor:pointer;color:var(--lab);font:700 16px Nunito,sans-serif;padding:6px 2px;display:inline-flex;gap:6px;align-items:center}
 .lab .lbk:focus-visible{outline:3px solid #45C1FD;border-radius:6px}
@@ -22,7 +22,7 @@ function css(){if(cssDone)return;cssDone=true;const st=document.createElement('s
 .lab .lmeter{height:10px;background:#E8EFF1;border-radius:99px;overflow:hidden}
 .lab .lmeter i{display:block;height:100%;background:linear-gradient(90deg,#2DBE6C,#45C1FD);border-radius:99px;transition:width .4s}
 .lab .lst{font:800 12px Nunito,sans-serif;border-radius:999px;padding:3px 10px;white-space:nowrap}
-.lab .lmast{background:#FFF1C2;color:#7A5600}.lab .lexc{background:#DDF5E6;color:#1F6B42}.lab .lprac{background:#E3F1F3;color:#0478BA}.lab .lnone{background:#F1F4F5;color:#5B7177}
+.lab .lmast{background:#FFF1C2;color:#7A5600}.lab .lexc{background:#DDF5E6;color:#1F6B42}.lab .lprac{background:#E8F6FF;color:#0478BA}.lab .lnone{background:#F1F4F5;color:#5B7177}
 /* two sides */
 .lab-sides{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;max-width:980px;margin:10px auto}
 @media(max-width:720px){.lab-sides{grid-template-columns:1fr}}
@@ -37,8 +37,8 @@ function css(){if(cssDone)return;cssDone=true;const st=document.createElement('s
 .lab-side .txt{padding:16px 20px 20px}
 .lab-side h2{font-size:30px}
 .lab-side p{margin:4px 0 0;color:var(--labmut);font:700 16px Nunito,sans-serif}
-.lab-side.qw{border-color:#FFBC04}.lab-side.qw h2{color:#B4381B}
-.lab-side.ml{border-color:#9FCBD3}.lab-side.ml h2{color:var(--lab)}
+.lab-side.qw{border-color:#FFBC04}.lab-side.qw h2{color:#E07800}
+.lab-side.ml{border-color:#9ED8F5}.lab-side.ml h2{color:var(--lab)}
 .lab-side .go{margin-top:12px;display:inline-flex;font:600 17px Fredoka,sans-serif;color:#fff;border-radius:12px;padding:8px 16px}
 .lab-side.qw .go{background:#FF910C}.lab-side.ml .go{background:var(--lab)}
 /* lab home */
@@ -101,7 +101,7 @@ function css(){if(cssDone)return;cssDone=true;const st=document.createElement('s
 .lab-q .lfbk.no{background:#FFF0EB;color:#8C2E15}
 .lab-q .lfbk b{font-family:Fredoka,sans-serif;font-size:20px;font-weight:600}
 .lab-q .lhnt{margin-top:12px;background:#FFF8E1;border-radius:14px;padding:10px 14px;font:700 16px Nunito,sans-serif;color:#6B5200}
-.lab-q .lerr{color:#B4381B;font:700 14px Nunito,sans-serif;min-height:20px;margin-top:6px}
+.lab-q .lerr{color:#E07800;font:700 14px Nunito,sans-serif;min-height:20px;margin-top:6px}
 .lab-work{background:#fff;border:2px solid var(--labline);border-radius:24px;padding:10px;position:sticky;top:10px}
 .lab-work .wh{display:flex;align-items:center;gap:6px;margin:2px 4px 8px}
 .lab-work .wh .tg button{all:unset;cursor:pointer;font:700 14px Nunito,sans-serif;padding:6px 12px;border-radius:999px;border:2px solid var(--labline);color:var(--lab)}
@@ -121,10 +121,10 @@ const ICON={
  clock:`<svg viewBox="0 0 64 64" width="100%" height="100%" aria-hidden="true"><rect x="26" y="3" width="12" height="7" rx="2" fill="#1B2445"/><path d="M46 12l5 5" stroke="#1B2445" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="36" r="24" fill="#fff" stroke="#1B2445" stroke-width="3"/><path d="M32 36 L32 12 A24 24 0 0 1 53 46 Z" fill="#FFD9CF"/><path d="M32 36 L46 24" stroke="#D9472B" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="36" r="3.5" fill="#1B2445"/><path d="M4 26h9M2 34h10M4 42h9" stroke="#1D5FD1" stroke-width="3" stroke-linecap="round"/></svg>`,
  flu:`<svg viewBox="0 0 64 64" width="100%" height="100%" aria-hidden="true"><circle cx="32" cy="34" r="24" fill="#FFF1C2" stroke="#1B2445" stroke-width="3"/><rect x="27" y="4" width="10" height="7" rx="2" fill="#1B2445"/><path d="M32 34 L32 18" stroke="#D9472B" stroke-width="4" stroke-linecap="round"/><path d="M32 34 L43 40" stroke="#1B2445" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="34" r="3" fill="#1B2445"/><text x="14" y="60" font-family="Fredoka,Arial" font-weight="700" font-size="12" fill="#1D5FD1">7×8</text></svg>`,
  test:`<svg viewBox="0 0 64 64" width="100%" height="100%" aria-hidden="true"><rect x="12" y="6" width="40" height="52" rx="6" fill="#fff" stroke="#1B2445" stroke-width="3"/><rect x="22" y="2" width="20" height="9" rx="3" fill="#1D5FD1"/><path d="M19 24l4 4 7-8" stroke="#2F9E5B" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M33 24h13M19 38l4 4 7-8" stroke="#1B2445" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M33 38h13" stroke="#1B2445" stroke-width="3" stroke-linecap="round"/><text x="19" y="54" font-family="Fredoka,Arial" font-weight="700" font-size="9" fill="#D9472B">24/30</text></svg>`,
- lab:`<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="8" width="44" height="48" rx="4" fill="#fff" stroke="#0478BA" stroke-width="2.5"/><path d="M6 20h44M6 32h44M6 44h44M18 8v48M30 8v48M42 8v48" stroke="#9FCBD3" stroke-width="1.5"/><path d="M14 44 L26 18 L40 40Z" fill="rgba(255,145,12,.25)" stroke="#FF910C" stroke-width="2.5" stroke-linejoin="round"/><rect x="36" y="30" width="24" height="9" rx="2" transform="rotate(-35 48 34)" fill="#FFBC04" stroke="#9A6B00" stroke-width="1.5"/></svg>`,
- obj:`<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19" fill="#fff" stroke="#0478BA" stroke-width="3"/><circle cx="24" cy="24" r="12" fill="#E3F1F3" stroke="#0478BA" stroke-width="3"/><circle cx="24" cy="24" r="5" fill="#FF910C"/><path d="M24 24L40 8M34 8h6v6" stroke="#1B2445" stroke-width="3" stroke-linecap="round" fill="none"/></svg>`,
+ lab:`<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="8" width="44" height="48" rx="4" fill="#fff" stroke="#0478BA" stroke-width="2.5"/><path d="M6 20h44M6 32h44M6 44h44M18 8v48M30 8v48M42 8v48" stroke="#9ED8F5" stroke-width="1.5"/><path d="M14 44 L26 18 L40 40Z" fill="rgba(255,145,12,.25)" stroke="#FF910C" stroke-width="2.5" stroke-linejoin="round"/><rect x="36" y="30" width="24" height="9" rx="2" transform="rotate(-35 48 34)" fill="#FFBC04" stroke="#9A6B00" stroke-width="1.5"/></svg>`,
+ obj:`<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19" fill="#fff" stroke="#0478BA" stroke-width="3"/><circle cx="24" cy="24" r="12" fill="#E8F6FF" stroke="#0478BA" stroke-width="3"/><circle cx="24" cy="24" r="5" fill="#FF910C"/><path d="M24 24L40 8M34 8h6v6" stroke="#1B2445" stroke-width="3" stroke-linecap="round" fill="none"/></svg>`,
  board:`<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="7" width="38" height="26" rx="3" fill="#fff" stroke="#0478BA" stroke-width="3"/><path d="M12 25c4-8 7 2 10-4s6 2 9-6" stroke="#FF910C" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M16 33l-4 9M32 33l4 9M24 33v6" stroke="#0478BA" stroke-width="3" stroke-linecap="round"/></svg>`,
- paper:`<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="5" width="34" height="38" rx="3" fill="#fff" stroke="#0478BA" stroke-width="3"/><path d="M7 14h34M7 23h34M7 32h34M16 5v38M25 5v38M34 5v38" stroke="#9FCBD3" stroke-width="1.6"/><path d="M12 36L20 16l12 18z" fill="none" stroke="#1D5FD1" stroke-width="2.6" stroke-linejoin="round"/></svg>`,
+ paper:`<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="5" width="34" height="38" rx="3" fill="#fff" stroke="#0478BA" stroke-width="3"/><path d="M7 14h34M7 23h34M7 32h34M16 5v38M25 5v38M34 5v38" stroke="#9ED8F5" stroke-width="1.6"/><path d="M12 36L20 16l12 18z" fill="none" stroke="#1D5FD1" stroke-width="2.6" stroke-linejoin="round"/></svg>`,
  work:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-1 10-10-3-3L5 16l-1 4z"/><path d="M13 6l3 3"/></svg>`,
  sound:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 010 6M19 6a8 8 0 010 12"/></svg>`
 };
@@ -208,8 +208,8 @@ function fullBoard(el,o){css();let mode=o.mode,grid=o.grid||'big',b=null;const k
  draw();window.addEventListener('beforeunload',save,{once:true});return {save}}
 
 const QWPIC='<div class="lpic lqw"><div class="lqwin"><img src="img/hero-wide.webp" alt=""><img class="fr" src="img/friend-square.svg" alt="" style="left:53.077%;top:69.636%;width:10.577%"><img class="fr" src="img/friend-circle.svg" alt="" style="left:61.538%;top:66.091%;width:10.923%"><img class="fr" src="img/friend-triangle.svg" alt="" style="left:69.231%;top:62.636%;width:12.154%"></div></div>';
-ICON.lesson=`<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="8" width="40" height="27" rx="3" fill="#fff" stroke="#0478BA" stroke-width="3"/><path d="M11 16h18M11 22h26M11 28h14" stroke="#9FCBD3" stroke-width="3" stroke-linecap="round"/><path d="M24 35v6M16 42h16" stroke="#0478BA" stroke-width="3" stroke-linecap="round"/><circle cx="36" cy="17" r="4" fill="#FF910C"/></svg>`;
-ICON.quiz=`<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="5" width="32" height="38" rx="4" fill="#fff" stroke="#0478BA" stroke-width="3"/><path d="M14 15l3 3 5-6M14 27l3 3 5-6" stroke="#2DBE6C" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M27 15h7M27 27h7M14 37h20" stroke="#9FCBD3" stroke-width="3" stroke-linecap="round"/></svg>`;
+ICON.lesson=`<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="8" width="40" height="27" rx="3" fill="#fff" stroke="#0478BA" stroke-width="3"/><path d="M11 16h18M11 22h26M11 28h14" stroke="#9ED8F5" stroke-width="3" stroke-linecap="round"/><path d="M24 35v6M16 42h16" stroke="#0478BA" stroke-width="3" stroke-linecap="round"/><circle cx="36" cy="17" r="4" fill="#FF910C"/></svg>`;
+ICON.quiz=`<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="5" width="32" height="38" rx="4" fill="#fff" stroke="#0478BA" stroke-width="3"/><path d="M14 15l3 3 5-6M14 27l3 3 5-6" stroke="#2DBE6C" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M27 15h7M27 27h7M14 37h20" stroke="#9ED8F5" stroke-width="3" stroke-linecap="round"/></svg>`;
 ICON.live=`<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="7" fill="#FF910C"/><path d="M13 13a15 15 0 000 22M35 13a15 15 0 010 22M7 7a24 24 0 000 34M41 7a24 24 0 010 34" stroke="#0478BA" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
 window.LabUI={QWPIC,LABPIC,css,sidesHTML,objList,yearsBar,yearStats,practice,fullBoard,STATUS,ICON,E};
 
