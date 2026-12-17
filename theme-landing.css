@@ -38,3 +38,18 @@
 .world .tag{box-shadow:0 4px 0 #E6A800}
 
 @media (prefers-reduced-motion:reduce){.cards>.card{transition:none}}
+
+/* Sign in and Sign up menus in the top bar */
+.mqa{position:relative;margin-left:6px}
+.mqa-b{all:unset;box-sizing:border-box;cursor:pointer;font:600 16px Fredoka,Nunito,sans-serif;border-radius:999px;padding:8px 16px;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.mqa-in{color:#1B2445;border:2px solid #1B2445;padding:6px 14px}
+.mqa-up{background:#0597E4;color:#fff;box-shadow:0 3px 0 #0478BA}
+.mqa-b:focus-visible{outline:3px solid #45C1FD;outline-offset:2px}
+.mqa-m{display:none;position:absolute;right:0;top:calc(100% + 8px);z-index:50;background:#fff;border:2px solid #D6EAF5;border-radius:16px;box-shadow:0 12px 28px rgba(27,36,69,.16);padding:6px;min-width:240px}
+.mqa.open .mqa-m{display:block}
+.nav .mqa-m a,.mqa-m a{display:block!important;padding:10px 12px;border-radius:12px;text-decoration:none;color:#1B2445}
+.mqa-m a:hover,.mqa-m a:focus-visible{background:#E8F6FF;outline:none}
+.mqa-m b{display:block;font:600 16px Fredoka,Nunito,sans-serif}
+.mqa-m small{display:block;font:700 13px Nunito,sans-serif;color:#5B7177}
+@media (max-width:640px){.mqa{margin-left:4px}.mqa-b{font-size:14px;padding:6px 10px}.mqa-in{padding:4px 8px}.mqa-b span{display:none}.nav .play{display:none}.mqa-m{right:-4px;min-width:220px}}
+@media (max-width:420px){.mqa-b{font-size:13px;padding:5px 8px}.mqa-in{padding:3px 7px}}

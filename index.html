@@ -136,12 +136,12 @@ footer .mid{font-size:15px;opacity:.9;text-align:center}footer .mid a{color:#FFD
 .jsumprice{font:700 30px Fredoka,Arial;color:var(--navy);white-space:nowrap}.jsumprice small{font-size:14px;color:var(--muted)}.jsumprice .cc{font-size:15px;margin-right:4px}
 .jfine{color:var(--muted);font-size:14px;font-weight:700;margin:8px 0 0}.jpoints{color:var(--navy);font-weight:800;line-height:1.9;padding-left:20px}
 .logo{display:inline-flex;align-items:center;gap:8px}.logo img.mqlogo{width:42px;height:42px;flex:none;object-fit:contain}.logo img.mqfull{height:130px;width:auto;background:none;padding:0}.top{background:rgba(255,255,255,.95)!important;box-shadow:0 3px 0 #FFBC04}.top .wrap{height:auto!important;min-height:140px}footer .logo img.mqfull{background:#fff;border-radius:14px;padding:4px 8px}@media(max-width:700px){.logo img.mqfull{height:80px}}/*mqmob*/</style>
-<link rel="stylesheet" href="theme-landing.css?v=1">
+<link rel="stylesheet" href="theme-landing.css?v=2">
 </head>
 <body>
 <header class="top"><div class="wrap">
  <a class="logo" href="#"><img class="mqlogo mqfull" src="img/logo.png" alt="Math Quest"></a>
- <nav class="nav"><a class="hide" href="#worlds">The worlds</a><a class="hide" href="#how">How it works</a><a class="hide" href="#features">Features</a><a class="hide" href="#schools">For schools</a><a class="hide" href="#plans">Plans</a><a class="sign" href="parent.html">Parents</a><a class="sign" href="teacher.html">Teachers</a><a class="play" href="play.html">🧭 Explorers</a></nav>
+ <nav class="nav"><a class="hide" href="#worlds">The worlds</a><a class="hide" href="#how">How it works</a><a class="hide" href="#features">Features</a><a class="hide" href="#schools">For schools</a><a class="hide" href="#plans">Plans</a><div class="mqa"><button type="button" class="mqa-b mqa-in" aria-haspopup="true" aria-expanded="false">Sign in <span aria-hidden="true">▾</span></button><div class="mqa-m" role="menu"><a role="menuitem" href="parent.html"><b>Parents</b><small>See your child’s progress</small></a><a role="menuitem" href="teacher.html"><b>Teachers</b><small>Classes, lessons and reports</small></a><a role="menuitem" href="play.html"><b>🧭 Explorers</b><small>Children with a code</small></a></div></div><div class="mqa"><button type="button" class="mqa-b mqa-up" aria-haspopup="true" aria-expanded="false">Sign up <span aria-hidden="true">▾</span></button><div class="mqa-m" role="menu"><a role="menuitem" href="#plans"><b>For my family</b><small>Free 7-day trial · 1 child or up to 4</small></a><a role="menuitem" href="signup.html"><b>For my school</b><small>Free 7-day trial for your school</small></a></div></div><a class="play" href="play.html">🧭 Explorers</a></nav>
 </div></header>
 
 <section class="hero">
@@ -374,5 +374,8 @@ $('interest').addEventListener('submit',async e=>{e.preventDefault();const m=$('
 });
 </script>
 <script src="landing-organise.js?v=2"></script>
+<script>(function(){const W=[...document.querySelectorAll('.mqa')];const shut=x=>W.forEach(w=>{if(w!==x){w.classList.remove('open');w.querySelector('.mqa-b').setAttribute('aria-expanded','false')}});
+W.forEach(w=>{const b=w.querySelector('.mqa-b');b.onclick=e=>{e.stopPropagation();const o=!w.classList.contains('open');shut(w);w.classList.toggle('open',o);b.setAttribute('aria-expanded',String(o));if(o)w.querySelector('.mqa-m a').focus()};w.querySelectorAll('.mqa-m a').forEach(a=>a.addEventListener('click',()=>shut(null)))});
+document.addEventListener('click',e=>{if(!e.target.closest('.mqa'))shut(null)});document.addEventListener('keydown',e=>{if(e.key==='Escape')shut(null)})})();</script>
 </body>
 </html>
