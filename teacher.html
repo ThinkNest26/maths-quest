@@ -101,7 +101,7 @@ table.heat{border-collapse:separate;border-spacing:3px;width:auto}table.heat th{
 .hm0{background:#EEF1F5;color:#9AA5B5}.hmG{background:#2E9E5B;color:#fff}.hmg{background:#9ED6AE;color:#18502C}.hma{background:#FFD166;color:#6B4A00}.hmr{background:#F0857A;color:#fff}
 .hmk{display:inline-block;border-radius:8px;padding:1px 8px;font-weight:700;margin-right:4px}
 .ncbs{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 3px}.ncb{display:inline-block;font:800 11px/1.5 Menlo,Consolas,monospace;color:var(--sea);background:var(--sky);border:1px solid #BFE0E0;border-radius:6px;padding:0 6px;white-space:nowrap}
-.logo img.mqlogo{width:40px;height:40px;flex:none;object-fit:contain}</style>
+.logo img.mqlogo{width:40px;height:40px;flex:none;object-fit:contain}.logo img.mqfull{height:58px;width:auto;background:#fff;border-radius:12px;padding:3px 6px;box-sizing:content-box}</style>
 <style>
   .kt-wrap{margin:8px 0}
   table.kt{width:100%;border-collapse:collapse}
@@ -208,7 +208,7 @@ table.heat{border-collapse:separate;border-spacing:3px;width:auto}table.heat th{
  <text x="32" y="49" text-anchor="middle" font-family="Fredoka,Arial" font-weight="700" font-size="9" fill="#fff">÷</text>
 </symbol>
 </defs></svg>
-<header><div class="w"><a class="logo" href="./"><img class="mqlogo" src="img/logo-mark.png" alt="">Maths Quest — Teachers</a><div id="who"></div></div></header>
+<header><div class="w"><a class="logo" href="./"><img class="mqlogo mqfull" src="img/logo.png" alt="Math Quest"><span style="margin-left:10px">Teachers</span></a><div id="who"></div></div></header>
 <main id="app"><p>Loading…</p></main>
 <div id="cards"></div><div id="modal"></div>
 <footer class="tfoot noprint"><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Powered by ThinkNest</footer>
@@ -378,7 +378,7 @@ async function loadCupT(){const box=$('#cupT');if(!box)return;const [{data:a},{d
   <p class="small muted" style="margin:10px 0 0">1 point for every right answer and 5 for every quest finished, Monday to Sunday. Classes are ranked by the average per child, so class size doesn’t matter. Children see their own grade’s Cup on their map.</p></div>`;
  $('#cupg').onchange=e=>{CUPG=e.target.value;loadCupT()};$('#cupw').onchange=e=>{CUPW=+e.target.value;loadCupT()};$('#cupbig').onclick=()=>cupBoard(T,a,lastW);$('#craceb').onclick=craceSetup}
 function cupBoard(T,a,lastW){const ov=document.createElement('div');ov.className='cupboard';const mx=Math.max(1,...T.map(t=>+t.avg));
- ov.innerHTML=`<button class="cupx" title="Close">✕</button><div class="cuph"><img src="img/logo-mark.png" alt="" style="width:70px;height:70px;object-fit:contain"><div><div class="f" style="font-size:54px;color:#1B2445">Class Cup</div><div style="font-size:22px;color:#5B7177;font-weight:800">${CUPG==='all'?'Whole school':GL(+CUPG)} · ${new Date(a.week_start+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'long'})} – ${new Date(a.week_end+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'long'})}</div></div></div>
+ ov.innerHTML=`<button class="cupx" title="Close">✕</button><div class="cuph"><img src="img/logo.png" alt="Math Quest" style="width:120px;height:auto;object-fit:contain"><div><div class="f" style="font-size:54px;color:#1B2445">Class Cup</div><div style="font-size:22px;color:#5B7177;font-weight:800">${CUPG==='all'?'Whole school':GL(+CUPG)} · ${new Date(a.week_start+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'long'})} – ${new Date(a.week_end+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'long'})}</div></div></div>
   <div class="cupbb">${T.slice(0,10).map((t,i)=>`<div class="cupbr"><span class="cupbn">${['🥇','🥈','🥉'][i]||i+1}</span><span class="cupbc" style="background:${CUPCOLT[i%8]}">${CUPG==='all'?GL(t.grade).replace('Grade ','G')+' · ':''}${esc(t.class_name)}</span><div class="cupbt"><i style="width:0%;background:${CUPCOLT[i%8]}" data-w="${Math.max(3,100*t.avg/mx)}"></i></div><b class="cupbv">${t.avg}</b></div>`).join('')}</div>
   ${lastW?`<div class="cupbl">Last week’s winner: <b>${esc(lastW.class_name)}</b></div>`:''}<div class="cupbf">1 point per right answer · 5 points per quest · average per child · Powered by ThinkNest</div>`;
  document.body.appendChild(ov);ov.querySelector('.cupx').onclick=()=>{ov.remove();try{document.exitFullscreen()}catch(e){}};try{ov.requestFullscreen&&ov.requestFullscreen()}catch(e){}
@@ -398,7 +398,7 @@ function craceBoard(code,g,cls){CRACE={code,g,cls,d:null,st:''};let ov=document.
  const close=()=>{clearInterval(CRPOLL);CRACE=null;ov.remove();try{document.exitFullscreen()}catch(e){}};
  const title=`${GL(g)}${cls?' · '+esc(cls):''}`;
  const paint=()=>{const d=CRACE&&CRACE.d;if(!d)return;const P=d.players||[];const st=d.status==='run'&&d.starts_in>0?'count':d.status;
-  if(st==='wait'){ov.innerHTML=`<button class="cupx" title="Close">✕</button><div class="cuph"><img src="img/logo-mark.png" alt="" style="width:70px;height:70px;object-fit:contain"><div><div class="f" style="font-size:48px;color:#1B2445">Class race</div><div style="font-size:22px;color:#5B7177;font-weight:800">${title}</div></div></div>
+  if(st==='wait'){ov.innerHTML=`<button class="cupx" title="Close">✕</button><div class="cuph"><img src="img/logo.png" alt="Math Quest" style="width:120px;height:auto;object-fit:contain"><div><div class="f" style="font-size:48px;color:#1B2445">Class race</div><div style="font-size:22px;color:#5B7177;font-weight:800">${title}</div></div></div>
    <div class="crjoin"><div>Go to <b>${esc(location.host)}/race</b><br>and type this code:</div><div class="crcode">${esc(code)}</div><div class="small" style="font-size:18px">or tap ⚡ Beat the clock → 🏁 Race a friend → Join</div></div>
    <div class="crkids">${P.map(p=>`<span>${avatarSVG(p.avatar,54)}<b>${esc(p.name)}</b></span>`).join('')||'<span class="muted" style="font-size:22px">Waiting for explorers to join…</span>'}</div>
    <div style="text-align:center"><div style="font-size:24px;font-weight:800;color:#1B2445;margin-bottom:10px">${P.length} joined</div><button class="b1 crgo" ${P.length?'':'disabled'}>Start the race!</button></div>`}

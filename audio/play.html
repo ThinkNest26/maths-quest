@@ -372,7 +372,7 @@ input.ans:focus,textarea:focus{outline:none;border-color:var(--sea2)}
 .playg{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:1000px;margin:0 auto 14px}.playg .advfun{grid-column:1/-1}.playg .glfun{grid-column:auto!important;flex-direction:column!important;text-align:center;justify-content:center;background:#fff}.playg .glfun .small{max-width:none}.spincard .tt .f{line-height:1.15}.spincard .b1{padding:10px 16px;font-size:18px;flex:none}
 @media(max-width:700px){.playg{grid-template-columns:1fr 1fr}}
 @media (prefers-reduced-motion: reduce){.spinready,.spinicon{animation:none}}
-.logo img.mqlogo{width:40px;height:40px;flex:none;object-fit:contain}</style>
+.logo img.mqlogo{width:40px;height:40px;flex:none;object-fit:contain}.logo img.mqfull{height:58px;width:auto;background:#fff;border-radius:12px;padding:3px 6px;box-sizing:content-box}</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -467,7 +467,7 @@ input.ans:focus,textarea:focus{outline:none;border-color:var(--sea2)}
  <text x="32" y="49" text-anchor="middle" font-family="Fredoka,Arial" font-weight="700" font-size="9" fill="#fff">÷</text>
 </symbol>
 </defs></svg>
-<header class="top"><div class="wrap"><a class="logo" href="./"><img class="mqlogo" src="../img/logo-mark.png" alt="">Maths Quest</a><div class="who" id="who"></div></div></header>
+<header class="top"><div class="wrap"><a class="logo" href="./"><img class="mqlogo mqfull" src="../img/logo.png" alt="Math Quest"></a><div class="who" id="who"></div></div></header>
 <main class="wrap" id="app"></main>
 <div class="foot">Powered by <a href="./">ThinkNest</a> · <a href="privacy.html">Privacy</a></div>
 <div id="fx"></div>
@@ -2048,7 +2048,7 @@ function finaleView(){const sch=ME.school?esc(ME.school):'',owned=myAv().medal==
  $('#bk').onclick=()=>{V={s:'map'};render()};$('#fwear').onclick=()=>{avPick('medal','medal-compass');V={s:'finale',noted:1};render();cheer('Looking great! 🧭')};$('#fcert').onclick=printCert;
  if(!V.noted){V.noted=1;bigNote('🏆 You found the Grand Treasure!','<div style="font-size:90px;line-height:1">🏆</div>','b-land')}}
 function printCert(){const sch=ME.school?esc(ME.school):'',dt=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});let pa=$('#printArea');if(!pa){pa=document.createElement('div');pa.id='printArea';document.body.appendChild(pa)}
- pa.innerHTML=`<div class="cert"><div class="cin"><img src="../img/logo-mark.png" alt="" style="width:70px;height:70px;object-fit:contain"><div class="ck">Certificate of achievement</div><div class="ct">Maths Quest Explorer</div><div class="cs">This certificate is proudly given to</div>
+ pa.innerHTML=`<div class="cert"><div class="cin"><img src="../img/logo.png" alt="Math Quest" style="width:120px;height:auto;object-fit:contain"><div class="ck">Certificate of achievement</div><div class="ct">Maths Quest Explorer</div><div class="cs">This certificate is proudly given to</div>
   <div class="cav">${avatarSVG(Object.assign({},myAv(),{medal:'medal-compass'}),130)}</div><div class="cn">${esc(ME.first_name)}</div><div class="cs">for finishing every land of Maths Quest in ${GRADE[ME.grade]}</div>
   <div class="clands">${C.lands.map(l=>`<span>${LANDICON[l.code]}<i>${esc(l.name)}</i></span>`).join('')}</div><div class="cf"><span>${sch}</span><span>${dt}</span></div><div class="cp">Powered by ThinkNest</div></div></div>`;
  document.body.classList.add('printing');setTimeout(()=>{window.print();setTimeout(()=>document.body.classList.remove('printing'),800)},200)}
