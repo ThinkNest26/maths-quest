@@ -1076,5 +1076,6 @@ function printCards(){const list=visible();if(!list.length){toast('No children t
  $('#cards').innerHTML=`<div class="cards">${list.map(c=>`<div class="ccard"><img src="img/logo-mark.png" alt="" style="width:40px;height:40px;object-fit:contain"><div class="f" style="color:var(--sea);font-size:18px">Maths Quest</div><div class="n">${esc(c.first_name)}</div><div style="font-size:13px">${GL(c.grade)}${c.class_name?' · '+esc(c.class_name):''}</div><div style="font-size:12px;margin-top:6px">Your secret explorer code</div><div class="cd">${fmtCode(c.code)}</div><div style="font-size:12px">Go to <b>${esc(location.host)}/play.html</b> and type your code. Happy exploring!</div><div style="font-size:11px;margin-top:4px;color:#5B7177">Parents: see progress at <b>${esc(location.host)}/parent</b> with this code.</div></div>`).join('')}</div>`;setTimeout(()=>window.print(),150)}
 start();
 </script>
+<script src="teacher-organise.js?v=1"></script>
 </body>
 </html>
