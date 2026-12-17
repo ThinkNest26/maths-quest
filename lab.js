@@ -176,7 +176,7 @@ function practice(el,o){css();const obj=G.BYCODE[o.code];let rec=Object.assign({
   const wk=el.querySelector('#lwk');if(wk)wk.onclick=()=>{keepWork();open=!open;if(open&&!mode)mode=q.paper||obj.paper?'paper':'board';draw()};
   const hb=el.querySelector('#lhint');if(hb)hb.onclick=()=>{hintOn=!hintOn;el.querySelector('#lhb').innerHTML=hintOn?`<div class="lhnt">${E(q.h)}</div>`:''};
   const sb=el.querySelector('#lsay');if(sb)sb.onclick=()=>o.say(plain(q.q));
-  const vb=el.querySelector('#lvid');if(vb)vb.onclick=()=>{keepWork();window.LabVideo.open(obj.code,{say:o.say})};
+  const vb=el.querySelector('#lvid');if(vb)vb.onclick=()=>{keepWork();window.LabVideo.open(obj.code,{say:o.say,q})};
   if(open){el.querySelector('#lwx').onclick=()=>{keepWork();open=false;draw()};el.querySelectorAll('[data-wm]').forEach(b=>b.onclick=()=>{keepWork();mode=b.dataset.wm;draw()});
    board=LabBoard.mount(el.querySelector('#lwb'),{mode,grid:yIdx>=5?'small':'big',compact:true,state:work[mode],onChange:st=>{if(!done&&q.t!=='choice')LabBoard.autoFill(el.querySelector('#la'),st)}})}else board=null;
   if(done)showFb(done)}
