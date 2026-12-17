@@ -101,7 +101,7 @@ table.heat{border-collapse:separate;border-spacing:3px;width:auto}table.heat th{
 .hm0{background:#EEF1F5;color:#9AA5B5}.hmG{background:#2E9E5B;color:#fff}.hmg{background:#9ED6AE;color:#18502C}.hma{background:#FFD166;color:#6B4A00}.hmr{background:#F0857A;color:#fff}
 .hmk{display:inline-block;border-radius:8px;padding:1px 8px;font-weight:700;margin-right:4px}
 .ncbs{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 3px}.ncb{display:inline-block;font:800 11px/1.5 Menlo,Consolas,monospace;color:var(--sea);background:var(--sky);border:1px solid #BFE0E0;border-radius:6px;padding:0 6px;white-space:nowrap}
-.logo img.mqlogo{width:40px;height:40px;flex:none;object-fit:contain}.logo img.mqfull{height:115px;width:auto;background:none;padding:0}header{background:#fff!important;color:#1B2445!important;box-shadow:0 4px 0 #FFBC04}header a.logo{color:#1B2445!important}#who{color:#1B2445}#who button{border-color:#1B2445!important;color:#1B2445!important}@media(max-width:700px){.logo img.mqfull{height:80px}}/*mqmob*/</style>
+.logo img.mqlogo{width:40px;height:40px;flex:none;object-fit:contain}.logo img.mqfull{height:115px;width:auto;background:none;padding:0}header{background:#fff!important;color:#1B2445!important;box-shadow:0 4px 0 #FFBC04}header a.logo{color:#1B2445!important}#who{color:#1B2445}#who button{border-color:#1B2445!important;color:#1B2445!important}@media(max-width:700px){.logo img.mqfull{height:80px}}/*mqmob*/.kt-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:8px}.kt-up{display:inline-block;cursor:pointer;border:2px dashed #45C1FD;color:#0478BA;background:#E8F6FF;border-radius:12px;padding:7px 14px;font-weight:800;font-size:14px}.kt-up:hover{background:#D6EEFF}.kt-up:focus-within{outline:3px solid #45C1FD}.kt-fmsg{font-size:14px;color:#1E7B4E;font-weight:700;margin:8px 0 0}.kt-fmsg:empty{display:none}.kt-fmsg.bad{color:#B23A1E}</style>
 <style>
   .kt-wrap{margin:8px 0}
   table.kt{width:100%;border-collapse:collapse}
@@ -231,8 +231,8 @@ window.SIDE=null;window.LABTASKS=[];
   const ea = v => String(v ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const row = v => { v = v || ["", "", ""]; return `<tr><td><input class="kt-n" value="${ea(v[0])}" placeholder="e.g. 20145" aria-label="Student ID"></td><td><input class="kt-f" value="${ea(v[1])}" aria-label="First name"></td><td><input class="kt-l" value="${ea(v[2])}" aria-label="Last name"></td><td><button type="button" class="kt-x" aria-label="Remove this row" onclick="this.closest('tr').remove()">✕</button></td></tr>`; };
   window.kidTable = (id, n) => `<div class="kt-wrap"><table class="kt" id="${id}"><thead><tr><th>Student ID <small>(optional)</small></th><th>First name</th><th>Last name</th><th></th></tr></thead><tbody>${Array.from({ length: n || 3 }, () => row()).join("")}</tbody></table>
-    <button type="button" class="kt-add" onclick="kidTableAdd('${id}')">+ Add student</button>
-    <p class="kt-hint">The student ID links a child to Nestopia, if your school uses it. Tip: you can paste a list from Excel (Student ID, First name, Last name) into the first box.</p></div>`;
+    <div class="kt-tools"><button type="button" class="kt-add" onclick="kidTableAdd('${id}')">+ Add student</button><label class="kt-up">Import from Excel or CSV<input type="file" accept=".xlsx,.csv,.txt" onchange="kidTableFile('${id}',this)" hidden></label></div><p class="kt-fmsg" id="${id}-fmsg" role="status"></p>
+    <p class="kt-hint">The student ID links a child to Nestopia, if your school uses it. Tip: import your class list from an Excel or CSV file, or paste a list from Excel (Student ID, First name, Last name) into the first box.</p></div>`;
   window.kidTableAdd = id => { const tb = document.querySelector("#" + id + " tbody"); tb.insertAdjacentHTML("beforeend", row()); tb.lastElementChild.querySelector("input").focus(); };
   window.kidTableRead = id => {
     const rows = [...document.querySelectorAll("#" + id + " tbody tr")].map(tr => ({
@@ -1077,5 +1077,6 @@ function printCards(){const list=visible();if(!list.length){toast('No children t
 start();
 </script>
 <script src="teacher-organise.js?v=2"></script>
+<script src="class-import.js?v=1"></script>
 </body>
 </html>
