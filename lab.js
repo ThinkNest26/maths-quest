@@ -167,7 +167,7 @@ function practice(el,o){css();const obj=G.BYCODE[o.code];let rec=Object.assign({
   <div class="lqt">${E(q.q)}</div>${q.v?`<div class="vis">${q.v}</div>`:''}
   ${q.t==='choice'?`<div class="chs">${q.c.map((c,i)=>`<button data-ch="${i}">${E(c)}</button>`).join('')}</div>`:`<form class="lans" id="laf" autocomplete="off"><input class="la" id="la" inputmode="${q.t==='number'?'decimal':'text'}" aria-label="Your answer" placeholder="Answer">${q.unit?`<span class="unit">${E(q.unit)}</span>`:''}<button class="lbtn pri" type="submit">Check</button></form><div class="lerr" id="lae"></div>`}
   <div id="lafb"></div>
-  <div class="row2">${o.noWork?'':`<button class="lbtn" id="lwk">${ICON.work}${open?'Hide working':'Work it out'}</button>`}${q.h?`<button class="lbtn sm" id="lhint">Hint</button>`:''}${o.say?`<button class="lbtn sm" id="lsay" aria-label="Read the question to me">${ICON.sound}Read to me</button>`:''}</div>
+  <div class="row2">${o.noWork?'':`<button class="lbtn" id="lwk">${ICON.work}${open?'Hide working':'Work it out'}</button>`}${q.h?`<button class="lbtn sm" id="lhint">Hint</button>`:''}${window.LabVideo&&window.LQVis&&!o.noVideo?`<button class="lbtn sm lvbtn" id="lvid" aria-label="Watch a worked example">▶ Watch how</button>`:''}${o.say?`<button class="lbtn sm" id="lsay" aria-label="Read the question to me">${ICON.sound}Read to me</button>`:''}</div>
   <div id="lhb">${hintOn&&q.h?`<div class="lhnt">${E(q.h)}</div>`:''}</div>
   </div>${open?`<div class="lab-work"><div class="wh"><div class="tg"><button data-wm="board" class="${mode==='board'?'on':''}">Whiteboard</button> <button data-wm="paper" class="${mode==='paper'?'on':''}">Squared paper</button></div><span style="flex:1"></span><button class="lbtn sm" id="lwx" aria-label="Close the working">✕</button></div><div class="wb" id="lwb"></div></div>`:''}</div></div>`;
   el.querySelector('#lqb').onclick=()=>{keepWork();o.onBack&&o.onBack()};
@@ -176,6 +176,7 @@ function practice(el,o){css();const obj=G.BYCODE[o.code];let rec=Object.assign({
   const wk=el.querySelector('#lwk');if(wk)wk.onclick=()=>{keepWork();open=!open;if(open&&!mode)mode=q.paper||obj.paper?'paper':'board';draw()};
   const hb=el.querySelector('#lhint');if(hb)hb.onclick=()=>{hintOn=!hintOn;el.querySelector('#lhb').innerHTML=hintOn?`<div class="lhnt">${E(q.h)}</div>`:''};
   const sb=el.querySelector('#lsay');if(sb)sb.onclick=()=>o.say(plain(q.q));
+  const vb=el.querySelector('#lvid');if(vb)vb.onclick=()=>{keepWork();window.LabVideo.open(obj.code,{say:o.say})};
   if(open){el.querySelector('#lwx').onclick=()=>{keepWork();open=false;draw()};el.querySelectorAll('[data-wm]').forEach(b=>b.onclick=()=>{keepWork();mode=b.dataset.wm;draw()});
    board=LabBoard.mount(el.querySelector('#lwb'),{mode,grid:yIdx>=5?'small':'big',compact:true,state:work[mode],onChange:st=>{if(!done&&q.t!=='choice')LabBoard.autoFill(el.querySelector('#la'),st)}})}else board=null;
   if(done)showFb(done)}
