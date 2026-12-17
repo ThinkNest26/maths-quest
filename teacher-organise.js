@@ -11,6 +11,9 @@ st.textContent=`
 .sidesw{position:sticky;top:8px;z-index:40;box-shadow:0 4px 14px rgba(20,60,110,.10)}
 .mq-setbtn{margin-left:4px;display:inline-flex;align-items:center;gap:6px}
 .mq-setbtn svg{width:17px;height:17px}
+.sidesw{max-width:100%;flex-wrap:wrap}
+@media (max-width:600px){.sidesw{position:static}}
+@media (max-width:900px){.mq-setbtn .mq-st{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.mq-setbtn{padding:8px 12px !important}}
 .tabs.mq-grouped{gap:10px 18px;align-items:flex-end}
 .mq-grp{display:flex;flex-direction:column;gap:4px}
 .mq-gl{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#6b7c93;padding-left:4px}
@@ -74,7 +77,7 @@ function settingsSheet(){const rows=[
   else goTV(k)});
  document.body.appendChild(ov);ov.querySelector('.mq-row').focus()}
 function settingsButton(){const sw=app()&&app().querySelector('.sidesw');if(!sw||sw.querySelector('.mq-setbtn'))return;
- const b=document.createElement('button');b.type='button';b.className='mq-setbtn';b.innerHTML=GEAR+'Settings';b.onclick=settingsSheet;sw.appendChild(b)}
+ const b=document.createElement('button');b.type='button';b.className='mq-setbtn';b.innerHTML=GEAR+'<span class="mq-st">Settings</span>';b.title='Settings';b.onclick=settingsSheet;sw.appendChild(b)}
 
 /* ---------- 3. Maths Lab objectives: search and jump ---------- */
 let OQ='';
