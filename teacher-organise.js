@@ -33,7 +33,21 @@ st.textContent=`
 .mq-ofind button{background:#fff;border:2px solid var(--line);color:var(--sea);border-radius:999px;padding:5px 12px;font-size:14px;box-shadow:none}
 .mq-ocount{font-size:13px;color:#6b7c93;margin:0 0 6px}
 .lab-strand{scroll-margin-top:80px}
-.mq-cont{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#fff;border:2px solid var(--line);border-radius:16px;padding:12px 16px;margin:0 0 16px}
+.mq-homebar{display:flex;gap:12px;align-items:stretch;max-width:1180px;margin:0 auto 14px}
+.mq-cont{flex:1;display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#fff;border:2px solid var(--line);border-radius:16px;padding:10px 16px}
+.mq-homeset{margin-left:auto;display:inline-flex;align-items:center;gap:8px;background:#fff;border:2px solid var(--line);color:var(--sea);border-radius:16px;padding:10px 16px;box-shadow:none;font-weight:800}
+.mq-homeset svg{width:18px;height:18px}
+.lab-sides.mq-compact{grid-template-columns:repeat(4,minmax(0,1fr));max-width:1180px;gap:16px}
+.mq-compact #goTrk{min-height:0}
+.mq-compact #goTrk > div:first-child{width:200px!important;padding:8px!important}
+.mq-compact .lab-side{min-height:0;border-radius:22px}
+.mq-compact .lab-side .lpic{flex:none;height:130px;min-height:0}
+.mq-compact .lab-side .txt{padding:12px 16px 16px}
+.mq-compact .lab-side h2{font-size:24px}
+.mq-compact .lab-side p{font-size:14.5px}
+.mq-compact .lab-side .go{margin-top:10px;padding:6px 14px;font-size:16px}
+@media(max-width:1000px){.lab-sides.mq-compact{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.lab-sides.mq-compact{grid-template-columns:1fr}.mq-homebar{flex-direction:column}}
 .mq-cont span{font-weight:700;color:#5b6b80}
 .mq-cont button{margin-left:auto}
 .mq-top{position:fixed;right:18px;bottom:18px;z-index:60;background:var(--sea);color:#fff;border-radius:999px;padding:10px 16px;box-shadow:0 6px 18px rgba(0,0,0,.18);display:none}
@@ -97,12 +111,15 @@ function remember(){const s=window.SIDE;if(!s||!SIDES[s])return;const on=app().q
  const tab=on&&!on.dataset.tvKid&&on.closest('.tabs')&&(on.dataset.tv||on.dataset.lv||on.parentNode.closest('.tabs'))?on.textContent.trim():'';
  if(on&&on.dataset.tv===undefined&&s==='quest')return; /* a single child's page: keep the last tab */
  try{localStorage.setItem('mq-org-last',JSON.stringify({s,tab}))}catch(e){}}
-function continueLink(){if(window.SIDE)return;const a=app();if(!a||a.querySelector('.mq-cont')||!a.querySelector('.lab-side'))return;
- let L=null;try{L=JSON.parse(localStorage.getItem('mq-org-last')||'null')}catch(e){}if(!L||!SIDES[L.s])return;
- const label=SIDES[L.s]+(L.tab?' › '+L.tab.replace(/^[^\w]+/,''):'');
- const d=document.createElement('div');d.className='mq-cont';d.innerHTML=`<span>Continue where you left off:</span><b>${label.replace(/[&<>"]/g,'')}</b><button class="b1" type="button">Continue ›</button>`;
- d.querySelector('button').onclick=()=>{goSide(L.s);if(L.tab)clickWhen(x=>x.closest('.tabs')&&x.textContent.trim()===L.tab&&!x.classList.contains('on'),1500)};
- const first=a.querySelector('.lab-side');const grid=first.parentNode;grid.before(d)}
+function continueLink(){if(window.SIDE)return;const a=app();if(!a||a.querySelector('.mq-homebar'))return;const sides=a.querySelector('.lab-sides');if(!sides||!a.querySelector('.lab-side'))return;
+ sides.classList.add('mq-compact');const wrap=sides.closest('.lab');if(wrap)wrap.style.maxWidth='1180px';
+ let L=null;try{L=JSON.parse(localStorage.getItem('mq-org-last')||'null')}catch(e){}if(L&&!SIDES[L.s])L=null;
+ const d=document.createElement('div');d.className='mq-homebar';
+ if(L){const label=SIDES[L.s]+(L.tab?' › '+L.tab.replace(/^[^\w]+/,''):'');
+  d.innerHTML=`<div class="mq-cont"><span>Continue where you left off:</span><b>${label.replace(/[&<>"]/g,'')}</b><button class="b1" type="button">Continue ›</button></div>`;
+  d.querySelector('.mq-cont button').onclick=()=>{goSide(L.s);if(L.tab)clickWhen(x=>x.closest('.tabs')&&x.textContent.trim()===L.tab&&!x.classList.contains('on'),1500)}}
+ const sb=document.createElement('button');sb.type='button';sb.className='mq-homeset';sb.innerHTML=GEAR+'<span>Settings</span>';sb.onclick=settingsSheet;d.appendChild(sb);
+ sides.before(d)}
 
 /* back to top on long pages */
 const top=document.createElement('button');top.type='button';top.className='mq-top';top.textContent='↑ Back to top';top.onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
