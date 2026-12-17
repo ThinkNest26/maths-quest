@@ -114,6 +114,20 @@ footer .mid{font-size:15px;opacity:.9;text-align:center}footer .mid a{color:#FFD
 @keyframes flo{0%{opacity:0;transform:translateY(30px) rotate(-8deg)}15%{opacity:.85}80%{opacity:.7}100%{opacity:0;transform:translateY(-140px) rotate(8deg)}}
 @media(max-width:900px){.herofx{bottom:38px;height:250px}.flo{display:none}}
 @media(prefers-reduced-motion:reduce){.flo{display:none}}
+
+/* plans: five cards with local currencies */
+.mqp-inc{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 22px;padding:0;margin:14px 0 18px}.mqp-inc li{font-weight:800;color:var(--navy)}.mqp-inc li::before{content:"✓";display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#2DB89A;color:#fff;font-size:12px;margin-right:7px}
+.mqp-cur{display:flex;justify-content:center;align-items:center;gap:10px;margin-bottom:26px}.mqp-cur label{font-weight:800;color:var(--muted)}.mqp-cur select{font:700 16px Fredoka,Arial;color:var(--navy);padding:8px 14px;border-radius:999px;border:2.5px solid #EFE6D2;background:#fff}
+.mqp-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;align-items:stretch}
+.mqp-card{position:relative;background:#fff;border:2.5px solid #EFE6D2;border-radius:24px;padding:24px 14px 16px;display:flex;flex-direction:column;align-items:center;text-align:center;box-shadow:0 8px 22px rgba(29,58,95,.07)}
+.mqp-card.best{border-color:#F7B538;box-shadow:0 12px 30px rgba(247,181,56,.25)}.mqp-card.school{background:#FFFBEA}
+.mqp-badge{position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:#F7B538;color:#1D3A5F;font:700 13px Fredoka,Arial;padding:4px 12px;border-radius:999px;white-space:nowrap}
+.mqp-tag{background:#DDF0FA;color:var(--navy);border-radius:999px;padding:3px 12px;font-weight:800;font-size:12px;margin-bottom:8px}.mqp-card.school .mqp-tag{background:#fff}
+.mqp-title{font-size:18px}.mqp-price{font:700 32px Fredoka,Arial;color:var(--navy);margin-top:6px;line-height:1.2}.mqp-price small{font-size:14px;color:var(--muted)}.mqp-price .cc{font-size:15px;margin-right:4px}
+.mqp-contact{font-size:26px;margin-top:6px;line-height:1.55}.mqp-per{font-size:13px;color:var(--muted);font-weight:700;min-height:18px}
+.mqp-extra{font-weight:700;color:var(--navy);font-size:14px;flex:1;margin:8px 0 14px}.mqp-btn{width:100%;justify-content:center;padding:10px 8px;font-size:16px;box-sizing:border-box}
+.mqp-note{color:var(--muted);margin-top:18px}
+@media(max-width:1000px){.mqp-grid{grid-template-columns:repeat(3,1fr)}}@media(max-width:640px){.mqp-grid{grid-template-columns:1fr 1fr}}@media(max-width:420px){.mqp-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -233,15 +247,19 @@ footer .mid{font-size:15px;opacity:.9;text-align:center}footer .mid a{color:#FFD
 
 <section class="plans sect" id="plans"><div class="wrap" style="text-align:center">
  <div class="kick">Plans</div>
- <h2>For families and schools</h2>
- <p class="lead">Subscribe for your own child at home, or bring Maths Quest to your whole school. Every plan starts with a free 7-day trial.</p>
- <div class="bill" role="group" aria-label="Billing"><button type="button" data-bill="m">Monthly</button><button type="button" data-bill="y" class="on">Yearly <span>save 34%</span></button></div>
- <div class="pgrid">
-  <div class="pcard" data-plan="single"><div class="pname">One child</div><div class="price" data-m="$9.95" data-y="$79">$79</div><div class="per" data-pm="per month" data-py="per year · about $6.58 a month">per year · about $6.58 a month</div><p class="pblurb" data-blurb>For one child learning and practising at home.</p><ul data-feat><li>1 child</li><li>All 7 maths lands and Maths Lab</li><li>Every National Curriculum objective, KG1 to Grade 5</li><li>Mental maths, arithmetic and reasoning tests</li><li>Kate’s UK voice and “Show me how” steps</li><li>Progress you can follow as a parent</li></ul><a class="btn gold" href="signup.html?plan=single">Start a free 7-day trial</a></div>
-  <div class="pcard best" data-plan="family"><div class="ribbon">Best for families</div><div class="pname">Family</div><div class="price" data-m="$15.95" data-y="$129">$129</div><div class="per" data-pm="per month" data-py="per year · about $10.75 a month">per year · about $10.75 a month</div><p class="pblurb" data-blurb>For brothers and sisters learning together.</p><ul data-feat><li>Up to 4 children</li><li>Everything in One child</li><li>A separate code and progress for each child</li><li>Set tasks and quizzes for each child</li><li>One parent account for the whole family</li></ul><a class="btn gold" href="signup.html?plan=family">Start a free 7-day trial</a></div>
-  <div class="pcard" data-plan="school"><div class="pname">Schools</div><div class="price" style="font-size:34px;margin-top:14px">Let’s talk</div><div class="per">packages for your school</div><p class="pblurb">For classes, year groups or the whole school, with teacher accounts and school reports.</p><ul><li>Every child and every teacher</li><li>Lessons, quizzes and live quizzes</li><li>Class progress, maths checks and curriculum coverage</li><li>School overview and Excel export</li><li>Help setting up your classes</li></ul><a class="btn ghost" href="#join">Contact us for school packages</a></div>
+ <h2>Choose your plan</h2>
+ <p class="lead">KG1 to Grade 5, every National Curriculum objective. Every family plan starts with a free 7-day trial and includes:</p>
+ <ul class="mqp-inc"><li>All 7 maths lands and Maths Lab</li><li>Mental maths, arithmetic and reasoning tests</li><li>Kate’s UK voice and “Show me how” steps</li><li>Progress you can follow as a parent</li></ul>
+ <div class="mqp-cur"><label for="mqcur">Show prices in</label><select id="mqcur" aria-label="Currency"></select></div>
+ <div class="mqp-grid">
+  <div class="mqp-card"><span class="mqp-tag">1 child</span><div class="mqp-title f">One Child Monthly</div><div class="mqp-price" data-k="im"></div><div class="mqp-per">Cancel any time</div><p class="mqp-extra">For one child</p><a class="btn ghost mqp-btn" href="signup.html?plan=single&amp;bill=month" data-mqsub="single" data-mqbill="month">Subscribe</a></div>
+  <div class="mqp-card best"><span class="mqp-badge">Save 34%</span><span class="mqp-tag">1 child</span><div class="mqp-title f">One Child Yearly</div><div class="mqp-price" data-k="iy"></div><div class="mqp-per" data-pm="iy"></div><p class="mqp-extra">Save 34% with yearly</p><a class="btn gold mqp-btn" href="signup.html?plan=single&amp;bill=year" data-mqsub="single" data-mqbill="year">Subscribe</a></div>
+  <div class="mqp-card"><span class="mqp-tag">Up to 4 children</span><div class="mqp-title f">Family Monthly</div><div class="mqp-price" data-k="fm"></div><div class="mqp-per">Cancel any time</div><p class="mqp-extra">A separate code and progress for each child</p><a class="btn ghost mqp-btn" href="signup.html?plan=family&amp;bill=month" data-mqsub="family" data-mqbill="month">Subscribe</a></div>
+  <div class="mqp-card best"><span class="mqp-badge">Best value</span><span class="mqp-tag">Up to 4 children</span><div class="mqp-title f">Family Yearly</div><div class="mqp-price" data-k="fy"></div><div class="mqp-per" data-pm="fy"></div><p class="mqp-extra">Save 33% with yearly</p><a class="btn gold mqp-btn" href="signup.html?plan=family&amp;bill=year" data-mqsub="family" data-mqbill="year">Subscribe</a></div>
+  <div class="mqp-card school"><span class="mqp-tag">Whole school</span><div class="mqp-title f">Schools</div><div class="mqp-contact f">Contact us</div><div class="mqp-per">Packages for your school</div><p class="mqp-extra">Teacher accounts, class progress and school reports</p><a class="btn ghost mqp-btn" href="#join">Contact us</a></div>
  </div>
- <p class="small" style="color:var(--muted);margin-top:18px">Family plans are paid monthly or yearly after the free trial, and you can cancel any time. Schools: tell us about your school and we will send you a package that fits. Questions? <a href="mailto:info@thinknesthub.com">info@thinknesthub.com</a></p>
+ <p class="small mqp-note" id="mqcurnote">Prices in US dollars.</p>
+ <p class="small" style="color:var(--muted);margin-top:6px">Subscribe to start your free 7-day trial. After the trial, family plans are paid monthly or yearly, and you can cancel any time. Questions? <a href="mailto:info@thinknesthub.com">info@thinknesthub.com</a></p>
 </div></section>
 
 <section class="join" id="join" style="background:linear-gradient(180deg,#CDE9F7 0%,#B7DFF2 100%)"><div class="wrap">
@@ -276,7 +294,29 @@ footer .mid{font-size:15px;opacity:.9;text-align:center}footer .mid a{color:#FFD
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const $=id=>document.getElementById(id);
-document.querySelectorAll('[data-bill]').forEach(b=>b.onclick=()=>{const y=b.dataset.bill==='y';document.querySelectorAll('[data-bill]').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.pcard [data-m]').forEach(p=>p.textContent=y?p.dataset.y:p.dataset.m);document.querySelectorAll('.pcard [data-pm]').forEach(p=>p.textContent=y?p.dataset.py:p.dataset.pm)});
+/* local currency prices (rounded by ThinkNest; final amount confirmed at checkout) */
+const MQ_CUR={
+ USD:{name:'US dollar',sym:'$',im:9.95,iy:79,fm:15.95,fy:129},
+ AED:{name:'UAE dirham',im:37,iy:290,fm:59,fy:475},
+ QAR:{name:'Qatari riyal',im:36,iy:290,fm:58,fy:470},
+ SAR:{name:'Saudi riyal',im:37,iy:295,fm:60,fy:485},
+ KWD:{name:'Kuwaiti dinar',im:3.1,iy:24.5,fm:5,fy:40},
+ OMR:{name:'Omani rial',im:3.8,iy:30.5,fm:6.1,fy:49.5},
+ BHD:{name:'Bahraini dinar',im:3.7,iy:29.5,fm:6,fy:48.5},
+ EGP:{name:'Egyptian pound',im:540,iy:4300,fm:870,fy:7000},
+ GBP:{name:'British pound',sym:'£',im:7.99,iy:61.99,fm:11.99,fy:99.99}};
+(function(){
+ const TZ={'Asia/Dubai':'AED','Asia/Qatar':'QAR','Asia/Riyadh':'SAR','Asia/Kuwait':'KWD','Asia/Muscat':'OMR','Asia/Bahrain':'BHD','Africa/Cairo':'EGP','Europe/London':'GBP'};
+ const sel=$('mqcur');sel.innerHTML=Object.keys(MQ_CUR).map(c=>`<option value="${c}">${MQ_CUR[c].name} (${c})</option>`).join('');
+ function money(c,v,html){const d=MQ_CUR[c],n=Number.isInteger(v)?v.toLocaleString('en-US'):v.toLocaleString('en-US',{minimumFractionDigits:(c==='USD'||c==='GBP')?2:1,maximumFractionDigits:2});return d.sym?d.sym+n:(html?'<span class="cc">'+c+'</span>'+n:c+' '+n)}
+ function setCur(c){if(!MQ_CUR[c])c='USD';sel.value=c;try{localStorage.setItem('mq-cur',c)}catch(e){}
+  document.querySelectorAll('.mqp-price[data-k]').forEach(el=>{const k=el.dataset.k;el.innerHTML=money(c,MQ_CUR[c][k],true)+'<small> / '+(k.endsWith('y')?'year':'month')+'</small>'});
+  document.querySelectorAll('.mqp-per[data-pm]').forEach(el=>{const v=MQ_CUR[c][el.dataset.pm]/12;el.textContent=money(c,Number(v.toFixed(c==='EGP'?0:2)),false)+' a month'});
+  document.querySelectorAll('[data-mqsub]').forEach(a=>a.href='signup.html?plan='+a.dataset.mqsub+'&bill='+a.dataset.mqbill+'&cur='+c);
+  $('mqcurnote').textContent=c==='USD'?'Prices in US dollars.':'Prices shown in '+MQ_CUR[c].name+'s are a guide. The final amount is confirmed at checkout.'}
+ let c=null;try{c=localStorage.getItem('mq-cur')}catch(e){}if(!c){try{c=TZ[Intl.DateTimeFormat().resolvedOptions().timeZone]}catch(e){}}
+ setCur(c||'USD');sel.addEventListener('change',e=>setCur(e.target.value));
+})();
 let sb=null;try{sb=window.supabase.createClient('https://xpbkdnkfufkahaszfycd.supabase.co','sb_publishable_QIAV_9tLUBbDCu7FHqaTEw_zYQ0teEG')}catch(e){}
 (async()=>{if(!sb)return;try{const {data}=await sb.from('mq_plans').select('*');(data||[]).forEach(p=>{const c=document.querySelector(`.pcard[data-plan="${p.id}"]`);if(!c)return;const e=t=>String(t).replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x]));
  if(p.blurb&&c.querySelector('[data-blurb]'))c.querySelector('[data-blurb]').textContent=p.blurb;
