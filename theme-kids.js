@@ -34,6 +34,8 @@ body.tk .lab .lbtn{box-shadow:0 3px 0 #D6EAF5}
 body.tk .lab .lbtn.pri{box-shadow:0 4px 0 #04699F}
 body.tk .lab .lbtn.lvbtn{background:#FFBC04;border-color:#FFBC04;color:#1B2445;box-shadow:0 4px 0 #E6A800}
 body.tk .qhead .f{font-family:Fredoka,Nunito,sans-serif}
+body.tk header.top .out{color:#1B2445!important;background:#fff!important;border:2px solid #1B2445!important;border-radius:999px;font-weight:800;padding:6px 14px;box-shadow:0 3px 0 #C9D3F0!important}
+body.tk header.top .out:hover{background:#E8F6FF!important}
 @media (prefers-reduced-motion:reduce){body.tk .fun{transition:none}}`;
   document.head.appendChild(st);
   document.body.classList.add("tk");
@@ -57,7 +59,7 @@ body.tk .qhead .f{font-family:Fredoka,Nunito,sans-serif}
     const ME = getME(), V = getV() || {}, b = band(); if (!b) return;
     if (!ME) { b.style.display = "none"; document.body.classList.remove("tk-lab"); return; }
     b.style.display = "";
-    const isLab = !!(window.LabStudent && LabStudent.isLab && LabStudent.isLab(V.s));
+    const isLab = V.s !== "home" && !!(window.LabStudent && LabStudent.isLab && LabStudent.isLab(V.s));
     document.body.classList.toggle("tk-lab", isLab);
     const qf = document.querySelector("#app .qhead .f");
     let t, s = "", c = "blue";
