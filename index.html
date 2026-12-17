@@ -128,6 +128,13 @@ footer .mid{font-size:15px;opacity:.9;text-align:center}footer .mid a{color:#FFD
 .mqp-extra{font-weight:700;color:var(--navy);font-size:14px;flex:1;margin:8px 0 14px}.mqp-btn{width:100%;justify-content:center;padding:10px 8px;font-size:16px;box-sizing:border-box}
 .mqp-note{color:var(--muted);margin-top:18px}
 @media(max-width:1000px){.mqp-grid{grid-template-columns:repeat(3,1fr)}}@media(max-width:640px){.mqp-grid{grid-template-columns:1fr 1fr}}@media(max-width:420px){.mqp-grid{grid-template-columns:1fr}}
+
+.jleg{display:block;font-family:Fredoka;font-weight:600;color:var(--navy);font-size:16px;margin-bottom:8px}
+.jpick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}.jpick label{display:flex;align-items:center;gap:8px;margin:0;background:#fff;border:2px solid #C9DDE8;border-radius:999px;padding:8px 16px;cursor:pointer;font-size:15px}
+.jpick label:has(input:checked){border-color:var(--gold);background:#FFF4DA}.jpick input{width:auto;accent-color:#E39B1C}
+.jsum{display:flex;justify-content:space-between;align-items:center;gap:14px;background:#fff;border:2px solid #F7B538;border-radius:18px;padding:16px 18px}.jsum b{display:block;font-family:Fredoka;font-size:20px;color:var(--navy)}.jsum span{color:var(--muted);font-weight:700;font-size:14px}
+.jsumprice{font:700 30px Fredoka,Arial;color:var(--navy);white-space:nowrap}.jsumprice small{font-size:14px;color:var(--muted)}.jsumprice .cc{font-size:15px;margin-right:4px}
+.jfine{color:var(--muted);font-size:14px;font-weight:700;margin:8px 0 0}.jpoints{color:var(--navy);font-weight:800;line-height:1.9;padding-left:20px}
 </style>
 </head>
 <body>
@@ -256,7 +263,7 @@ footer .mid{font-size:15px;opacity:.9;text-align:center}footer .mid a{color:#FFD
   <div class="mqp-card best"><span class="mqp-badge">Save 34%</span><span class="mqp-tag">1 child</span><div class="mqp-title f">One Child Yearly</div><div class="mqp-price" data-k="iy"></div><div class="mqp-per" data-pm="iy"></div><p class="mqp-extra">Save 34% with yearly</p><a class="btn gold mqp-btn" href="signup.html?plan=single&amp;bill=year" data-mqsub="single" data-mqbill="year">Subscribe</a></div>
   <div class="mqp-card"><span class="mqp-tag">Up to 4 children</span><div class="mqp-title f">Family Monthly</div><div class="mqp-price" data-k="fm"></div><div class="mqp-per">Cancel any time</div><p class="mqp-extra">A separate code and progress for each child</p><a class="btn ghost mqp-btn" href="signup.html?plan=family&amp;bill=month" data-mqsub="family" data-mqbill="month">Subscribe</a></div>
   <div class="mqp-card best"><span class="mqp-badge">Best value</span><span class="mqp-tag">Up to 4 children</span><div class="mqp-title f">Family Yearly</div><div class="mqp-price" data-k="fy"></div><div class="mqp-per" data-pm="fy"></div><p class="mqp-extra">Save 33% with yearly</p><a class="btn gold mqp-btn" href="signup.html?plan=family&amp;bill=year" data-mqsub="family" data-mqbill="year">Subscribe</a></div>
-  <div class="mqp-card school"><span class="mqp-tag">Whole school</span><div class="mqp-title f">Schools</div><div class="mqp-contact f">Contact us</div><div class="mqp-per">Packages for your school</div><p class="mqp-extra">Teacher accounts, class progress and school reports</p><a class="btn ghost mqp-btn" href="#join">Contact us</a></div>
+  <div class="mqp-card school"><span class="mqp-tag">Whole school</span><div class="mqp-title f">Schools</div><div class="mqp-contact f">Contact us</div><div class="mqp-per">Packages for your school</div><p class="mqp-extra">Teacher accounts, class progress and school reports</p><a class="btn ghost mqp-btn" href="#join" data-jplan="school">Contact us</a></div>
  </div>
  <p class="small mqp-note" id="mqcurnote">Prices in US dollars.</p>
  <p class="small" style="color:var(--muted);margin-top:6px">Subscribe to start your free 7-day trial. After the trial, family plans are paid monthly or yearly, and you can cancel any time. Questions? <a href="mailto:info@thinknesthub.com">info@thinknesthub.com</a></p>
@@ -265,21 +272,33 @@ footer .mid{font-size:15px;opacity:.9;text-align:center}footer .mid a{color:#FFD
 <section class="join" id="join" style="background:linear-gradient(180deg,#CDE9F7 0%,#B7DFF2 100%)"><div class="wrap">
  <div>
   <div class="kick" style="color:var(--navy)">Join the adventure</div>
-  <h2>Register School Interest</h2>
-  <p style="color:var(--muted);font-weight:700;margin:0 0 14px">Would your school like to hear more about Maths Quest? Leave your details and tell us a little about your interest.</p>
-  <p style="font-weight:800;color:var(--navy);margin:0">This is an expression of interest, not an enrolment or booking confirmation.</p>
+  <h2 id="jTitle">Subscribe to Maths Quest</h2>
+  <p id="jIntro" style="color:var(--muted);font-weight:700;margin:0 0 14px">Choose your plan and start with a free 7-day trial. You can cancel any time.</p>
+  <ul id="jPoints" class="jpoints"></ul>
  </div>
- <form class="form" id="interest" novalidate>
-  <div class="fg">
-   <div><label for="school">School name</label><input id="school" maxlength="100" autocomplete="organization"></div>
-   <div><label for="name">Your name</label><input id="name" maxlength="80" autocomplete="name"></div>
-   <div><label for="email">School email</label><input id="email" type="email" maxlength="120" autocomplete="email"></div>
-   <div><label for="role">Your role</label><input id="role" maxlength="40"></div>
-   <div class="full"><label for="note">Anything you'd like us to know? (optional)</label><textarea id="note" maxlength="600"></textarea></div>
+ <div class="form">
+  <span class="jleg">I am interested in</span>
+  <div class="jpick"><label><input type="radio" name="jplan" value="single"> One child</label><label><input type="radio" name="jplan" value="family" checked> Family</label><label><input type="radio" name="jplan" value="school"> School</label></div>
+  <div id="jHome">
+   <span class="jleg">Billing</span>
+   <div class="jpick"><label><input type="radio" name="jbill" value="month"> Monthly</label><label><input type="radio" name="jbill" value="year" checked> Yearly</label></div>
+   <div class="jsum"><div><b id="jPlanName">Family Yearly</b><span id="jPlanWho">Up to 4 children</span></div><div class="jsumprice" id="jPrice"></div></div>
+   <p class="jfine" id="jPer"></p>
+   <a class="btn gold" id="jGo" href="signup.html?plan=family&amp;bill=year">Subscribe and start your free trial</a>
+   <p class="jfine" style="text-align:center;margin-top:10px">No payment is taken during the 7-day trial.</p>
   </div>
-  <button class="btn gold" id="send">Register school interest</button>
-  <div class="msg" id="fmsg" role="status"></div>
- </form>
+  <form id="interest" class="jschool" novalidate style="display:none">
+   <div class="fg">
+    <div><label for="school">School name</label><input id="school" maxlength="100" autocomplete="organization"></div>
+    <div><label for="name">Your name</label><input id="name" maxlength="80" autocomplete="name"></div>
+    <div><label for="email">School email</label><input id="email" type="email" maxlength="120" autocomplete="email"></div>
+    <div><label for="role">Your role</label><input id="role" maxlength="40"></div>
+    <div class="full"><label for="note">Anything you'd like us to know? (optional)</label><textarea id="note" maxlength="600"></textarea></div>
+   </div>
+   <button class="btn gold" id="send">Contact us</button>
+   <div class="msg" id="fmsg" role="status"></div>
+  </form>
+ </div>
 </div></section>
 
 <footer>
@@ -321,12 +340,34 @@ let sb=null;try{sb=window.supabase.createClient('https://xpbkdnkfufkahaszfycd.su
 (async()=>{if(!sb)return;try{const {data}=await sb.from('mq_plans').select('*');(data||[]).forEach(p=>{const c=document.querySelector(`.pcard[data-plan="${p.id}"]`);if(!c)return;const e=t=>String(t).replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x]));
  if(p.blurb&&c.querySelector('[data-blurb]'))c.querySelector('[data-blurb]').textContent=p.blurb;
  if(Array.isArray(p.features)&&p.features.length&&c.querySelector('[data-feat]'))c.querySelector('[data-feat]').innerHTML=p.features.map(f=>`<li>${e(f)}</li>`).join('')})}catch(e){}})();
+/* join box: adapts to the chosen plan */
+(function(){
+ const NAMES={single:'One Child',family:'Family'},WHO={single:'1 child',family:'Up to 4 children'};
+ const PTS={home:['Free 7-day trial','Cancel any time','Prices shown in your currency'],school:['Packages for classes, year groups or the whole school','Teacher accounts and school reports','This is an expression of interest, not an enrolment or booking confirmation']};
+ function cur(){return ($('mqcur')&&$('mqcur').value)||'USD'}
+ function fmt(c,v){const d=MQ_CUR[c],n=Number.isInteger(v)?v.toLocaleString('en-US'):v.toLocaleString('en-US',{minimumFractionDigits:(c==='USD'||c==='GBP')?2:1,maximumFractionDigits:2});return d.sym?d.sym+n:'<span class="cc">'+c+'</span>'+n}
+ function upd(){const plan=(document.querySelector('input[name="jplan"]:checked')||{}).value||'family',bill=(document.querySelector('input[name="jbill"]:checked')||{}).value||'year',sc=plan==='school';
+  $('jHome').style.display=sc?'none':'';$('interest').style.display=sc?'':'none';
+  $('jTitle').textContent=sc?'Contact us about a school package':'Subscribe to Maths Quest';
+  $('jIntro').textContent=sc?'Tell us about your school and we will send you a package that fits.':'Choose your plan and start with a free 7-day trial. You can cancel any time.';
+  $('jPoints').innerHTML=PTS[sc?'school':'home'].map(t=>'<li>'+t+'</li>').join('');
+  if(sc)return;const c=cur(),k=(plan==='single'?'i':'f')+(bill==='year'?'y':'m'),v=MQ_CUR[c][k];
+  $('jPlanName').textContent=NAMES[plan]+(bill==='year'?' Yearly':' Monthly');$('jPlanWho').textContent=WHO[plan];
+  $('jPrice').innerHTML=fmt(c,v)+'<small> / '+(bill==='year'?'year':'month')+'</small>';
+  $('jPer').innerHTML=bill==='year'?'Works out at '+fmt(c,Number((v/12).toFixed(c==='EGP'?0:2))).replace(/<[^>]+>/g,m=>'')+' a month':'Billed every month after your free trial.';
+  if(bill==='year')$('jPer').textContent='Works out at '+(MQ_CUR[c].sym?MQ_CUR[c].sym:c+' ')+Number((v/12).toFixed(c==='EGP'?0:2)).toLocaleString('en-US')+' a month';
+  $('jGo').href='signup.html?plan='+plan+'&bill='+bill+'&cur='+c}
+ document.querySelectorAll('input[name="jplan"],input[name="jbill"]').forEach(r=>r.addEventListener('change',upd));
+ if($('mqcur'))$('mqcur').addEventListener('change',upd);
+ document.querySelectorAll('[data-jplan]').forEach(a=>a.addEventListener('click',()=>{const r=document.querySelector('input[name="jplan"][value="'+a.dataset.jplan+'"]');if(r){r.checked=true;upd()}}));
+ upd();
+})();
 $('interest').addEventListener('submit',async e=>{e.preventDefault();const m=$('fmsg');m.className='msg';
  const v=k=>$(k).value.trim();
  if(!v('school')||v('school').length<2||!v('name')||v('name').length<2||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('email'))){m.className='msg bad';m.textContent='Please add your school name, your name and a valid email.';return}
  const b=$('send');b.disabled=true;b.textContent='Sending…';
  let ok=false;try{if(sb){const {error}=await sb.from('mq_interest').insert({school:v('school'),name:v('name'),role:v('role'),email:v('email'),note:v('note')});ok=!error}}catch(err){}
- b.disabled=false;b.textContent='Register school interest';
+ b.disabled=false;b.textContent='Contact us';
  if(ok){$('interest').reset();m.className='msg ok';m.textContent='Thank you! We\'ll be in touch soon.'}
  else{m.className='msg bad';m.textContent='Sorry, that didn\'t send. Please try again in a moment.'}
 });
