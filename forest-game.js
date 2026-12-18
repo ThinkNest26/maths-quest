@@ -284,7 +284,7 @@ function drawCritter(c){const sx=c.x-G.cam.x,sy=c.y-G.cam.y;if(sx<-80||sy<-80||s
   X.save();X.translate(sx,sy+26+Math.abs(Math.sin(G.t/4))*-4);spr('boar',0,0,62,left);X.restore()}
  else{const left=Math.sin(c.a)>0;X.fillStyle='rgba(0,0,0,.15)';X.beginPath();X.ellipse(sx,sy+26,12,4,0,0,7);X.fill();
   X.save();X.translate(sx,sy+18+Math.sin(G.t/6)*4);X.rotate(Math.sin(G.t/3)*.08);spr('bee',0,0,44,left);X.restore()}}
-function draw(){const cx=G.cam.x,cy=G.cam.y;X.clearRect(0,0,W,H);X.save();if(G.shake>0){const k=G.shake/16*7;X.translate((Math.random()*2-1)*k,(Math.random()*2-1)*k)}{const P=pats();X.save();X.translate(-cx,-cy);X.fillStyle=P?P.grass:'#7BC96F';X.fillRect(cx,cy,W,H);X.restore()}
+function draw(){if(F3){draw3();return}const cx=G.cam.x,cy=G.cam.y;X.clearRect(0,0,W,H);X.save();if(G.shake>0){const k=G.shake/16*7;X.translate((Math.random()*2-1)*k,(Math.random()*2-1)*k)}{const P=pats();X.save();X.translate(-cx,-cy);X.fillStyle=P?P.grass:'#7BC96F';X.fillRect(cx,cy,W,H);X.restore()}
  const x0=Math.floor(cx/T),y0=Math.floor(cy/T),x1=Math.min(MW-1,x0+W/T+1),y1=Math.min(MH-1,y0+H/T+1);
  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const v=M[y][x],sx=x*T-cx,sy=y*T-cy;if(v===12)drawStone(x,y,sx,sy);else if(v===13)drawRaised(sx,sy);else drawTile(x,y,v===1||v===9||v===10?0:v,sx,sy)}
  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)if(M[y][x]===4&&(x===0||M[y][x-1]!==4)){let e=x;while(M[y][e+1]===4)e++;const w=(e-x+1)*T+30;X.drawImage(IMG.bridge,x*T-cx-15,y*T-cy-8,w,T+16)}
@@ -314,6 +314,20 @@ function draw(){const cx=G.cam.x,cy=G.cam.y;X.clearRect(0,0,W,H);X.save();if(G.s
  if(near&&!G.pause){const nx=(near==='final'?FINAL.x:near.x)*T+32-cx,ny=(near==='final'?FINAL.y-2:near.y)*T-cy-30;rr(nx-70,ny-28,140,36,18,'rgba(255,255,255,.95)','#B7791F');X.fillStyle='#5A3D00';X.font='700 20px Fredoka';X.textAlign='center';X.fillText(near==='final'?'Space: solve riddles':near.stone?'Space: hop here':'Space: open box',nx,ny-4)}
  X.restore();drawMini();}
 
+
+/* ---------- 3D view (forest3d.js): the forest is drawn in 3D, this canvas only draws sparkles, prompts and the arrow on top ---------- */
+let F3=null;
+function webglOK(){try{const c=document.createElement('canvas');return !!(window.WebGLRenderingContext&&(c.getContext('webgl2')||c.getContext('webgl')))}catch(e){return false}}
+function f3api(){return {M,T,W,H,MW,MH,FINAL,RVX0,RVY,RVX1,hash,cv,RV,rvVal,RVLAB,get G(){return G},get PETK(){return PETK}}}
+function load3d(){if(!webglOK())return;import('./forest3d.js?v=1').then(m=>{if(!ON||F3)return;try{F3=m.make(f3api())}catch(e){F3=null;try{console.warn('Number Forest 3D:',e)}catch(_){}}}).catch(()=>{})}
+function draw3(){X.clearRect(0,0,W,H);F3.render();const P=(x,y,h)=>F3.proj(x,y,h);
+ G.parts.forEach(p=>{const [sx,sy]=P(p.x,p.y,p.txt?70:40);X.globalAlpha=Math.min(1,p.l/30);if(p.txt){X.font='700 34px Fredoka';X.textAlign='center';X.strokeStyle='rgba(0,0,0,.5)';X.lineWidth=5;X.strokeText(p.txt,sx,sy);X.fillStyle=p.c;X.fillText(p.txt,sx,sy)}else if(p.star){X.fillStyle=p.c;X.save();X.translate(sx,sy);X.rotate(G.t/10);const r=p.r||6;X.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,d=i%2?r*.35:r;X.lineTo(Math.cos(a)*d,Math.sin(a)*d)}X.fill();X.restore()}else{X.fillStyle=p.c;X.beginPath();X.arc(sx,sy,p.r||5,0,7);X.fill()}X.globalAlpha=1});
+ drawAmb();drawFly();
+ const tg=nextTarget(),d=Math.hypot(tg.x*T+32-G.px,tg.y*T+32-G.py);
+ if(d>260){const [hx,hy]=P(G.px,G.py,50),[gx,gy]=P(tg.x*T+32,tg.y*T+32,50),a=Math.atan2(gy-hy,gx-hx),ax=hx+Math.cos(a)*80,ay=hy+Math.sin(a)*80;X.save();X.translate(ax,ay);X.rotate(a);X.fillStyle='#FFBC04';X.strokeStyle='#7A4A10';X.lineWidth=3;X.beginPath();X.moveTo(18,0);X.lineTo(-10,-12);X.lineTo(-4,0);X.lineTo(-10,12);X.closePath();X.fill();X.stroke();X.restore()}
+ if(near&&!G.pause){const fin=near==='final',[nx,ny]=P((fin?FINAL.x:near.x)*T+32,(fin?FINAL.y-2:near.y)*T+32,fin?250:near.stone?80:95);rr(nx-70,ny-28,140,36,18,'rgba(255,255,255,.95)','#B7791F');X.fillStyle='#5A3D00';X.font='700 20px Fredoka';X.textAlign='center';X.fillText(fin?'Space: solve riddles':near.stone?'Space: hop here':'Space: open box',nx,ny-4)}
+ drawMini()}
+
 /* ---------- living world, polish, secret gems and the pet ---------- */
 function step2(){
  // falling leaves and fireflies (screen space)
@@ -338,7 +352,7 @@ function step2(){
 function drawAmb(){G.amb.forEach(p=>{if(p.k==='l'){X.save();X.translate(p.x,p.y);X.rotate(p.a);X.fillStyle=p.c;X.globalAlpha=.85;X.beginPath();X.ellipse(0,0,7,3.5,0,0,7);X.fill();X.restore();X.globalAlpha=1}
  else if(G.mood>.05){const gl=(.5+Math.sin(G.t/9+p.a*5)*.5)*G.mood;const gr=X.createRadialGradient(p.x,p.y,0,p.x,p.y,16);gr.addColorStop(0,'rgba(255,250,170,'+gl+')');gr.addColorStop(1,'rgba(255,240,120,0)');X.fillStyle=gr;X.beginPath();X.arc(p.x,p.y,16,0,7);X.fill()}})}
 function hudXY(id){const e=$(id),c=cv.getBoundingClientRect(),r=e.getBoundingClientRect();if(!c.width)return[300,40];return [(r.left+r.width*.3-c.left)/c.width*W,(r.top+r.height/2-c.top)/c.height*H]}
-function flyTo(id,n,k){const [tx,ty]=hudXY(id),sx=G.px-G.cam.x,sy=G.py-G.cam.y-40;for(let i=0;i<n;i++)G.fly.push({x:sx+R(-24,24),y:sy+R(-24,24),tx,ty,t:-i*4,k,id})}
+function flyTo(id,n,k){const [tx,ty]=hudXY(id),[sx,sy]=F3?F3.proj(G.px,G.py,70):[G.px-G.cam.x,G.py-G.cam.y-40];for(let i=0;i<n;i++)G.fly.push({x:sx+R(-24,24),y:sy+R(-24,24),tx,ty,t:-i*4,k,id})}
 function drawFly(){G.fly.forEach(f=>{if(f.t<=0)return;const k=f.t/36,e=k*k*(3-2*k),x=f.x+(f.tx-f.x)*e,y=f.y+(f.ty-f.y)*e-Math.sin(Math.PI*k)*90;
  X.save();X.translate(x,y);if(f.k==='c'){X.scale(Math.abs(Math.cos(f.t/4))*.7+.3,1);X.fillStyle='#FFBC04';X.strokeStyle='#B7791F';X.lineWidth=3;X.beginPath();X.arc(0,0,11,0,7);X.fill();X.stroke();X.fillStyle='#FFE9A8';X.beginPath();X.arc(-3,-3,4,0,7);X.fill()}
  else{X.fillStyle='#38BDF8';X.strokeStyle='#0C4A6E';X.lineWidth=2;X.beginPath();X.moveTo(0,-12);X.lineTo(9,-3);X.lineTo(0,12);X.lineTo(-9,-3);X.closePath();X.fill();X.stroke()}X.restore()})}
@@ -491,7 +505,7 @@ function restore(){reset();if(!live())return;G.coins=ADV.coins;G.gems=ADV.gems;c
  {const r=RV();if((fg&&fg.r)||G.keys>=2){r.ok=true;M[RVY][RVX1]=4}}
  hud();goal()}
 
-function stop(go,view){ON=false;musStop();try{speechSynthesis.cancel()}catch(e){}K.u=K.d=K.l=K.r=0;
+function stop(go,view){ON=false;if(F3){try{F3.dispose()}catch(e){}F3=null}musStop();try{speechSynthesis.cancel()}catch(e){}K.u=K.d=K.l=K.r=0;
  const o=document.getElementById('advov');if(o)o.remove();if(WRAP){WRAP.remove();WRAP=null}document.body.classList.remove('fgon');
  if(go){const d=DONE;DONE=null;if(d)d(view)}}
 
@@ -502,7 +516,7 @@ window.FG={start(z,done){if(ON)return;Z=z;DONE=done;
  cv=document.getElementById('fg-c');X=cv.getContext('2d');PAT=null;HUDK='';loadImgs();
  grade=Math.max(1,Math.min(5,live()?(+ME.grade||1):3));
  if(!window.FG._bound){bindUI0();window.FG._bound=true}bindUI();
- ON=true;restore();petPick();intro();music();last=performance.now();acc=0;requestAnimationFrame(loop)},
+ ON=true;F3=null;load3d();restore();petPick();intro();music();last=performance.now();acc=0;requestAnimationFrame(loop)},
  stop(){stop(false)},get on(){return ON},_t:{m:()=>M,g:()=>G,go:(x,y)=>{G.px=x*T+32;G.py=y*T+32;reveal()},use:()=>interact()}};
 function bindUI0(){}
 
