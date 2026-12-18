@@ -55,7 +55,7 @@ const FACTS=['Zero is the only number that is neither positive nor negative.','T
 
 /* ---------- build the forest ---------- */
 /* tiles: 0 grass, 1 tree, 2 water, 3 path, 4 bridge, 5 rock, 6 thorns, 7 flowers, 8 mud, 9 gate (closed), 10 stone gate (final) */
-const MW=60,MH=34;const M=[];const SOLID=new Set([1,2,5,9,10]);
+const MW=60,MH=34;const M=[];const SOLID=new Set([1,2,5,9,10,13]);
 const ZONES=[{x0:1,x1:14,name:'Sunny Meadow'},{x0:16,x1:29,name:'Whispering River'},{x0:31,x1:44,name:'Buzzing Woods'},{x0:46,x1:58,name:'Ancient Hill'}];
 const GATES=[{x:15,y:8},{x:30,y:26},{x:45,y:9}];
 const BOXES=[ // k: q = golden question box (gives a key), s = surprise box
@@ -95,19 +95,63 @@ function build(){seed=11;for(let y=0;y<MH;y++){M[y]=[];for(let x=0;x<MW;x++)M[y]
  for(let y=25;y<=29;y++)for(let x=38;x<=42;x++)g0(x,y);
  for(let y=26;y<=28;y++)for(let x=39;x<=41;x++)if(!(x===40&&y===27)&&M[y][x]===0)set(x,y,5);
 }
-build();
+/* ---------- Whispering River: a number line of stepping stones (maths as part of the play) ----------
+   The river crossing is a pond with 11 stepping stones laid out as a number line. Only the two ends are labelled.
+   The child walks along the stones and hops (Jump / Space) on the number asked for. The right stone lowers the bridge.
+   Tiles: 12 = numbered stepping stone, 13 = raised bridge (closed). */
+const RVX0=17,RVY=14,RVX1=28;
+function riverPond(){for(let y=RVY-2;y<=RVY+2;y++)for(let x=RVX0;x<=RVX1;x++)M[y][x]=2;
+ for(let x=RVX0;x<RVX0+11;x++)M[RVY][x]=12;M[RVY][RVX1]=13;
+ for(let y=8;y<=RVY;y++)M[y][16]=3;for(let y=RVY;y<=20;y++)M[y][29]=3;for(let x=26;x<=29;x++)M[20][x]=3}
+const RVLAB=v=>v<0?'−'+fmt(-v):fmt(v);
+function rvCfg(){const kg=live()&&+ME.grade<=0,k1=R(1,8);
+ if(kg)return pick([{a:0,s:1,c:'Y1-NPV-4'}]);
+ return pick({1:[{a:0,s:10,c:'Y2-NPV-3'},{a:0,s:2,c:'Y2-NPV-3'}],
+  2:[{a:0,s:100,c:'Y3-NPV-4'},{a:k1*100,s:10,c:'Y3-NPV-4'}],
+  3:[{a:0,s:1000,c:'Y4-NPV-6'},{a:k1*1000,s:100,c:'Y4-NPV-6'},{a:-5,s:1,c:'Y4-NPV-3'}],
+  4:[{a:0,s:10000,c:'Y5-NPV-1'},{a:-5,s:1,c:'Y5-NPV-3'},{a:-10,s:2,c:'Y5-NPV-3'}],
+  5:[{a:0,s:100000,c:'Y6-NPV-1'},{a:-50,s:10,c:'Y6-NPV-3'},{a:-25,s:5,c:'Y6-NPV-3'}]}[grade]||[{a:0,s:10,c:'Y2-NPV-3'}])}
+function RV(){if(!G.river){const o=rvCfg();G.river={ok:false,tries:0,a:o.a,s:o.s,c:o.c,ti:R(1,9),show:{0:1,10:1},wob:{},said:false,fed:false};M[RVY][RVX1]=13}return G.river}
+const rvVal=i=>{const r=RV();return r.a+i*r.s};
+function rvAsk(){const r=RV();return `Hop onto ${RVLAB(rvVal(r.ti))} on the number line to cross the river!`}
+function rvFeed(ok){const r=RV();if(r.fed)return;r.fed=true;try{if(live()&&window.LabStudent&&LabStudent.feed)LabStudent.feed(r.c,ok)}catch(e){}}
+function hop(tx){const r=RV();if(r.ok)return;const i=tx-RVX0;if(i<0||i>10)return;const v=rvVal(i),want=rvVal(r.ti),cx=tx*T+32,cy=RVY*T+30;
+ K.u=K.d=K.l=K.r=0;G.squash=10;snd('jump');
+ if(i===r.ti){r.ok=true;r.show[i]=1;rvFeed(r.tries===0);M[RVY][RVX1]=4;const c=r.tries===0?20:10;G.coins+=c;
+  snd('right');setTimeout(()=>snd('gate'),450);
+  for(let k=0;k<26;k++)G.parts.push({x:cx+R(-30,30),y:cy+R(-30,10),vx:R(-30,30)/10,vy:R(-50,-15)/10,g:.09,l:44,c:pick(['#FFE08A','#FFFFFF','#FFBC04','#45C1FD']),star:1,r:R(5,10)});
+  G.parts.push({x:cx,y:cy-50,vx:0,vy:-.8,l:80,txt:RVLAB(v)+' ✓',c:'#FFE08A'});G.parts.push({x:RVX1*T+32,y:RVY*T,vx:0,vy:-1,l:90,txt:'Bridge down! 🌉',c:'#FFE08A'});
+  const m=`${RVLAB(v)}! The stones hold. The bridge is down, cross the river! +${c} coins`;toast(m);say(`${RVLAB(v)}! The stones hold. Cross the river!`);fgSave();hud();goal();return}
+ r.tries++;rvFeed(false);r.show[i]=1;r.wob[i]=28;snd('wrong');G.shake=6;
+ for(let k=0;k<14;k++)G.parts.push({x:cx+R(-20,20),y:cy+10,vx:R(-25,25)/10,vy:R(-45,-20)/10,g:.18,l:30,c:pick(['#BFE6FF','#FFFFFF','#7DB9D8']),r:R(3,6)});
+ if(r.tries===2)r.show[5]=1;if(r.tries>=3)for(let k=0;k<=10;k++)r.show[k]=1;
+ const m=v>want?`That's ${RVLAB(v)}. Too far! ${RVLAB(want)} is smaller.`:`That's ${RVLAB(v)}. Not far enough! ${RVLAB(want)} is bigger.`;
+ toast(m+(r.tries===2?' Look, the middle stone is showing its number now.':r.tries>=3?' Now every stone shows its number.':''));say(m)}
+function drawStone(x,y,sx,sy){const r=RV(),i=x-RVX0,P=pats();X.save();X.translate(-G.cam.x,-G.cam.y);X.fillStyle=P?P.water:'#4FA9E0';X.fillRect(x*T,y*T,T,T);X.restore();
+ const ok=r.ok&&i===r.ti,w=r.wob[i]||0;if(w>0)r.wob[i]--;const dx=w?Math.sin(w*1.3)*5:0,dy=w?Math.abs(Math.sin(w*.7))*4:0;
+ if(ok){X.fillStyle='rgba(255,214,74,'+(.45+Math.sin(G.t/8)*.15)+')';X.beginPath();X.ellipse(sx+32,sy+36,34,20,0,0,7);X.fill()}
+ X.strokeStyle='rgba(255,255,255,'+(.35+Math.sin(G.t/14+i)*.15)+')';X.lineWidth=2;X.beginPath();X.ellipse(sx+32+dx,sy+38+dy,30,15,0,0,7);X.stroke();
+ X.fillStyle='#6E7378';X.beginPath();X.ellipse(sx+32+dx,sy+39+dy,25,12,0,0,7);X.fill();X.fillStyle=ok?'#8FD3A0':'#A9B0B4';X.beginPath();X.ellipse(sx+31+dx,sy+35+dy,23,10,0,0,7);X.fill();X.fillStyle='rgba(255,255,255,.4)';X.beginPath();X.ellipse(sx+24+dx,sy+32+dy,9,3,0,0,7);X.fill();
+ // the number line under the stones
+ X.strokeStyle='rgba(255,255,255,.9)';X.lineWidth=3;X.beginPath();X.moveTo(sx+(i===0?32:0),sy+56);X.lineTo(sx+(i===10?32:T),sy+56);X.stroke();X.beginPath();X.moveTo(sx+32,sy+50);X.lineTo(sx+32,sy+62);X.stroke();
+ if(r.show[i]){const t=RVLAB(rvVal(i));X.font='700 19px Fredoka';X.textAlign='center';const tw=X.measureText(t).width+14;rr(sx+32-tw/2,sy+44-32,tw,24,11,ok?'#1E9E5A':'rgba(255,255,255,.95)',ok?'#17703D':'#1B2445');X.fillStyle=ok?'#fff':'#1B2445';X.fillText(t,sx+32,sy+44-14)}}
+function drawRaised(sx,sy){const P=pats();X.save();X.translate(-G.cam.x,-G.cam.y);X.fillStyle=P?P.water:'#4FA9E0';X.fillRect(Math.round(sx+G.cam.x),Math.round(sy+G.cam.y),T,T);X.restore();
+ X.fillStyle='rgba(0,0,0,.2)';X.fillRect(sx+8,sy+54,48,6);X.fillStyle='#8A5A2B';X.fillRect(sx+10,sy-20,10,76);X.fillRect(sx+44,sy-20,10,76);X.fillStyle='#B98B4A';for(let k=0;k<5;k++)X.fillRect(sx+6,sy-14+k*14,52,9);
+ X.fillStyle='#FFF4D6';X.beginPath();X.arc(sx+32,sy-26,14,0,7);X.fill();X.strokeStyle='#8A5A2B';X.lineWidth=3;X.stroke();X.fillStyle='#8A5A2B';X.font='700 20px Fredoka';X.textAlign='center';X.fillText('?',sx+32,sy-19)}
+
+build();riverPond();
 const SECRETS=[[9*T,24*T],[52*T,18*T+32],[40*T+32,27*T+32]];for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(M[y][x]===11)SECRETS.push([x*T+32,y*T+32]);
 
 /* ---------- game state ---------- */
 let G;function reset(){G={px:3*T+32,py:30*T+32,dir:'u',walk:0,hearts:3,coins:0,gems:0,keys:0,inv:0,boxes:BOXES.map(b=>({...b,open:false,anim:0})),
  gates:GATES.map(g=>({...g,open:false,anim:0})),final:{open:false,step:0,anim:0},seen:Array.from({length:MH},()=>Array(MW).fill(false)),
  cam:{x:0,y:0},t:0,parts:[],pause:true,picks:SECRETS.map(([x,y])=>({x,y,got:false,hint:false})),pet:{x:3*T+32,y:30*T+80,z:0},trail:[],amb:[],fly:[],mood:0,shake:0,squash:0,first:0,asked:0,zone:0,
- critters:[{k:'boar',x:20*T,y:20*T,vx:2.2,vy:0,min:17*T,max:29*T},{k:'boar',x:24*T,y:11*T,vx:0,vy:2,min:6*T,max:16*T},
+ critters:[{k:'boar',x:20*T,y:20*T,vx:2.2,vy:0,min:17*T,max:29*T},{k:'boar',x:24*T,y:7*T,vx:0,vy:2,min:3*T,max:10*T},
   {k:'bee',x:33*T,y:12*T,a:0,cx:34*T,cy:13*T,r:110},{k:'bee',x:38*T,y:22*T,a:2,cx:38*T,cy:22*T,r:130},{k:'bee',x:42*T,y:16*T,a:4,cx:41*T,cy:16*T,r:100},{k:'bee',x:35*T,y:6*T,a:1,cx:36*T,cy:7*T,r:90}]};
  reveal();hud();goal()}
 let HUDK='';function hud(){const hk=[G.hearts,G.coins,G.gems,G.keys].join();if(hk===HUDK)return;HUDK=hk;$('fg-hearts').textContent='❤️'.repeat(G.hearts)+'🤍'.repeat(Math.max(0,3-G.hearts));$('fg-coins').textContent='🪙 '+G.coins;$('fg-gems').textContent='💎 '+G.gems;$('fg-keys').innerHTML=pic('key',1.1,'vertical-align:-.2em')+' '+G.keys+'/4'}
 function nextTarget(){const q=G.boxes.find(b=>b.k==='q'&&!b.open);if(q)return{x:q.x,y:q.y,t:'box'};const k=G.gates.find(g=>!g.open);if(k)return{x:k.x,y:k.y,t:'gate'};return{x:FINAL.x,y:FINAL.y-2,t:'final'}}
-function goal(){const n=G.boxes.filter(b=>b.k==='q'&&b.open).length;const tg=nextTarget();
+function goal(){if(G.zone===1&&G.river&&!G.river.ok&&G.river.said){$('fg-goal').textContent='🪨 '+rvAsk();return}const n=G.boxes.filter(b=>b.k==='q'&&b.open).length;const tg=nextTarget();
  $('fg-goal').textContent=tg.t==='final'?'📍 Go to the Ancient Stone Gate! 🏛':`📍 ${ZONES[Math.min(n,3)].name}: find the golden box ✖`}
 function toast(t){const e=$('fg-toast');e.textContent=t;e.style.opacity=1;clearTimeout(toast.k);toast.k=setTimeout(()=>e.style.opacity=0,2200)}
 function reveal(){const cx=Math.floor(G.px/T),cy=Math.floor(G.py/T);for(let y=cy-5;y<=cy+5;y++)for(let x=cx-6;x<=cx+6;x++)if(x>=0&&y>=0&&x<MW&&y<MH&&(x-cx)**2+(y-cy)**2<=30)G.seen[y][x]=true}
@@ -132,9 +176,9 @@ const solidAt=(px,py)=>{const v=tileAt(px,py);if(v===9){const g=G.gates.find(g=>
  if(G.boxes.some(b=>Math.floor(px/T)===b.x&&Math.floor(py/T)===b.y))return true;return SOLID.has(v)};
 const hits=(x,y)=>{const r=18;return solidAt(x-r,y-r+10)||solidAt(x+r,y-r+10)||solidAt(x-r,y+r)||solidAt(x+r,y+r)};
 /* ---------- jump: hop over rocks, thorns, mud and one square of water (not trees, gates or boxes) ---------- */
-const JUMPABLE=new Set([0,2,3,4,5,6,7,8,11]);
+const JUMPABLE=new Set([0,2,3,4,5,6,7,8,11,12]);
 const airOK=(x,y)=>{const r=18;return [[x-r,y-r+10],[x+r,y-r+10],[x-r,y+r],[x+r,y+r]].every(([px,py])=>JUMPABLE.has(tileAt(px,py))&&!G.boxes.some(b=>Math.floor(px/T)===b.x&&Math.floor(py/T)===b.y))};
-function jump(){if(!G||G.pause||G.jump)return;const v={u:[0,-1],d:[0,1],l:[-1,0],r:[1,0]}[G.dir]||[0,-1];
+function jump(){if(!G||G.pause||G.jump)return;if(tileAt(G.px,G.py)===12&&!RV().ok){hop(Math.floor(G.px/T));return}const v={u:[0,-1],d:[0,1],l:[-1,0],r:[1,0]}[G.dir]||[0,-1];
  let blocked=false,land=0,free=0;
  for(let d=4;d<=2*T;d+=4){const x=G.px+v[0]*d,y=G.py+v[1]*d;if(!airOK(x,y))break;
   if(hits(x,y))blocked=true;else if(blocked){land=d;break}else{free=d;if(d>=.9*T){land=d;break}}}
@@ -157,11 +201,13 @@ function update(){G.t++;if(G.pause)return;
  if(G.inv>0)G.inv--;
  reveal();
  // zone check
- const z=G.px<15*T?0:G.px<30*T?1:G.px<45*T?2:3;if(z!==G.zone){G.zone=z;toast('📍 '+ZONES[z].name);talk('zone'+z)}
+ const z=G.px<15*T?0:G.px<30*T?1:G.px<45*T?2:3;if(z!==G.zone){G.zone=z;toast('📍 '+ZONES[z].name);talk('zone'+z);goal()}
  // near a box / final gate?
  near=null;G.boxes.forEach(b=>{if(!b.open&&Math.hypot(b.x*T+32-G.px,b.y*T+32-G.py)<80)near=b});
  if(!near&&!G.final.open&&G.keys>=3&&Math.hypot(FINAL.x*T+32-G.px,(FINAL.y-2)*T+32-G.py)<110)near='final';
- $('fg-act').style.display=near?'block':'none';$('fg-act').textContent=near==='final'?'Gate':'Open';
+ if(!near&&!G.jump&&tileAt(G.px,G.py)===12&&!RV().ok)near={stone:1,x:Math.floor(G.px/T),y:Math.floor(G.py/T)};
+ if(!RV().ok&&!RV().said&&G.zone===1&&Math.hypot(16*T+32-G.px,RVY*T+32-G.py)<4*T){RV().said=true;toast('🪨 '+rvAsk());say(rvAsk());goal()}
+ $('fg-act').style.display=near?'block':'none';$('fg-act').textContent=near==='final'?'Gate':near&&near.stone?'Hop':'Open';
  G.parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=p.g||0;p.l--;if(p.grow)p.r+=p.grow});G.parts=G.parts.filter(p=>p.l>0);
  G.boxes.forEach(b=>{if(b.open&&b.anim<40){b.anim++;if(b.anim<26&&b.anim%2)G.parts.push({x:b.x*T+32+R(-26,26),y:b.y*T+20+R(-20,10),vx:R(-20,20)/10,vy:R(-40,-10)/10,g:.08,l:34,c:pick(['#FFE08A','#FFFFFF','#FFBC04']),star:1,r:R(5,9)})}});G.gates.forEach(g=>{if(g.open&&g.anim<60)g.anim++});if(G.final.open&&G.final.anim<80)G.final.anim++;
  const tx=G.px-W/2,ty=G.py-H/2;G.cam.x+=(Math.max(0,Math.min(tx,MW*T-W))-G.cam.x)*.12;G.cam.y+=(Math.max(0,Math.min(ty,MH*T-H))-G.cam.y)*.12;
@@ -170,7 +216,7 @@ function hurt(msg){G.hearts--;G.inv=100;G.shake=16;snd('hurt');toast(msg);for(le
  if(G.hearts<=0){G.hearts=3;const zs=[[3,30],[16,8],[31,26],[46,9]][G.zone];G.px=zs[0]*T+32;G.py=zs[1]*T+32;toast('Back to the start of this area. You can do it! 💪')}hud()}
 
 /* ---------- boxes and questions ---------- */
-function interact(){if(!near||G.pause)return;if(near==='final'){openFinal();return}const b=near;
+function interact(){if(!near||G.pause)return;if(near==='final'){openFinal();return}if(near.stone){hop(near.x);return}const b=near;
  snd('open');G.pause=true;K.u=K.d=K.l=K.r=0;
  if(b.k==='q')askBox(b);else surprise(b)}
 function card(html){$('fg-ov').innerHTML=`<div class="fg-card">${html}</div>`;$('fg-ov').hidden=false}
@@ -240,7 +286,7 @@ function drawCritter(c){const sx=c.x-G.cam.x,sy=c.y-G.cam.y;if(sx<-80||sy<-80||s
   X.save();X.translate(sx,sy+18+Math.sin(G.t/6)*4);X.rotate(Math.sin(G.t/3)*.08);spr('bee',0,0,44,left);X.restore()}}
 function draw(){const cx=G.cam.x,cy=G.cam.y;X.clearRect(0,0,W,H);X.save();if(G.shake>0){const k=G.shake/16*7;X.translate((Math.random()*2-1)*k,(Math.random()*2-1)*k)}{const P=pats();X.save();X.translate(-cx,-cy);X.fillStyle=P?P.grass:'#7BC96F';X.fillRect(cx,cy,W,H);X.restore()}
  const x0=Math.floor(cx/T),y0=Math.floor(cy/T),x1=Math.min(MW-1,x0+W/T+1),y1=Math.min(MH-1,y0+H/T+1);
- for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const v=M[y][x],sx=x*T-cx,sy=y*T-cy;drawTile(x,y,v===1||v===9||v===10?0:v,sx,sy)}
+ for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const v=M[y][x],sx=x*T-cx,sy=y*T-cy;if(v===12)drawStone(x,y,sx,sy);else if(v===13)drawRaised(sx,sy);else drawTile(x,y,v===1||v===9||v===10?0:v,sx,sy)}
  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)if(M[y][x]===4&&(x===0||M[y][x-1]!==4)){let e=x;while(M[y][e+1]===4)e++;const w=(e-x+1)*T+30;X.drawImage(IMG.bridge,x*T-cx-15,y*T-cy-8,w,T+16)}
  // things sorted by row so trees overlap nicely
  for(let y=y0;y<=y1;y++){for(let x=x0;x<=x1;x++){const v=M[y][x],sx=x*T-cx,sy=y*T-cy;if(v===1)drawTree(sx,sy,hash(x,y))
@@ -265,7 +311,7 @@ function draw(){const cx=G.cam.x,cy=G.cam.y;X.clearRect(0,0,W,H);X.save();if(G.s
  const tg=nextTarget(),tx=tg.x*T+32-G.px,ty=tg.y*T+32-G.py,d=Math.hypot(tx,ty);
  if(d>260){const a=Math.atan2(ty,tx),ax=G.px-cx+Math.cos(a)*70,ay=G.py-cy-10+Math.sin(a)*70;X.save();X.translate(ax,ay);X.rotate(a);X.fillStyle='#FFBC04';X.strokeStyle='#7A4A10';X.lineWidth=3;X.beginPath();X.moveTo(18,0);X.lineTo(-10,-12);X.lineTo(-4,0);X.lineTo(-10,12);X.closePath();X.fill();X.stroke();X.restore()}
  // near prompt
- if(near&&!G.pause){const nx=(near==='final'?FINAL.x:near.x)*T+32-cx,ny=(near==='final'?FINAL.y-2:near.y)*T-cy-30;rr(nx-70,ny-28,140,36,18,'rgba(255,255,255,.95)','#B7791F');X.fillStyle='#5A3D00';X.font='700 20px Fredoka';X.textAlign='center';X.fillText(near==='final'?'Space: solve riddles':'Space: open box',nx,ny-4)}
+ if(near&&!G.pause){const nx=(near==='final'?FINAL.x:near.x)*T+32-cx,ny=(near==='final'?FINAL.y-2:near.y)*T-cy-30;rr(nx-70,ny-28,140,36,18,'rgba(255,255,255,.95)','#B7791F');X.fillStyle='#5A3D00';X.font='700 20px Fredoka';X.textAlign='center';X.fillText(near==='final'?'Space: solve riddles':near.stone?'Space: hop here':'Space: open box',nx,ny-4)}
  X.restore();drawMini();}
 
 /* ---------- living world, polish, secret gems and the pet ---------- */
@@ -329,7 +375,7 @@ function musStop(){if(!MUS)return;clearInterval(MUS.iv);const o=MUS.out;try{o.ga
 /* ---------- treasure maps ---------- */
 function paintMap(ctx,w,h,full){const sx=w/MW,sy=h/MH;ctx.fillStyle='#F4E3B5';ctx.fillRect(0,0,w,h);
  for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const v=M[y][x];if(!full&&!G.seen[y][x])continue;
-  ctx.fillStyle=v===1?'#7FA36A':v===2?'#7DB9D8':v===3?'#D7B16D':v===4?'#A0703E':v===9||v===10?'#8B5A2B':v===11?'#9AA3A8':null;if(ctx.fillStyle&&v)ctx.fillRect(x*sx,y*sy,sx+.5,sy+.5)}
+  ctx.fillStyle=v===1?'#7FA36A':v===2?'#7DB9D8':v===3?'#D7B16D':v===4?'#A0703E':v===9||v===10?'#8B5A2B':v===11||v===12?'#9AA3A8':v===13?'#8B5A2B':null;if(ctx.fillStyle&&v)ctx.fillRect(x*sx,y*sy,sx+.5,sy+.5)}
  // route (dotted)
  ctx.strokeStyle='#B5402A';ctx.setLineDash([sx*.8,sx*.6]);ctx.lineWidth=Math.max(2,sx*.35);ctx.beginPath();const route=[[3,30],...BOXES.filter(b=>b.k==='q').flatMap((b,i)=>[[b.x,b.y],[GATES[i].x,GATES[i].y]]),[FINAL.x,FINAL.y-2]];
  route.forEach(([x,y],i)=>{const px=x*sx+sx/2,py=y*sy+sy/2;i?ctx.lineTo(px,py):ctx.moveTo(px,py)});ctx.stroke();ctx.setLineDash([]);
@@ -363,7 +409,7 @@ const VO={"intro": "An old explorer has left you a treasure map. Explore the for
 function talk(k){if(VO[k])say(VO[k],'fg-'+k)}
 function busy(e){const tg=e.target&&e.target.tagName;return tg==='INPUT'||tg==='TEXTAREA'||tg==='SELECT'||!!document.getElementById('advov')}
 function fgSave(){if(!live())return;ADV.coins=G.coins;ADV.gems=G.gems;
- ADV.fg={o:G.boxes.map((b,i)=>b.open?i:-1).filter(i=>i>=0),f:G.final.step,p:G.picks.map((p,i)=>p.got?i:-1).filter(i=>i>=0)};advSave()}
+ ADV.fg={o:G.boxes.map((b,i)=>b.open?i:-1).filter(i=>i>=0),f:G.final.step,p:G.picks.map((p,i)=>p.got?i:-1).filter(i=>i>=0),r:G.river&&G.river.ok?1:0};advSave()}
 
 /* one question card, in the same style as the rest of Maths Quest */
 function qAsk(s,want,done){G.pause=true;K.u=K.d=K.l=K.r=0;
@@ -442,6 +488,7 @@ function restore(){reset();if(!live())return;G.coins=ADV.coins;G.gems=ADV.gems;c
   G.keys=G.boxes.filter(b=>b.k==='q'&&b.open).length;G.gates.forEach((g,i)=>{if(i<G.keys){g.open=true;g.anim=60}});G.final.step=+fg.f||0;
   const zi=Math.min(G.keys,3),zs=[[3,30],[16,8],[31,26],[46,9]][zi];G.px=zs[0]*T+32;G.py=zs[1]*T+32;G.zone=zi;
   const x1=[0,15,30,45][zi];for(let y=0;y<MH;y++)for(let x=0;x<x1;x++)G.seen[y][x]=true;reveal()}
+ {const r=RV();if((fg&&fg.r)||G.keys>=2){r.ok=true;M[RVY][RVX1]=4}}
  hud();goal()}
 
 function stop(go,view){ON=false;musStop();try{speechSynthesis.cancel()}catch(e){}K.u=K.d=K.l=K.r=0;
@@ -456,7 +503,7 @@ window.FG={start(z,done){if(ON)return;Z=z;DONE=done;
  grade=Math.max(1,Math.min(5,live()?(+ME.grade||1):3));
  if(!window.FG._bound){bindUI0();window.FG._bound=true}bindUI();
  ON=true;restore();petPick();intro();music();last=performance.now();acc=0;requestAnimationFrame(loop)},
- stop(){stop(false)},get on(){return ON},_t:{g:()=>G,go:(x,y)=>{G.px=x*T+32;G.py=y*T+32;reveal()},use:()=>interact()}};
+ stop(){stop(false)},get on(){return ON},_t:{m:()=>M,g:()=>G,go:(x,y)=>{G.px=x*T+32;G.py=y*T+32;reveal()},use:()=>interact()}};
 function bindUI0(){}
 
 })();
